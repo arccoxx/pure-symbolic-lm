@@ -77,6 +77,26 @@ class MeasureSizeTests(unittest.TestCase):
         self.assertIsNone(stacks["rules_only"]["bytes"])
         self.assertTrue(stacks["rules_only"]["missing"])
 
+    def test_committed_measurement_log_is_intact(self):
+        log = ROOT / "benchmarks" / "size_measurements.jsonl"
+        lines = log.read_text(encoding="utf-8").splitlines()
+        self.assertGreaterEqual(len(lines), 1)
+        first = json.loads(lines[0])
+        self.assertEqual(first["kind"], "size-measurement")
+        self.assertEqual(first["meta"]["measured_at_utc"], "2026-12-08T18:50:00Z")
+        self.assertEqual(first["meta"]["git_head"], "fab0218bbe61766559e24d50ee3f78658de66b65")
+        self.assertFalse(first["meta"]["git_dirty"])
+        stacks = first["stacks"]
+        self.assertEqual(stacks["full_lossless_distributed_compressed"]["bytes"], 1426025191)
+        self.assertEqual(stacks["full_projected_one_source_each_uncompressed"]["bytes"], 585077947)
+        self.assertEqual(stacks["pruned_top5k_uncompressed_jsonl"]["bytes"], 13992799)
+        wikidata = first["sources"]["wikidata_head"]
+        self.assertEqual(wikidata["content_length"], 104284183510)
+        self.assertNotIn("uncompressed_bytes", wikidata)
+        nrl = first["sources"]["nrl_eng_to_ipa"]
+        self.assertEqual(nrl["rules"], 329)
+        self.assertEqual(nrl["pin"]["bytes"], 8453)
+
 
 if __name__ == "__main__":
     unittest.main()
