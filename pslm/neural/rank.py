@@ -42,7 +42,7 @@ class Ranker:
         self.weights = _solve(gram, target)
         self.fitted = True
 
-    def choose(self, candidates: list[str], trace_bias: float = 0.0) -> str:
+    def choose(self, candidates: list[str], trace_bias: float = 0.0, core=None) -> str:
         if not candidates:
             return "unknown"
         if not self.fitted or len(candidates) == 1:

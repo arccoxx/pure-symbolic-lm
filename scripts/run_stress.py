@@ -72,10 +72,18 @@ def main() -> int:
     if transformer.available:
         transformer.fit(train)
         predictors["tiny_transformer"] = transformer
-    for name in ("time_neurons", "continuum", "hyperfields"):
+    for name in ("time_neurons", "continuum", "hyperfields", "transformer"):
         predictors[name] = prepare(name, os.environ.get("PSLM_DEVICE", "auto"), engine, train)
 
-    modes = ["symbolic", "symbolic+time_neurons", "symbolic+continuum", "symbolic+hyperfields", "mlp", "retrieval"]
+    modes = [
+        "symbolic",
+        "symbolic+time_neurons",
+        "symbolic+continuum",
+        "symbolic+hyperfields",
+        "symbolic+transformer",
+        "mlp",
+        "retrieval",
+    ]
     if "tiny_transformer" in predictors:
         modes.append("tiny_transformer")
 

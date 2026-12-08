@@ -1,0 +1,22 @@
+# Data sources
+
+This is an evaluation, not an ingest. No dump was committed. The copula filter is `pslm/sources/copula.py` (`X is a/an/the Y`, subject casefolded, character offsets kept as provenance). `scripts/probe_data_sources.py` talks to public APIs and prints counts only. Tests in `tests/test_source_yield.py` use a fixture and do not use the network.
+
+The top-5k cutoff is `data/stack/frequency_top5k.txt` (5,000 wordforms). The live sample is 12 concrete headwords from that list: dog, cat, water, house, book, tree, music, river, horse, city, king, school. They are not a random draw of the list (the head of the list is function words), so every projection below is an upper illustration for noun-like headwords, not a census.
+
+Sizes already measured for the full files are copied from `SIZE_ESTIMATE.md`. They were not re-downloaded here.
+
+## Verdict
+
+| source | license | what it would ground | sample yield | projected at top-5k | recommendation |
+| --- | --- | --- | --- | --- | --- |
+| English Wikipedia leads + pagelinks | CC BY-SA 4.0 ([site rights](https://creativecommons.org/licenses/by-sa/4.0/deed.en)) | IsA from copulas in the lead; RelatedTo from pagelinks whose title is in the word list. Gloss text stays out of the answer string; the edge stores the title and the character span. | 12 leads, 25,573 characters, 16 copulas (1.33 per lead). Link pass: 9,492 links seen (some pages capped at 1,000), 353 links whose title is in the top 5k (29.4 per article). | Copulas: about 6,667 edges if every headword had a lead like these. Links: about 147,000 title-edges, same assumption. Full article dump was not fetched. | Useful for IsA and noisy relatedness. Keep the offset and the page title. Do not store the article. |
+| Wiktionary via the parse API (wiktextract is the bulk form of the same text) | CC BY-SA 4.0, same rights API | Pronunciation sections ground spelling-to-sound. Etymology sections ground a derived-from edge, not IsA. Glosses would duplicate the dictionary layer. | 12/12 pages had both an Etymology heading and a Pronunciation or IPA heading. | About 5,000 pronunciation rows if coverage matches this sample. Bulk file, from `SIZE_ESTIMATE.md`: English wiktextract JSONL 3,431,211,190 bytes raw, gzip 534,186,395; top-5k first gloss only is 1,868,282 bytes. Etymology was not in that gloss cut. | Good provenance for pronunciations and etymology edges. Ship a top-5k extract later, not the 3.4 GB JSONL. |
+| Simple English Wikipedia | CC BY-SA 4.0 ([simple rights](https://creativecommons.org/licenses/by-sa/4.0/deed.simple)) | Same IsA / RelatedTo pattern, with vocabulary closer to the frequency list. | 12 leads, 17,484 characters, 10 copulas (0.83 per lead). A second link pass was rate-limited (HTTP 429) after 7 pages: 410 top-5k titles on those 7, of which `water` alone had 240. | Copulas: about 4,167. Full cleaned leads, from `SIZE_ESTIMATE.md`: 286,945 articles, 124,357,545 bytes; wikitext 1,073,645,886; dump bz2 362,253,974. | Best core-vocabulary encyclopedia of the four. Still store edges and spans, not articles. The link projection needs a slower rerun; the 7-page count is partial. |
+| Common Crawl, definitional subset | Not one license. The [terms of use](https://commoncrawl.org/terms-of-use) (revised 2024-03-07) grant a limited license to the service and require respect for third-party copyright in the crawled content. | IsA only where the copula filter matches, with the capture URL and the byte offset as provenance. | Not measured. `collinfo.json` listed 130 crawls. Lookups against `CC-MAIN-2026-47`, `CC-MAIN-2026-43`, and `CC-MAIN-2026-39` for one Wikipedia URL returned HTTP 502, 404, or 504. No WET bytes were read. | No projection. Inventing a yield from a failed lookup would be a guess. | The filter is ready. A later run can apply it to a small WET range once the index answers. Do not treat the crawl as a share-alike corpus. |
+
+## Filter
+
+A sentence matches when it has the shape `X is a Y`, `X is an Y`, or `X is the Y`, with `X` and `Y` short letter phrases. If a vocabulary is supplied, `X` must be in it after casefold. The recorded provenance is the character span in the sample text. On a real crawl that span would be the URL plus the offset in the WET record.
+
+That is the whole proposed ingest: an edge `(subject, IsA, object, url, offset)`. The sentence itself is not an answer the model is allowed to recite.

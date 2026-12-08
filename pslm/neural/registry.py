@@ -5,11 +5,13 @@ from __future__ import annotations
 from pslm.neural.continuum import ContinuumMatrix
 from pslm.neural.hyperfields import Hyperfields
 from pslm.neural.time_neurons import TimeNeurons
+from pslm.neural.transformer_router import TransformerRouter
 
 SUBSTRATES = {
     "time_neurons": TimeNeurons,
     "continuum": ContinuumMatrix,
     "hyperfields": Hyperfields,
+    "transformer": TransformerRouter,
 }
 
 
