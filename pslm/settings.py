@@ -23,6 +23,9 @@ class Settings:
     # Same substrate as cybernetic_enabled. Default off.
     reservoir_enabled: bool = False
     math_layer_enabled: bool = False
+    # Default off. The symbolic core does not read this flag. The matrix
+    # module is imported only when the flag is on.
+    hybrid_matrix_enabled: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -33,6 +36,7 @@ class Settings:
         cybernetic_v1 = os.environ.get("PSLM_CYBERNETIC_V1", "0").strip().lower() in {"1", "true", "on", "yes"}
         reservoir = os.environ.get("PSLM_RESERVOIR", "0").strip().lower() in {"1", "true", "on", "yes"}
         math_layer = os.environ.get("PSLM_MATH", "0").strip().lower() in {"1", "true", "on", "yes"}
+        hybrid = os.environ.get("PSLM_HYBRID", "0").strip().lower() in {"1", "true", "on", "yes"}
         return cls(
             neural_layer_enabled=enabled,
             substrate=substrate,
@@ -41,4 +45,5 @@ class Settings:
             cybernetic_v1_enabled=cybernetic_v1,
             reservoir_enabled=reservoir,
             math_layer_enabled=math_layer,
+            hybrid_matrix_enabled=hybrid,
         )
