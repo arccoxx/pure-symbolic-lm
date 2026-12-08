@@ -164,3 +164,7 @@ Unicode Consortium. *The Unicode Standard*, section 2.2. Characters are abstract
 Wand, M., and Friedman, D. P. (1988). The mystery of the tower revealed: A non-reflective description of the reflective tower. *Lisp and Symbolic Computation*, 1(1), 11–38.
 
 Yergeau, F. (2003). UTF-8, a transformation format of ISO 10646 (RFC 3629).
+
+## Feature flags
+
+How a typography generator and a transcriber layer would sit on this floor, both defaulting off, is [FEATURE_FLAGS_TYPOGRAPHY_TRANSCRIBER.md](FEATURE_FLAGS_TYPOGRAPHY_TRANSCRIBER.md). The frozen kernel, the append-only lossless round-trip, and the budgeted halt in section 4 are the rules that note uses. Nothing there is implemented.
