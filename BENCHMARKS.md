@@ -108,3 +108,87 @@ Held-out v2 exact accuracy by task:
 Math-layer tier accuracy 1.000 (13/13 labeled sentences). Latency p50 0.046 ms, p95 427.033 ms.
 Stress cybernetic passed 21/24. First failure level 3 (silent: `honest` -> `HH W AH N S T`).
 Tasks in the held-out table: spelling-to-sound, word-composition, phrasebook, ontology.
+
+## 2026-12-08T23:18:37Z reservoir cybernetic core and math layer
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. No GPU was used. ARM CI (`ubuntu-24.04-arm`, device tag `arm-cpu`) has not produced a row in this log. Those numbers were not run. This machine is not a Raspberry Pi.
+
+Mode `cybernetic` is an alias of `cybernetic_reservoir`. The substrate is a fixed random integer reservoir. Only the readout is trained. Readout cells 24392. Reservoir units 48 (fixed weights 672, not learned). Float parameters 0. Readout bytes 764937, accepted adjustments 24392, halt `fixed_point`. Training residual 64608 -> 29348. Rows labelled `cybernetic` at or before 2026-12-08T20:43:43Z are the explicit rule table and were not relabelled. This run scores that table as `cybernetic_v1` (exact 0.833, partial 0.945). The MLP baseline stays runnable (`pslm/baselines/mlp.py`); its earlier rows stay in the log as frozen history.
+
+Symbolic exact 0.852 partial 0.950. Cybernetic minus symbolic exact -0.278 partial -0.343. The reservoir core loses to the symbolic core. Exact 0.574 versus symbolic 0.852 (reference 0.852). Partial 0.606 versus symbolic 0.950 (reference 0.950).
+
+Held-out v2 exact accuracy by task:
+
+| mode | spelling-to-sound | word-composition | phrasebook | ontology |
+| --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.667 | 1.000 | 1.000 | 1.000 |
+| cybernetic_v1 | 0.625 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir_n32_s0 | 0.000 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir_n48_s1 | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir_n64_s2 | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic | 0.042 | 1.000 | 1.000 | 1.000 |
+| symbolic+time_neurons | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+continuum | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+hyperfields | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+transformer | 0.667 | 1.000 | 1.000 | 1.000 |
+| mlp | 0.042 | 0.000 | 0.375 | 0.100 |
+| tiny_transformer |  |  |  |  |
+| retrieval | 0.042 | 0.000 | 1.000 | 1.000 |
+| self_supervised | 0.000 | 0.000 | 0.500 | 0.400 |
+
+| utc | mode | exact | partial | g2p sim | vs symbolic exact | vs cybernetic | learned | fitted bytes | adjustments | halt | p50 ms | p95 ms | tok/s | peak RSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 2026-12-08T23:18:37Z | torch_runtime |  |  |  |  |  | 0 |  |  |  |  |  |  | 17108992 |
+| 2026-12-08T23:18:37Z | symbolic | 0.852 | 0.950 | 0.887 | 0.000 | 0.278 | 0 |  |  |  | 0.012 | 1.565 | 4975.7 | 39124992 |
+| 2026-12-08T23:18:37Z | cybernetic_v1 | 0.833 | 0.945 | 0.876 | -0.019 | 0.259 | 0 | 52694 | 3 | budget_exhausted | 0.007 | 0.328 | 22594.2 | 41443328 |
+| 2026-12-08T23:18:37Z | cybernetic_reservoir | 0.574 | 0.606 | 0.115 | -0.278 | 0.000 | 24392 | 764937 | 24392 | fixed_point | 4.053 | 8.216 | 293.1 | 82681856 |
+| 2026-12-08T23:18:37Z | cybernetic_reservoir_n32_s0 | 0.556 | 0.625 | 0.156 | -0.296 | -0.019 | 22323 | 702318 | 22323 | fixed_point | 3.500 | 7.048 | 292.6 | 80973824 |
+| 2026-12-08T23:18:37Z | cybernetic_reservoir_n48_s1 | 0.574 | 0.622 | 0.149 | -0.278 | 0.000 | 24932 | 778867 | 24932 | fixed_point | 4.703 | 9.565 | 253.9 | 83357696 |
+| 2026-12-08T23:18:37Z | cybernetic_reservoir_n64_s2 | 0.574 | 0.596 | 0.092 | -0.278 | 0.000 | 26503 | 826687 | 26503 | fixed_point | 3.797 | 7.261 | 314.2 | 84959232 |
+| 2026-12-08T23:18:37Z | cybernetic | 0.574 | 0.606 | 0.115 | -0.278 | 0.000 | 24392 | 764937 | 24392 | fixed_point | 4.053 | 8.216 | 293.1 | 82681856 |
+| 2026-12-08T23:18:37Z | symbolic+time_neurons | 0.778 | 0.911 | 0.799 | -0.074 | 0.204 | 20 |  |  |  | 0.193 | 1.275 | 4758.9 | 49254400 |
+| 2026-12-08T23:18:37Z | symbolic+continuum | 0.778 | 0.911 | 0.799 | -0.074 | 0.204 | 25 |  |  |  | 0.181 | 1.329 | 4352.3 | 48922624 |
+| 2026-12-08T23:18:37Z | symbolic+hyperfields | 0.778 | 0.911 | 0.799 | -0.074 | 0.204 | 72 |  |  |  | 0.237 | 1.423 | 4137.1 | 48934912 |
+| 2026-12-08T23:18:37Z | symbolic+transformer | 0.852 | 0.950 | 0.887 | 0.000 | 0.278 | 1328 |  |  |  | 0.051 | 2.029 | 4273.7 | 49201152 |
+| 2026-12-08T23:18:37Z | mlp | 0.093 | 0.300 | 0.472 | -0.759 | -0.481 | 7605 |  |  |  | 0.373 | 2.569 | 4329.2 | 39362560 |
+| 2026-12-08T23:18:37Z | tiny_transformer |  |  |  |  |  | 0 |  |  |  |  |  |  | 39399424 |
+| 2026-12-08T23:18:37Z | retrieval | 0.352 | 0.543 | 0.472 | -0.500 | -0.222 | 5853 |  |  |  | 0.314 | 2.665 | 4353.5 | 39358464 |
+| 2026-12-08T23:18:37Z | math | 1.000 |  |  |  |  | 0 |  |  |  | 0.052 | 449.475 | 15.5 | 28172288 |
+| 2026-12-08T23:18:37Z | self_supervised | 0.148 | 0.190 | 0.094 | -0.704 | -0.426 | 0 | 141516 |  |  | 0.001 | 0.001 | 104.5 | 54460416 |
+
+Math-layer tier accuracy 1.000 (13/13 labeled sentences). Latency p50 0.052 ms, p95 449.475 ms.
+Stress cybernetic_v1 passed 21/24. First failure level 3 (silent: `honest` -> `HH W AH N S T`). Reservoir stress passed 17/24. First failure level 2 (ough: `ough-2-through`).
+Tasks in the held-out table: spelling-to-sound, word-composition, phrasebook, ontology.
+
+## 2026-12-08T23:18:37Z reservoir readout
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. Held-out v2, 54 items. `cybernetic` is an alias of `cybernetic_reservoir`: the same fit, not a second measurement. Historical `cybernetic` rows at or before 2026-12-08T20:43:43Z stay labelled as the explicit rule table. This run's explicit table is `cybernetic_v1` (reference exact 0.833, partial 0.945). Symbolic reference exact 0.852, partial 0.950. Self-supervised reference exact 0.148, partial 0.190.
+
+The reservoir core loses to the symbolic core on exact accuracy (0.574 vs 0.852).
+
+Witness next-symbol accuracy 0.182469. Train next-symbol accuracy 0.545753. Gap (train minus witness) 0.363284. Residual gap (witness miss rate minus train miss rate) 0.363284. Readout cells 24392. Reservoir units 48. Fixed reservoir weights 672. Readout bytes 764937. Reservoir bytes 2200. Halt `fixed_point`. Reservoir sha256 `5c45ffdd7b6b8b2fff7cd1de9e2c18f4135c8aa03635350f588bac022731f9e6`. Readout sha256 `174ef158c845db2bf5c9682514de49b037dcbf085bdd30fd9898331cd4526814`.
+
+Held-out v2 exact accuracy by task:
+
+| mode | spelling-to-sound | word-composition | phrasebook | ontology |
+| --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.667 | 1.000 | 1.000 | 1.000 |
+| cybernetic_v1 | 0.625 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic | 0.042 | 1.000 | 1.000 | 1.000 |
+| self_supervised | 0.000 | 0.000 | 0.500 | 0.400 |
+
+| mode | exact | partial | g2p sim | learned readout | reservoir units | fixed weights | table bytes | halt | stress | p50 ms | p95 ms | tok/s | peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.852 | 0.950 | 0.887 | 0 |  |  |  |  |  | 0.012 | 1.565 | 4975.7 | 39124992 |
+| cybernetic_v1 | 0.833 | 0.945 | 0.876 | 0 |  |  | 52694 | budget_exhausted |  | 0.007 | 0.328 | 22594.2 | 41443328 |
+| cybernetic_reservoir | 0.574 | 0.606 | 0.115 | 24392 | 48 | 672 | 764937 | fixed_point | 17/24 first 2:ough-2-through | 4.053 | 8.216 | 293.1 | 82681856 |
+| cybernetic | 0.574 | 0.606 | 0.115 | 24392 | 48 | 672 | 764937 | fixed_point | 17/24 first 2:ough-2-through | 4.053 | 8.216 | 293.1 | 82681856 |
+| self_supervised | 0.148 | 0.190 | 0.094 | 0 |  |  | 141516 | fixed_point |  | 0.001 | 0.001 | 104.5 | 54460416 |
+| cybernetic_reservoir_n32_s0 | 0.556 | 0.625 | 0.156 | 22323 | 32 | 416 | 702318 | fixed_point | 16/24 first 2:ough-2-though | 3.500 | 7.048 | 292.6 | 80973824 |
+| cybernetic_reservoir_n48_s1 | 0.574 | 0.622 | 0.149 | 24932 | 48 | 672 | 778867 | fixed_point | 18/24 first 2:ough-2-though | 4.703 | 9.565 | 253.9 | 83357696 |
+| cybernetic_reservoir_n64_s2 | 0.574 | 0.596 | 0.092 | 26503 | 64 | 1024 | 826687 | fixed_point | 16/24 first 2:ough-2-though | 3.797 | 7.261 | 314.2 | 84959232 |
+
+Sweep seeds and sizes were fixed in `pslm/reservoir/spec.py` before this measurement. Every sweep row is listed.
+Tasks: spelling-to-sound, word-composition, phrasebook, ontology.
