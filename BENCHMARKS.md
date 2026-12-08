@@ -61,3 +61,43 @@ DistilGPT2 is not downloaded.
 | device tag | machine | modes | best symbolic tok/s | MLP tok/s |
 | --- | --- | --- | ---: | ---: |
 | x86-cpu | x86_64 | 37 | 51585.96426604027 | 57859.684729697525 |
+
+## 2026-12-08T20:43:43Z cybernetic core and math layer
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. No GPU was used. ARM CI (`ubuntu-24.04-arm`, device tag `arm-cpu`) has not produced a row in this log. Those numbers were not run. This machine is not a Raspberry Pi.
+
+The cybernetic core is the comparison mode reported beside symbolic. It has 0 learned float parameters. Fitted table 52694 bytes, 3 accepted adjustments, halt `budget_exhausted`. Training residual 476 -> 454. The MLP baseline stays runnable (`pslm/baselines/mlp.py`); its earlier rows stay in the log as frozen history.
+
+Symbolic exact 0.852 partial 0.950. Cybernetic minus symbolic exact -0.019 partial -0.005. Cybernetic does not beat 0.852 exact / 0.950 partial. This run measured exact 0.833 and partial 0.945.
+
+Held-out v2 exact accuracy by task:
+
+| mode | spelling-to-sound | word-composition | phrasebook | ontology |
+| --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.667 | 1.000 | 1.000 | 1.000 |
+| cybernetic | 0.625 | 1.000 | 1.000 | 1.000 |
+| symbolic+time_neurons | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+continuum | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+hyperfields | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+transformer | 0.667 | 1.000 | 1.000 | 1.000 |
+| mlp | 0.042 | 0.000 | 0.375 | 0.100 |
+| tiny_transformer |  |  |  |  |
+| retrieval | 0.042 | 0.000 | 1.000 | 1.000 |
+
+| utc | mode | exact | partial | g2p sim | vs symbolic exact | vs cybernetic | learned | fitted bytes | adjustments | halt | p50 ms | p95 ms | tok/s | peak RSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 2026-12-08T20:43:43Z | torch_runtime |  |  |  |  |  | 0 |  |  |  |  |  |  | 17104896 |
+| 2026-12-08T20:43:43Z | symbolic | 0.852 | 0.950 | 0.887 | 0.000 | 0.019 | 0 |  |  |  | 0.006 | 1.160 | 6638.9 | 39124992 |
+| 2026-12-08T20:43:43Z | cybernetic | 0.833 | 0.945 | 0.876 | -0.019 | 0.000 | 0 | 52694 | 3 | budget_exhausted | 0.006 | 0.326 | 23880.1 | 40263680 |
+| 2026-12-08T20:43:43Z | symbolic+time_neurons | 0.778 | 0.911 | 0.799 | -0.074 | -0.056 | 20 |  |  |  | 0.153 | 1.276 | 4866.2 | 48939008 |
+| 2026-12-08T20:43:43Z | symbolic+continuum | 0.778 | 0.911 | 0.799 | -0.074 | -0.056 | 25 |  |  |  | 0.179 | 1.392 | 4471.3 | 50286592 |
+| 2026-12-08T20:43:43Z | symbolic+hyperfields | 0.778 | 0.911 | 0.799 | -0.074 | -0.056 | 72 |  |  |  | 0.209 | 1.348 | 4478.6 | 50216960 |
+| 2026-12-08T20:43:43Z | symbolic+transformer | 0.852 | 0.950 | 0.887 | 0.000 | 0.019 | 1328 |  |  |  | 0.046 | 1.870 | 4513.8 | 48865280 |
+| 2026-12-08T20:43:43Z | mlp | 0.093 | 0.300 | 0.472 | -0.759 | -0.741 | 7605 |  |  |  | 0.316 | 2.542 | 4528.6 | 39161856 |
+| 2026-12-08T20:43:43Z | tiny_transformer |  |  |  |  |  | 0 |  |  |  |  |  |  | 39149568 |
+| 2026-12-08T20:43:43Z | retrieval | 0.352 | 0.543 | 0.472 | -0.500 | -0.481 | 5853 |  |  |  | 0.317 | 2.474 | 4855.4 | 39223296 |
+| 2026-12-08T20:43:43Z | math | 1.000 |  |  |  |  | 0 |  |  |  | 0.046 | 427.033 | 16.2 | 28266496 |
+
+Math-layer tier accuracy 1.000 (13/13 labeled sentences). Latency p50 0.046 ms, p95 427.033 ms.
+Stress cybernetic passed 21/24. First failure level 3 (silent: `honest` -> `HH W AH N S T`).
+Tasks in the held-out table: spelling-to-sound, word-composition, phrasebook, ontology.
