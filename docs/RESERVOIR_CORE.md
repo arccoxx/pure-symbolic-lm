@@ -1,0 +1,69 @@
+# Reservoir core
+
+The cybernetic mode no longer builds a network by hand. A fixed random dynamical system is generated, frozen, and left alone. The only trained object is a readout. Any structure that shows up in the answers is a byproduct of minimizing next-symbol error on that readout, not an architectural drawing.
+
+`cybernetic` is an alias of `cybernetic_reservoir`. `cybernetic_v1` is the older explicit rule table, still runnable. Rows in `benchmarks/results.jsonl` labelled `cybernetic` at or before 2026-12-08T20:43:43Z are that older table. They were not rewritten. Later `cybernetic` rows are the alias.
+
+## What is fixed
+
+The substrate is an integer echo-state map.
+
+- State: one integer per unit, clipped to `[-clip, clip]`.
+- Recurrent weights: sparse ternary values in `{+1, -1}`. Each unit has `degree` incoming edges. `degree` is `max(1, size * density_millis / 1000)`, capped at `size - 1`. Columns and signs come from xorshift64* (Vigna 2014), seeded by the spec. No edge is chosen because of a letter or a phoneme.
+- Input weights: the same generator, reseeded by `sha256("pslm.reservoir.input\\0" + symbol)` mixed with the reservoir seed. A symbol is just a string from the stack sequence. The input cache is a memo of that function. It is not part of the serialized substrate and it is not trained.
+- Bias: the scalar `2**gain_shift`, added on every unit. One hyperparameter, identical for every unit.
+- Leak: `leak_num / leak_den`. The primary spec is `0/1`, so the previous state enters the next state only through the recurrent sum. That is the non-leaky form. Division, when the leak denominator is greater than one, truncates toward zero.
+- Bound: the sum is folded into `[-clip, clip]` by modulo `2*clip+1`, centered. A spec with `degree >= 2**gain_shift` is refused. The logged spectral ratio is `degree / 2**gain_shift`, the maximum absolute recurrent row sum over that fixed-point unit. The update does not divide by the unit. That division was tried and it mapped every trajectory to the zero state, so there was no dynamics left to read. The fold is the integer nonlinearity in its place.
+- Code: `code_bits` dense random sign patterns, one sign per unit. A code as sparse as the recurrent degree mapped different states to the same bucket. The signs are still drawn from the PRNG and then frozen.
+
+Generation order is fixed: recurrent rows in unit order, then projection rows. Serialization is magic `RSR1`, little-endian header, then those rows. `sha256` of those bytes identifies the substrate. x86 and ARM CPython execute the same integer operations, so the bytes match. There is no libm and no NumPy in this package.
+
+The substrate object reports `learned_parameters() == 0`. Fitting checks the bytes before and after and raises if they differ.
+
+## What is trained
+
+The readout is a discrete map `(task, code, current symbol) -> next symbol`.
+
+Contexts are produced by driving the frozen reservoir with a stack sequence. Candidates and the acceptance test are `pslm.selfsup.fit.fit_stream`. The signed residual is the one in `pslm.selfsup.residual`: 0 on a hit, otherwise ±1. The fitting statistic is the sum of absolute values, which is the number of misses. A change is kept only when that sum falls. Halt is `fixed_point` when an epoch accepts nothing and the unambiguous training probe matches, or `budget_exhausted` otherwise.
+
+Learned parameters, in the benchmark row, are the number of readout cells. Reservoir units and the count of frozen recurrent and projection weights are separate fields. Learned float parameters are 0.
+
+Training streams are the self-supervised stack sequences. Held-out v2 and the stress file are removed by sha256 of the input before the reserve split. The witness reserve is the same ledger (`data/self_supervised/witness_ledger.jsonl`): never fitted, retired shas are not recycled. A witness read during fitting raises. Mutating the witness container does not change readout bytes.
+
+## How an answer is combined
+
+The symbolic result is not mutated. When the reservoir flag is on, that result is nested under `core`.
+
+1. Status `contradiction` is unchanged.
+2. A homograph (two or more stored readings) stays `unknown`. The trace still lists every reading.
+3. On `spelling-to-sound`, if the input is not a homograph and the readout emits a string other than `unknown`, that string is the output. Letter steps from the symbolic trace are kept, and one `reservoir` step is appended per token. If the readout abstains, the symbolic answer stands: a certain NRL reading, or `unknown` when no rule fired.
+4. Every other task stays with the symbolic core. A next-symbol guess is not a witnessed phrase, parse, or edge.
+
+`Settings.cybernetic_enabled` and `Settings.reservoir_enabled` both select this path. `Settings.cybernetic_v1_enabled` selects the historical table instead. If a reservoir flag and the v1 flag are both set, the reservoir path is the one that answers. All three flags default off. With them off, `answer` returns the frozen engine object unchanged.
+
+The API loads `data/reservoir/readouts.jsonl` when that file exists (last line wins) and regenerates the substrate from the logged hyperparameters, checking the sha256. The benchmark refits from the seed and the stack; it does not need that file. `PSLM_RESERVOIR_ARTIFACT` overrides the path.
+
+## Hyperparameters
+
+Chosen before held-out measurement and locked in `pslm/reservoir/spec.py`. The sweep is reported in full.
+
+| knob | primary | sweep |
+| --- | --- | --- |
+| size | 48 | 48, 32, 48, 64 |
+| seed | 0 | 0, 0, 1, 2 |
+| density_millis | 100 | same on every row |
+| leak | 0/1 | same |
+| gain_shift | 3 | same |
+| code_bits | 10 | same |
+| clip | 127 | same |
+| input_gain | 8 | same |
+
+Modes: `cybernetic_reservoir` (size 48, seed 0), `cybernetic_reservoir_n32_s0`, `cybernetic_reservoir_n48_s1`, `cybernetic_reservoir_n64_s2`. `cybernetic` copies the primary row.
+
+## Relation to the explicit core
+
+`docs/CYBERNETIC_CORE.md` specifies a self-model that edits a reified transducer. That program was built, and it is `cybernetic_v1`: the NRL table is data, and a residual on gold pronunciations accepts a guard, a priority move, or an enable bit. The wiring of that table was designed. This reservoir does not edit it and does not invent a replacement graph. The shared piece is the halt idea already used by the self-supervised loop: stop when the trained object stops changing and the probe matches, otherwise stop at a budget and say so.
+
+## What this does not claim
+
+The reservoir is not a hypercomputer and it is not a Gödel machine. Agreement with a finite probe is agreement with that probe. The modular bound is the clip, not an oracle. If the held-out score loses to the symbolic core, the benchmark section says that in those words.

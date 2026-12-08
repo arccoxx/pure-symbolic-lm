@@ -18,15 +18,22 @@ def engine() -> Engine:
 def answer(task: str, text: str, settings: Settings | None = None) -> dict:
     current = settings or Settings()
     core = engine().answer(task, text)
+    use_reservoir = current.reservoir_enabled or current.cybernetic_enabled
+    use_v1 = current.cybernetic_v1_enabled and not use_reservoir
     if (
-        not current.cybernetic_enabled
+        not use_reservoir
+        and not use_v1
         and not current.math_layer_enabled
         and not current.neural_layer_enabled
         and not current.self_supervised_enabled
     ):
         return core
     result = core
-    if current.cybernetic_enabled:
+    if use_reservoir:
+        from pslm.reservoir.runtime import apply_reservoir
+
+        result = apply_reservoir(result, task, text, engine())
+    elif use_v1:
         from pslm.core.cybernetic import apply_cybernetic
 
         result = apply_cybernetic(result, task, text, engine())

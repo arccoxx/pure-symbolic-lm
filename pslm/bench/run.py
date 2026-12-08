@@ -7,6 +7,7 @@ is counted per item so an empty answer cannot divide by zero.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import platform
@@ -28,6 +29,11 @@ from pslm.hal.backend import detect_backend
 MODES = (
     "torch_runtime",
     "symbolic",
+    "cybernetic_v1",
+    "cybernetic_reservoir",
+    "cybernetic_reservoir_n32_s0",
+    "cybernetic_reservoir_n48_s1",
+    "cybernetic_reservoir_n64_s2",
     "cybernetic",
     "symbolic+time_neurons",
     "symbolic+continuum",
@@ -102,6 +108,42 @@ def score_torch_runtime() -> dict:
 
         backend = Backend("none", "cpu", None, "pure-python", warning=reason)
     row = _row("torch_runtime", backend, _empty_symbolic(), 0, {}, [], 0, skipped, reason, "")
+    return row
+
+
+def score_reservoir(mode: str, heldout: list[dict], repeats: int) -> dict:
+    """Fit only the readout. ``cybernetic`` is an alias of the primary reservoir."""
+    from pslm.hal.backend import Backend
+    from pslm.reservoir.benchmode import evaluate
+    from pslm.reservoir.spec import mode_spec
+
+    spec = mode_spec(mode)
+    if spec is None:
+        raise SystemExit(f"no reservoir spec for {mode}")
+    backend = Backend("none", "cpu", None, "pure-python")
+    engine = Engine()
+    report = evaluate(repo_root(), heldout, repeats, spec, engine)
+    row = _row(
+        mode,
+        backend,
+        engine.symbolic_count,
+        report["learned_parameters"],
+        report["per_task"],
+        report["latencies"],
+        report["tokens"],
+        False,
+        "",
+        "",
+    )
+    row["elapsed_s"] = report["elapsed_s"]
+    if report["elapsed_s"] > 0:
+        row["tokens_per_second"] = report["tokens"] / report["elapsed_s"]
+    row["learned_parameters"] = report["learned_parameters"]
+    row.update(report["extra"])
+    if mode == "cybernetic":
+        row["alias_of"] = "cybernetic_reservoir"
+    elif row.get("alias_of") is None:
+        row.pop("alias_of", None)
     return row
 
 
@@ -199,8 +241,10 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
         return score_math(repeats)
     if mode == "self_supervised":
         return score_self_supervised(heldout, repeats)
+    if mode == "cybernetic" or mode.startswith("cybernetic_reservoir"):
+        return score_reservoir(mode, heldout, repeats)
     # The symbolic process must not import torch. Neural and baseline modes detect a device.
-    if mode in {"symbolic", "cybernetic"}:
+    if mode in {"symbolic", "cybernetic_v1"}:
         from pslm.hal.backend import Backend
 
         backend = Backend("none", "cpu", None, "pure-python")
@@ -214,7 +258,7 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
     learned = 0
     substrate = ""
     cyber_report = None
-    if mode == "cybernetic":
+    if mode == "cybernetic_v1":
         from pslm.core.cybernetic import artifact_path, load_training_rows, CyberneticCore
 
         fitted = CyberneticCore.from_stack(engine.root)
@@ -284,11 +328,12 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
         row["probe_consistent"] = cyber_report["probe_consistent"]
         row["residual_after"] = cyber_report["residual_after"]
         row["residual_before"] = cyber_report["residual_before"]
+        row["cybernetic_generation"] = "explicit_rules"
     return row
 
 
 def _predict(mode, item, engine, predictor):
-    if mode == "cybernetic":
+    if mode == "cybernetic_v1":
         return predictor.answer(engine, item["task"], item["input"])["output"]
     if mode in {"mlp", "tiny_transformer", "retrieval"}:
         return predictor.predict(item["task"], item["input"])
@@ -559,7 +604,7 @@ def score_cybernetic_stress(root: Path, utc: str, commit: str, hw: dict) -> dict
         "hardware": hw,
         "heldout_version": "stress-v1",
         "kind": "stress",
-        "mode": "cybernetic",
+        "mode": "cybernetic_v1",
         "passed": sum(1 for row in scored if row["passed"]),
         "sha256": digest,
         "total": len(scored),
@@ -581,7 +626,7 @@ def render_stress_section(stress: dict, utc: str) -> str:
             "",
             f"## {utc} cybernetic stress",
             "",
-            f"Mode `cybernetic` on frozen `data/stress/stress.jsonl` sha256 `{stress['sha256']}`.",
+            f"Mode `{stress.get('mode', 'cybernetic_v1')}` on frozen `data/stress/stress.jsonl` sha256 `{stress['sha256']}`.",
             f"Passed {stress['passed']}/{stress['total']}. {detail}",
             "The stress file was not used for fitting and was not rewritten.",
             "",
@@ -613,14 +658,27 @@ def render_run_section(produced: list[dict], stress: dict, hw: dict, utc: str, l
         and exact > 0.852
         and partial > 0.950
     )
-    if beat:
+    sym_exact_now = symbolic.get("accuracy")
+    sym_partial_now = symbolic.get("partial_credit")
+    loses = (
+        exact is not None
+        and sym_exact_now is not None
+        and (exact < sym_exact_now or (exact == sym_exact_now and partial is not None and sym_partial_now is not None and partial < sym_partial_now))
+    )
+    if loses:
         claim = (
-            f"Cybernetic exact {_num(exact)} and partial {_num(partial)} "
-            "beat 0.852 exact / 0.950 partial."
+            "The reservoir core loses to the symbolic core. "
+            f"Exact {_num(exact)} versus symbolic {_num(sym_exact_now)} (reference 0.852). "
+            f"Partial {_num(partial)} versus symbolic {_num(sym_partial_now)} (reference 0.950)."
+        )
+    elif beat:
+        claim = (
+            f"The reservoir core beats the symbolic reference: exact {_num(exact)} and partial {_num(partial)} "
+            "are above 0.852 exact / 0.950 partial."
         )
     else:
         claim = (
-            "Cybernetic does not beat 0.852 exact / 0.950 partial. "
+            "The reservoir core does not beat 0.852 exact / 0.950 partial. "
             f"This run measured exact {_num(exact)} and partial {_num(partial)}."
         )
     delta_exact = None if exact is None or symbolic.get("accuracy") is None else exact - symbolic["accuracy"]
@@ -630,20 +688,33 @@ def render_run_section(produced: list[dict], stress: dict, hw: dict, utc: str, l
         else partial - symbolic["partial_credit"]
     )
     tasks = ("spelling-to-sound", "word-composition", "phrasebook", "ontology")
+    v1 = next((row for row in produced if row["mode"] == "cybernetic_v1"), None)
+    reservoir = next((row for row in produced if row["mode"] == "cybernetic_reservoir"), None)
     lines = [
         "",
-        f"## {utc} cybernetic core and math layer",
+        f"## {utc} reservoir cybernetic core and math layer",
         "",
         f"CPU `{hw.get('cpu_model', '')}` on `{hw.get('machine', '')}` ({hw.get('device_tag', '')}). "
         "CPU only. No GPU was used. " + arm_text,
         "",
-        "The cybernetic core is the comparison mode reported beside symbolic. "
-        "It has 0 learned float parameters. "
-        f"Fitted table {cyber.get('fitted_table_bytes')} bytes, "
-        f"{cyber.get('adjustments')} accepted adjustments, halt `{cyber.get('halt_status')}`. "
+        "Mode `cybernetic` is an alias of `cybernetic_reservoir`. "
+        "The substrate is a fixed random integer reservoir. Only the readout is trained. "
+        f"Readout cells {cyber.get('learned_parameters')}. "
+        f"Reservoir units {cyber.get('reservoir_units')} "
+        f"(fixed weights {cyber.get('reservoir_fixed_weights')}, not learned). "
+        "Float parameters 0. "
+        f"Readout bytes {cyber.get('fitted_table_bytes')}, "
+        f"accepted adjustments {cyber.get('adjustments')}, halt `{cyber.get('halt_status')}`. "
         "Training residual "
         f"{cyber.get('residual_before')} -> {cyber.get('residual_after')}. "
-        "The MLP baseline stays runnable (`pslm/baselines/mlp.py`); its earlier rows stay in the log as frozen history.",
+        "Rows labelled `cybernetic` at or before 2026-12-08T20:43:43Z are the explicit rule table "
+        "and were not relabelled. This run scores that table as `cybernetic_v1`"
+        + (
+            f" (exact {_num(v1.get('accuracy'))}, partial {_num(v1.get('partial_credit'))}). "
+            if v1 is not None
+            else ". "
+        )
+        + "The MLP baseline stays runnable (`pslm/baselines/mlp.py`); its earlier rows stay in the log as frozen history.",
         "",
         f"Symbolic exact {_num(symbolic.get('accuracy'))} partial {_num(symbolic.get('partial_credit'))}. "
         f"Cybernetic minus symbolic exact {_num(delta_exact)} partial {_num(delta_partial)}. {claim}",
@@ -698,12 +769,25 @@ def render_run_section(produced: list[dict], stress: dict, hw: dict, utc: str, l
         )
     failure = stress.get("first_failure")
     if failure is None:
-        stress_line = f"Stress cybernetic passed {stress['passed']}/{stress['total']}. No failure."
+        stress_line = f"Stress cybernetic_v1 passed {stress['passed']}/{stress['total']}. No failure."
     else:
         stress_line = (
-            f"Stress cybernetic passed {stress['passed']}/{stress['total']}. "
+            f"Stress cybernetic_v1 passed {stress['passed']}/{stress['total']}. "
             f"First failure level {failure['level']} ({failure['family']}: `{failure['input']}` -> `{failure['output']}`)."
         )
+    if reservoir is not None:
+        reservoir_failure = reservoir.get("stress_first_failure")
+        if reservoir_failure:
+            stress_line += (
+                f" Reservoir stress passed {reservoir.get('stress_passed')}/{reservoir.get('stress_total')}. "
+                f"First failure level {reservoir_failure.get('level')} "
+                f"({reservoir_failure.get('family')}: `{reservoir_failure.get('id')}`)."
+            )
+        else:
+            stress_line += (
+                f" Reservoir stress passed {reservoir.get('stress_passed')}/{reservoir.get('stress_total')}. "
+                "No failure."
+            )
     lines.extend(
         [
             "",
@@ -721,6 +805,141 @@ def render_run_section(produced: list[dict], stress: dict, hw: dict, utc: str, l
     return "\n".join(lines)
 
 
+def render_reservoir_section(produced: list[dict], hw: dict, utc: str) -> str:
+    """Focused comparison. Appended after the full-mode section. Does not rewrite it."""
+    wanted = (
+        "symbolic",
+        "cybernetic_v1",
+        "cybernetic_reservoir",
+        "cybernetic",
+        "self_supervised",
+    )
+    by_mode = {row["mode"]: row for row in produced}
+    symbolic = by_mode.get("symbolic") or {}
+    reservoir = by_mode.get("cybernetic_reservoir") or {}
+    exact = reservoir.get("accuracy")
+    partial = reservoir.get("partial_credit")
+    sym_exact = symbolic.get("accuracy")
+    sym_partial = symbolic.get("partial_credit")
+    if exact is not None and sym_exact is not None and exact < sym_exact:
+        verdict = (
+            f"The reservoir core loses to the symbolic core on exact accuracy "
+            f"({_num(exact)} vs {_num(sym_exact)})."
+        )
+    elif exact is not None and sym_exact is not None and exact == sym_exact and partial is not None and sym_partial is not None and partial < sym_partial:
+        verdict = (
+            f"The reservoir core ties symbolic exact accuracy at {_num(exact)} and loses on partial "
+            f"({_num(partial)} vs {_num(sym_partial)})."
+        )
+    elif exact is not None and sym_exact is not None and exact > sym_exact:
+        verdict = (
+            f"The reservoir core beats the symbolic core on exact accuracy "
+            f"({_num(exact)} vs {_num(sym_exact)})."
+        )
+    else:
+        verdict = "This run did not produce both a symbolic row and a reservoir row."
+    tasks = ("spelling-to-sound", "word-composition", "phrasebook", "ontology")
+    lines = [
+        "",
+        f"## {utc} reservoir readout",
+        "",
+        f"CPU `{hw.get('cpu_model', '')}` on `{hw.get('machine', '')}` ({hw.get('device_tag', '')}). "
+        "CPU only. Held-out v2, 54 items. "
+        "`cybernetic` is an alias of `cybernetic_reservoir`: the same fit, not a second measurement. "
+        "Historical `cybernetic` rows at or before 2026-12-08T20:43:43Z stay labelled as the explicit rule table. "
+        "This run's explicit table is `cybernetic_v1` (reference exact 0.833, partial 0.945). "
+        "Symbolic reference exact 0.852, partial 0.950. "
+        "Self-supervised reference exact 0.148, partial 0.190.",
+        "",
+        verdict,
+        "",
+        f"Witness next-symbol accuracy {_num(reservoir.get('witness_next_symbol_accuracy'), 6)}. "
+        f"Train next-symbol accuracy {_num(reservoir.get('train_next_symbol_accuracy'), 6)}. "
+        f"Gap (train minus witness) {_num(reservoir.get('next_symbol_accuracy_gap'), 6)}. "
+        f"Residual gap (witness miss rate minus train miss rate) {_num(reservoir.get('residual_gap'), 6)}. "
+        f"Readout cells {reservoir.get('learned_parameters')}. "
+        f"Reservoir units {reservoir.get('reservoir_units')}. "
+        f"Fixed reservoir weights {reservoir.get('reservoir_fixed_weights')}. "
+        f"Readout bytes {reservoir.get('fitted_table_bytes')}. "
+        f"Reservoir bytes {reservoir.get('reservoir_bytes')}. "
+        f"Halt `{reservoir.get('halt_status')}`. "
+        f"Reservoir sha256 `{reservoir.get('reservoir_sha256')}`. "
+        f"Readout sha256 `{reservoir.get('readout_sha256')}`.",
+        "",
+        "Held-out v2 exact accuracy by task:",
+        "",
+        "| mode | spelling-to-sound | word-composition | phrasebook | ontology |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for name in wanted:
+        row = by_mode.get(name)
+        if row is None:
+            continue
+        by = row.get("accuracy_by_task") or {}
+        lines.append(
+            "| {mode} | {s} | {w} | {p} | {o} |".format(
+                mode=name,
+                s=_num(by.get("spelling-to-sound")),
+                w=_num(by.get("word-composition")),
+                p=_num(by.get("phrasebook")),
+                o=_num(by.get("ontology")),
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "| mode | exact | partial | g2p sim | learned readout | reservoir units | fixed weights | table bytes | halt | stress | p50 ms | p95 ms | tok/s | peak RSS |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    sweep = [row for row in produced if str(row.get("mode", "")).startswith("cybernetic_reservoir") or row.get("mode") in wanted]
+    seen = set()
+    ordered = []
+    for name in wanted:
+        if name in by_mode and name not in seen:
+            ordered.append(by_mode[name])
+            seen.add(name)
+    for row in sweep:
+        if row["mode"] not in seen:
+            ordered.append(row)
+            seen.add(row["mode"])
+    for row in ordered:
+        failure = row.get("stress_first_failure")
+        if row.get("stress_total"):
+            stress_cell = f"{row.get('stress_passed')}/{row.get('stress_total')}"
+            if failure:
+                stress_cell += f" first {failure.get('level')}:{failure.get('id')}"
+        else:
+            stress_cell = ""
+        lines.append(
+            "| {mode} | {acc} | {partial} | {g2p} | {learned} | {units} | {fixed} | {fitted} | {halt} | {stress} | {p50} | {p95} | {tps} | {rss} |".format(
+                mode=row["mode"],
+                acc=_num(row.get("accuracy")),
+                partial=_num(row.get("partial_credit")),
+                g2p=_num(row.get("g2p_phoneme_similarity")),
+                learned=row.get("learned_parameters", ""),
+                units=row.get("reservoir_units", ""),
+                fixed=row.get("reservoir_fixed_weights", ""),
+                fitted=row.get("fitted_table_bytes", ""),
+                halt=row.get("halt_status") or row.get("halt_reason") or "",
+                stress=stress_cell,
+                p50=_num(row.get("latency_ms_p50")),
+                p95=_num(row.get("latency_ms_p95")),
+                tps=_num(row.get("tokens_per_second"), 1),
+                rss=row.get("peak_rss_bytes", ""),
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "Sweep seeds and sizes were fixed in `pslm/reservoir/spec.py` before this measurement. Every sweep row is listed.",
+            "Tasks: " + ", ".join(tasks) + ".",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]:
     root = repo_root()
     held_path, train_path = dataset_paths(version)
@@ -732,6 +951,10 @@ def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]
     hf = hf_status()
     produced = []
     for mode in MODES:
+        # `cybernetic` aliases the primary reservoir row. Scoring it again would
+        # refit and retire another witness rotation for the same measurement.
+        if mode == "cybernetic":
+            continue
         env = os.environ.copy()
         env["PSLM_DEVICE_TAG"] = device_tag
         proc = subprocess.run(
@@ -756,8 +979,18 @@ def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]
             }
         )
         produced.append(payload)
+    by_mode = {row["mode"]: row for row in produced}
+    source = by_mode.get("cybernetic_reservoir")
+    if source is None:
+        raise SystemExit("cybernetic_reservoir row missing; cannot alias cybernetic")
+    alias = copy.deepcopy(source)
+    alias["mode"] = "cybernetic"
+    alias["alias_of"] = "cybernetic_reservoir"
+    by_mode["cybernetic"] = alias
+    produced = [by_mode[mode] for mode in MODES]
     mlp_acc = next((row["accuracy"] for row in produced if row["mode"] == "mlp"), None)
     cyb_acc = next((row["accuracy"] for row in produced if row["mode"] == "cybernetic"), None)
+    v1_acc = next((row["accuracy"] for row in produced if row["mode"] == "cybernetic_v1"), None)
     torch_rss = next((row["peak_rss_bytes"] for row in produced if row["mode"] == "torch_runtime"), None)
     for row in produced:
         if row["mode"] in {"mlp", "torch_runtime"} or row["accuracy"] is None or mlp_acc is None:
@@ -768,6 +1001,10 @@ def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]
             row["accuracy_delta_vs_cybernetic"] = None if row["mode"] != "cybernetic" else 0.0
         else:
             row["accuracy_delta_vs_cybernetic"] = row["accuracy"] - cyb_acc
+        if row["mode"] in {"math", "torch_runtime"} or row["accuracy"] is None or v1_acc is None:
+            row["accuracy_delta_vs_cybernetic_v1"] = None if row["mode"] != "cybernetic_v1" else 0.0
+        else:
+            row["accuracy_delta_vs_cybernetic_v1"] = row["accuracy"] - v1_acc
         if row["mode"] == "symbolic":
             row["peak_rss_over_torch_bytes"] = 0
         elif torch_rss is None or row.get("peak_rss_bytes") is None:
@@ -784,6 +1021,7 @@ def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]
     append_rows(results, preface + produced + [stress])
     prior = load_jsonl(results)
     append_dated_section(root / "BENCHMARKS.md", render_run_section(produced, stress, hw, utc, prior))
+    append_dated_section(root / "BENCHMARKS.md", render_reservoir_section(produced, hw, utc))
     append_dated_section(root / "STRESS_TEST.md", render_stress_section(stress, utc))
     return produced
 

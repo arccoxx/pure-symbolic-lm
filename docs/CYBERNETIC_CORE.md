@@ -291,3 +291,11 @@ Wand, M., and Friedman, D. P. (1988). The mystery of the tower revealed: A non-r
 ## Encoding base
 
 Which alphabet the self-model writes in is a separate design note: [ENCODING_BASE.md](ENCODING_BASE.md). The halt condition in section 4 of this file is unchanged. That note puts a frozen byte floor under the rewritable symbol table, so a rewrite cannot consume the symbols that state the rewrite, and it uses the same fixed point: the table stops changing, and the self-model matches observed behavior on the probe set, or a budget returns `unknown` with a trace. Alphabet size is a parameter there, not a Chomsky tier. Nothing in that note is implemented.
+
+## 2026-12-08 — the explicit table is historical
+
+The principle above this heading is unchanged, and so is the program that implemented it. That program reifies the NRL table and edits priority, enable bits, and a finite guard catalog. The edits are an explicit structure: someone chose which operations exist and which guards are legal. It remains runnable as benchmark mode `cybernetic_v1` and as `Settings.cybernetic_v1_enabled`. Rows labelled `cybernetic` at or before 2026-12-08T20:43:43Z are that system. They were not relabelled.
+
+From this date the forward cybernetic mode does not instantiate a network. A fixed random integer reservoir is generated from a seed, serialized, and never updated. Only a readout is trained, by the residual self-supervised loop. `cybernetic` is an alias of `cybernetic_reservoir`. The design of that substrate, the split between frozen weights and the trained readout, and the rule that combines the readout with the symbolic core are in [RESERVOIR_CORE.md](RESERVOIR_CORE.md).
+
+The halt condition in section 4 is still the one the self-supervised loop uses: stop when the trained object is stable on its probe, otherwise stop at a budget with an explicit status. The reservoir does not add an oracle, and it does not turn the explicit table into a derived one. The explicit table stays as history.

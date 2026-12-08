@@ -70,9 +70,13 @@ The MLP cannot be selected as a substrate. A test checks that. It remains runnab
 
 ## Cybernetic core
 
-`Settings.cybernetic_enabled` defaults to false. With the flag off, `answer` is the frozen core, byte for byte. With the flag on, spelling-to-sound uses a reified copy of the NRL table (priority, enabled bit, finite context guards). Homographs still return `unknown` and list both readings.
+`Settings.cybernetic_enabled` and `Settings.reservoir_enabled` default to false. Both select the reservoir core. `Settings.cybernetic_v1_enabled` defaults to false and selects the historical explicit rule table. With every flag off, `answer` is the frozen core, byte for byte. The core object nested under `core` stays byte-identical when a flag is on.
 
-Fitting reads only `data/train/cybernetic_train.jsonl`. Its manifest records the sha256 and the provenance: it is `train_v2.jsonl` with any key that also appears in held-out v1, held-out v2, or the stress set removed. The fitter predicts from the self-model, runs the live table, and keeps a rule change only when the integer token-edit residual against gold on that training split strictly falls. The audit is append-only (`data/cybernetic/tables.jsonl`). Search stops at a fixed point (an epoch with no accepted change, and the self-model matches the live table on the training probe) or with status `budget_exhausted`.
+The forward mode is an integer echo-state reservoir: a fixed random dynamical substrate, sha256-serialized, never updated, with only the readout trained. The readout is fit by the residual self-supervised loop on stack sequences. It is used for spelling-to-sound when it does not abstain. Homographs and contradictions stay `unknown` with their trace. Other tasks stay with the symbolic core. See [docs/RESERVOIR_CORE.md](docs/RESERVOIR_CORE.md).
+
+Benchmark mode `cybernetic` is an alias of `cybernetic_reservoir`. Mode `cybernetic_v1` is the explicit table. Rows labelled `cybernetic` at or before 2026-12-08T20:43:43Z are that explicit table and were not relabelled.
+
+The historical fitter reads only `data/train/cybernetic_train.jsonl`. Its manifest records the sha256 and the provenance: it is `train_v2.jsonl` with any key that also appears in held-out v1, held-out v2, or the stress set removed. The fitter predicts from the self-model, runs the live table, and keeps a rule change only when the integer token-edit residual against gold on that training split strictly falls. The audit is append-only (`data/cybernetic/tables.jsonl`). Search stops at a fixed point (an epoch with no accepted change, and the self-model matches the live table on the training probe) or with status `budget_exhausted`.
 
 ## Math layer
 
