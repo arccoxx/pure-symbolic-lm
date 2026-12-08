@@ -74,7 +74,7 @@ class RuleSet:
     def load(cls, path: Path) -> "RuleSet":
         return cls(json.loads(Path(path).read_text(encoding="utf-8")))
 
-    def translate(self, text: str) -> tuple[str, str, list[dict]]:
+    def normalize(self, text: str) -> str:
         normalized = " " + text.upper() + " "
         normalized = re.sub(r"([^A-Z ]+)", r" \1 ", normalized)
         normalized = re.sub(r"\s+", " ", normalized)
@@ -82,26 +82,39 @@ class RuleSet:
             normalized = " " + normalized
         if not normalized.endswith(" "):
             normalized = normalized + " "
+        return normalized
+
+    def matching(self, normalized: str, index: int, limit: int = 4) -> list[dict]:
+        prefix = normalized[:index]
+        rest = normalized[index:]
+        found = []
+        for rule in self.rules:
+            if rule["left"].search(prefix) and rule["right"].search(rest):
+                found.append(rule)
+                if len(found) >= limit:
+                    break
+        return found
+
+    def _greedy(self, normalized: str, force: tuple[int, int] | None = None) -> tuple[str, str, list[dict]]:
         index = 1
         pieces: list[str] = []
         traces: list[dict] = []
         missed = False
+        branched = False
         while index < len(normalized):
             if normalized[index] == " ":
                 index += 1
                 continue
-            prefix = normalized[:index]
-            rest = normalized[index:]
-            chosen = None
-            for rule in self.rules:
-                if rule["left"].search(prefix) and rule["right"].search(rest):
-                    chosen = rule
-                    break
-            if chosen is None:
+            matches = self.matching(normalized, index)
+            if not matches:
                 missed = True
                 traces.append(step("phoneme", "nrl:no-rule", normalized[index]))
                 index += 1
                 continue
+            chosen = matches[0]
+            if force is not None and not branched and index == force[0] and force[1] < len(matches):
+                chosen = matches[force[1]]
+                branched = True
             if chosen["phon"]:
                 pieces.append(chosen["phon"])
             traces.append(step("phoneme", chosen["id"], chosen["raw"]))
@@ -111,3 +124,41 @@ class RuleSet:
         if not output:
             output = "unknown"
         return output, status, traces
+
+    def translate(self, text: str) -> tuple[str, str, list[dict]]:
+        return self._greedy(self.normalize(text))
+
+    def candidates(self, text: str, limit: int = 4) -> list[str]:
+        """Primary pronunciation first, then branches at the first ambiguity.
+
+        The primary string is still the deterministic first-match result.
+        Later candidates exist so a ranker can prefer a different legal rule
+        path. No candidate is invented outside the rule table.
+        """
+        normalized = self.normalize(text)
+        primary, _status, _traces = self._greedy(normalized)
+        found = [primary]
+        branch_at = None
+        index = 1
+        while index < len(normalized):
+            if normalized[index] == " ":
+                index += 1
+                continue
+            matches = self.matching(normalized, index)
+            if len(matches) > 1:
+                branch_at = index
+                break
+            if not matches:
+                index += 1
+                continue
+            index += matches[0]["n"]
+        if branch_at is None:
+            return found
+        matches = self.matching(normalized, branch_at)
+        for choice in range(1, min(len(matches), limit)):
+            alt, _status, _traces = self._greedy(normalized, force=(branch_at, choice))
+            if alt not in found:
+                found.append(alt)
+            if len(found) >= limit:
+                break
+        return found

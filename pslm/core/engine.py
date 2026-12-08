@@ -12,7 +12,7 @@ from pslm.core.morphology import Morphology
 from pslm.core.ontology import Ontology
 from pslm.core.phonemes import RuleSet
 from pslm.core.phrasebook import Phrasebook
-from pslm.core.trace import result
+from pslm.core.trace import result, step
 
 TASKS = (
     "spelling-to-sound",
@@ -60,7 +60,8 @@ class Engine:
                 row = json.loads(line)
                 descriptions[row["w"]] = row["d"]
         corrections = AppendLog(self.root / "corrections.jsonl")
-        for row in corrections.records():
+        correction_rows = corrections.records()
+        for row in correction_rows:
             kind = row.get("kind")
             if kind == "phrase":
                 phrases[row["k"]] = row["v"]
@@ -81,6 +82,7 @@ class Engine:
             a, b, c = line.split("\t")
             edges.append((int(a), int(b), int(c)))
         self.ontology = Ontology(strings, edges)
+        self.ontology.apply_records(correction_rows)
         self.symbolic_count = self._count(roots, phrases, glosses, descriptions, edges)
 
     def _count(self, roots, phrases, glosses, descriptions, edges) -> dict:
@@ -97,8 +99,10 @@ class Engine:
 
     def answer(self, task: str, text: str) -> dict:
         letters = graphemes(text)
+        candidates: list[str] = []
         if task == "spelling-to-sound":
             output, status, traces = self.rules.translate(text)
+            candidates = self.rules.candidates(text)
         elif task == "word-composition":
             output, status, traces = self.morphology.compose(text)
         elif task == "phrasebook":
@@ -111,5 +115,9 @@ class Engine:
             output, status, traces = self.encyclopedia.describe(text)
         else:
             output, status = "unknown", "unknown"
-            traces = [{"detail": task, "id": "task:unknown", "layer": "engine"}]
-        return result(task, text, output, status, letters + traces)
+            traces = [step("engine", "task:unknown", task)]
+        if not candidates:
+            candidates = [output] if status == "ok" else []
+        payload = result(task, text, output, status, letters + traces)
+        payload["candidates"] = candidates
+        return payload

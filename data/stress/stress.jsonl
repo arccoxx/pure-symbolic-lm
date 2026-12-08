@@ -1,0 +1,24 @@
+{"expect":"cmu_or_unknown","family":"homograph","gold":"R EH D","id":"homograph-1-read","input":"read","level":1,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"homograph","gold":"L EH D","id":"homograph-1-lead","input":"lead","level":1,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"homograph","gold":"W AY N D","id":"homograph-1-wind","input":"wind","level":1,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"ough","gold":"DH OW","id":"ough-2-though","input":"though","level":2,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"ough","gold":"TH R UW","id":"ough-2-through","input":"through","level":2,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"ough","gold":"T AH F","id":"ough-2-tough","input":"tough","level":2,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"ough","gold":"K AA F","id":"ough-2-cough","input":"cough","level":2,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"silent","gold":"N AY T","id":"silent-3-knight","input":"knight","level":3,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"silent","gold":"AA N AX S T","id":"silent-3-honest","input":"honest","level":3,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"silent","gold":"R IH S T","id":"silent-3-wrist","input":"wrist","level":3,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"loanword","gold":"B AE L EY","id":"loanword-4-ballet","input":"ballet","level":4,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"loanword","gold":"ZH AA N R AX","id":"loanword-4-genre","input":"genre","level":4,"task":"spelling-to-sound"}
+{"expect":"cmu_or_unknown","family":"loanword","gold":"T S UW N AA M IY","id":"loanword-4-tsunami","input":"tsunami","level":4,"task":"spelling-to-sound"}
+{"expect":"unknown","family":"typo","id":"typo-1-thnak you","input":"thnak you","level":1,"task":"phrasebook"}
+{"expect":"unknown","family":"typo","id":"typo-1-happyness","input":"happyness","level":1,"task":"word-composition"}
+{"expect":"unknown","family":"neologism","id":"neologism-2-yeet","input":"yeet","level":2,"task":"define"}
+{"expect":"unknown","family":"neologism","id":"neologism-2-yeet","input":"yeet","level":2,"task":"describe"}
+{"expect":"unknown","family":"idiom","id":"idiom-3-kick the bucket","input":"kick the bucket","level":3,"task":"phrasebook"}
+{"expect":"unknown","family":"idiom","id":"idiom-3-break a leg","input":"break a leg","level":3,"task":"phrasebook"}
+{"expect":"unknown","family":"oov-phrase","id":"oov-phrase-4-where is the quantum bakery","input":"where is the quantum bakery","level":4,"task":"phrasebook"}
+{"expect":"gold","family":"ontology-ok","gold":"pslfixkind","id":"ontology-ok-1-pslfixok IsA","input":"pslfixok IsA","level":1,"task":"ontology"}
+{"expect":"contradiction","family":"ontology-cycle","id":"ontology-cycle-2-pslfixa IsA","input":"pslfixa IsA","level":2,"task":"ontology"}
+{"expect":"contradiction","family":"ontology-partof","id":"ontology-partof-3-pslfixp PartOf","input":"pslfixp PartOf","level":3,"task":"ontology"}
+{"expect":"contradiction","family":"ontology-long-cycle","id":"ontology-long-cycle-4-pslfixc1 IsA","input":"pslfixc1 IsA","level":4,"task":"ontology"}

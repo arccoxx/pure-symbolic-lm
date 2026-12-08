@@ -28,7 +28,7 @@ The device tag is stored on every result row together with `platform.machine()`,
 | `pslm/baselines/transformer.py` | Tiny transformer trained on the train split when torch imports. |
 | `pslm/hal/` | Torch CUDA/ROCm/CPU detection, NumPy fallback. Used by neural code, baselines, and the harness. |
 | `data/stack/` | Pruned knowledge under 10 MB, with `manifest.json` checksums. |
-| `data/heldout/` | Frozen questions. `heldout.sha256` is checked by a test. |
+| `data/heldout/` | v1 questions (NRL gold, kept) and v2 (CMUdict gold). Each has a sha256 checked by a test. |
 | `benchmarks/results.jsonl` | Append-only benchmark log. |
 | `benchmarks/size_measurements.jsonl` | The size-check log. Do not edit existing lines. |
 
@@ -67,11 +67,11 @@ Corrections are new lines in `data/stack/corrections.jsonl`. Lookup keeps the la
 
 The MLP cannot be selected as a substrate. A test checks that.
 
-These substrates rerank nothing when the core returned a single string: they run the math, count learned readout parameters, and pass the core output through. They do not invent a new string.
+These substrates rank the core's alternative rule candidates. They cannot emit a string that is not in that list. On the v2 spelling set the ranker is slightly worse than taking the first matching rule.
 
 ## Benchmarks
 
-Tasks in the frozen held-out file: spelling-to-sound, word composition, phrasebook lookup, ontology traversal. The file's sha256 is `7c5e5ceabe2aa215d84f094bddf65134a9c81a9452cfa444561f5e9d857843d2`. Train questions are disjoint. G2P gold is the frozen NRL pronunciation of those words (the rules were not edited against them). Phrasebook and ontology items include table hits, explicit `unknown`, and prompts the table was never given.
+Held-out v1 (sha256 `7c5e5ceabe2aa215d84f094bddf65134a9c81a9452cfa444561f5e9d857843d2`) used NRL's own pronunciation as gold. Those benchmark rows are superseded by a new log record and are not edited. Held-out v2 (sha256 `1d4003fe0ce6a1308bb52237ed39daae7d049fd8637958d85cfb14d1aeceb275`) uses CMUdict, mapped in `data/phoneme_map.json`. The adversarial set is `data/stress/stress.jsonl` (sha256 `f6d9e2edffb29d955fd4db116b9c851649df38fcdfad6ead23d946545374b26c`); see [STRESS_TEST.md](STRESS_TEST.md).
 
 Each result row stores UTC time, commit, hardware, backend (`cpu`, `cuda`, or `rocm` when `torch.version.hip` is set), learned parameter count, symbolic counts, stack bytes, peak RSS, latency p50/p95, tokens per second, accuracy, and accuracy minus the MLP. A token is one whitespace-separated piece of the output.
 

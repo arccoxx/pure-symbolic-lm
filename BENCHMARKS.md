@@ -6,27 +6,41 @@ The appended CI line is pushed to the `benchmark-log` branch. Local runs append 
 A Raspberry Pi is `scripts/bench_platform.sh raspberry-pi`. The device tag is recorded; this sandbox is not a Pi.
 
 Symbolic parameters are rules, roots, phrases, definitions, descriptions, and edges. Learned parameters are MLP weights, transformer weights, or the small neural readout. The core's learned count is 0.
-G2P gold is the frozen NRL reference, not CMUdict. Phrasebook and ontology held-out items include lookups the table can answer, explicit unknowns, and flexible prompts the table was never given.
-Neural readouts are fixed seeded coefficients. They run on the trace and pass the core string through, so their accuracy matches the core. The MLP and tiny transformer are trained only on the train split.
-DistilGPT2 is not downloaded. Each row's `hf_baseline` field records that skip when transformers is absent.
+Rows whose `heldout_version` is missing or v1 used NRL's own pronunciation as gold. A supersede record explains that. v2 gold is CMUdict mapped onto the NRL alphabet (`data/phoneme_map.json`).
+Exact accuracy is full-string match. Partial credit is 1 minus token edit distance over the longer string. `g2p sim` is that partial credit on spelling-to-sound only.
+The neural layer ranks alternative rule candidates; it does not invent a pronunciation outside that list. `torch_runtime` is torch's RSS with no stack loaded.
+The MLP and tiny transformer emit task tokens (phonemes, morpheme pieces, or a train label). `retrieval` answers phrasebook and ontology from the same stack and uses the MLP for the other tasks.
+DistilGPT2 is not downloaded.
 
-| utc | commit | mode | device tag | backend | accuracy | vs MLP | learned params | stack bytes | p50 ms | p95 ms | tok/s | peak RSS | note |
-| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 2026-12-08T19:09:27Z | `a55af1b` | symbolic | x86-cpu | pure-python | 0.875 | +0.875 | 0 | 1901993 | 0.005 | 0.145 | 51212.7 | 48103424 |  |
-| 2026-12-08T19:09:27Z | `a55af1b` | symbolic+time_neurons | x86-cpu | cpu | 0.875 | +0.875 | 12 | 1901993 | 0.162 | 0.270 | 13003.5 | 265359360 |  |
-| 2026-12-08T19:09:27Z | `a55af1b` | symbolic+continuum | x86-cpu | cpu | 0.875 | +0.875 | 17 | 1901993 | 0.135 | 0.288 | 12845.1 | 265404416 |  |
-| 2026-12-08T19:09:27Z | `a55af1b` | symbolic+hyperfields | x86-cpu | cpu | 0.875 | +0.875 | 64 | 1901993 | 0.173 | 0.307 | 12495.9 | 265166848 |  |
-| 2026-12-08T19:09:27Z | `a55af1b` | mlp | x86-cpu | cpu | 0.000 | +0.000 | 1941 | 1901993 | 0.060 | 0.072 | 57859.7 | 255635456 |  |
-| 2026-12-08T19:09:27Z | `a55af1b` | tiny_transformer | x86-cpu | cpu | 0.000 | +0.000 | 11125 | 1901993 | 0.125 | 0.144 | 11321.6 | 340627456 |  |
-| 2026-12-08T19:10:26Z | `1074085` | symbolic | x86-cpu | pure-python | 0.875 | +0.875 | 0 | 1901993 | 0.005 | 0.133 | 51586.0 | 47722496 |  |
-| 2026-12-08T19:10:26Z | `1074085` | symbolic+time_neurons | x86-cpu | cpu | 0.875 | +0.875 | 12 | 1901993 | 0.160 | 0.277 | 13040.8 | 265162752 |  |
-| 2026-12-08T19:10:26Z | `1074085` | symbolic+continuum | x86-cpu | cpu | 0.875 | +0.875 | 17 | 1901993 | 0.141 | 0.317 | 12389.8 | 265490432 |  |
-| 2026-12-08T19:10:26Z | `1074085` | symbolic+hyperfields | x86-cpu | cpu | 0.875 | +0.875 | 64 | 1901993 | 0.175 | 0.261 | 13061.8 | 265269248 |  |
-| 2026-12-08T19:10:26Z | `1074085` | mlp | x86-cpu | cpu | 0.000 | +0.000 | 1941 | 1901993 | 0.067 | 0.077 | 53628.8 | 255700992 |  |
-| 2026-12-08T19:10:26Z | `1074085` | tiny_transformer | x86-cpu | cpu | 0.000 | +0.000 | 11125 | 1901993 | 0.100 | 0.125 | 14060.1 | 340307968 |  |
+| utc | set | mode | accuracy | partial | g2p sim | vs MLP | learned | p50 ms | tok/s | peak RSS | RSS over torch | note |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2026-12-08T19:09:27Z | v1 | symbolic | 0.875 |  |  | +0.875 | 0 | 0.005 | 51212.7 | 48103424 |  |  |
+| 2026-12-08T19:09:27Z | v1 | symbolic+time_neurons | 0.875 |  |  | +0.875 | 12 | 0.162 | 13003.5 | 265359360 |  |  |
+| 2026-12-08T19:09:27Z | v1 | symbolic+continuum | 0.875 |  |  | +0.875 | 17 | 0.135 | 12845.1 | 265404416 |  |  |
+| 2026-12-08T19:09:27Z | v1 | symbolic+hyperfields | 0.875 |  |  | +0.875 | 64 | 0.173 | 12495.9 | 265166848 |  |  |
+| 2026-12-08T19:09:27Z | v1 | mlp | 0.000 |  |  | +0.000 | 1941 | 0.060 | 57859.7 | 255635456 |  |  |
+| 2026-12-08T19:09:27Z | v1 | tiny_transformer | 0.000 |  |  | +0.000 | 11125 | 0.125 | 11321.6 | 340627456 |  |  |
+| 2026-12-08T19:10:26Z | v1 | symbolic | 0.875 |  |  | +0.875 | 0 | 0.005 | 51586.0 | 47722496 |  |  |
+| 2026-12-08T19:10:26Z | v1 | symbolic+time_neurons | 0.875 |  |  | +0.875 | 12 | 0.160 | 13040.8 | 265162752 |  |  |
+| 2026-12-08T19:10:26Z | v1 | symbolic+continuum | 0.875 |  |  | +0.875 | 17 | 0.141 | 12389.8 | 265490432 |  |  |
+| 2026-12-08T19:10:26Z | v1 | symbolic+hyperfields | 0.875 |  |  | +0.875 | 64 | 0.175 | 13061.8 | 265269248 |  |  |
+| 2026-12-08T19:10:26Z | v1 | mlp | 0.000 |  |  | +0.000 | 1941 | 0.067 | 53628.8 | 255700992 |  |  |
+| 2026-12-08T19:10:26Z | v1 | tiny_transformer | 0.000 |  |  | +0.000 | 11125 | 0.100 | 14060.1 | 340307968 |  |  |
+| 2026-12-08T19:21:01Z | v2 | torch_runtime |  |  |  |  | 0 |  |  | 237027328 | 0 |  |
+| 2026-12-08T19:21:01Z | v2 | symbolic | 0.852 | 0.950 | 0.887 | +0.759 | 0 | 0.007 | 6568.9 | 36438016 | 0 |  |
+| 2026-12-08T19:21:01Z | v2 | symbolic+time_neurons | 0.778 | 0.911 | 0.799 | +0.685 | 20 | 0.126 | 5354.1 | 256720896 | 19693568 |  |
+| 2026-12-08T19:21:01Z | v2 | symbolic+continuum | 0.778 | 0.911 | 0.799 | +0.685 | 25 | 0.154 | 4676.3 | 256765952 | 19738624 |  |
+| 2026-12-08T19:21:01Z | v2 | symbolic+hyperfields | 0.778 | 0.911 | 0.799 | +0.685 | 72 | 0.188 | 4960.3 | 257511424 | 20484096 |  |
+| 2026-12-08T19:21:01Z | v2 | mlp | 0.093 | 0.300 | 0.472 | +0.000 | 7605 | 0.316 | 4605.4 | 255909888 | 18882560 |  |
+| 2026-12-08T19:21:01Z | v2 | tiny_transformer | 0.000 | 0.026 | 0.017 | -0.093 | 45873 | 0.163 | 9857.8 | 395116544 | 158089216 |  |
+| 2026-12-08T19:21:01Z | v2 | retrieval | 0.352 | 0.543 | 0.472 | +0.259 | 5853 | 0.311 | 4812.7 | 255832064 | 18804736 |  |
+
+## Superseded runs
+
+- 2026-12-08T19:21:01Z: v1 spelling-to-sound gold was NRL's own output, so symbolic accuracy 1.000 was circular. The MLP and tiny transformer were one closed-set classifier over whole training strings, with no task split, no phoneme inventory, no partial credit, and no access to the stack on lookup tasks. Held-out answers were therefore often impossible to emit. Those rows stay. Later rows use held-out v2 (CMUdict gold) and the fairer baselines.
 
 ## Per platform
 
 | device tag | machine | modes | best symbolic tok/s | MLP tok/s |
 | --- | --- | --- | ---: | ---: |
-| x86-cpu | x86_64 | 12 | 51585.96426604027 | 57859.684729697525 |
+| x86-cpu | x86_64 | 20 | 51585.96426604027 | 57859.684729697525 |

@@ -19,18 +19,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from pslm.baselines.mlp import MLPBaseline
+from pslm.baselines.retrieval import RetrievalBaseline
 from pslm.baselines.transformer import TinyTransformer, hf_status
+from pslm.bench.scoring import similarity
 from pslm.core.engine import Engine, stack_bytes
 from pslm.hal.backend import detect_backend
-from pslm.settings import Settings
 
 MODES = (
+    "torch_runtime",
     "symbolic",
     "symbolic+time_neurons",
     "symbolic+continuum",
     "symbolic+hyperfields",
     "mlp",
     "tiny_transformer",
+    "retrieval",
 )
 
 
@@ -79,7 +82,35 @@ def hardware(device_tag: str) -> dict:
     return info
 
 
+def score_torch_runtime() -> dict:
+    """Peak RSS of importing torch, with no symbolic stack and no substrate."""
+    skipped = False
+    reason = ""
+    try:
+        import torch
+
+        torch.zeros(8)
+        backend = detect_backend("cpu")
+    except Exception as exc:  # noqa: BLE001
+        skipped = True
+        reason = f"torch not installed ({exc.__class__.__name__})"
+        from pslm.hal.backend import Backend
+
+        backend = Backend("none", "cpu", None, "pure-python", warning=reason)
+    row = _row("torch_runtime", backend, _empty_symbolic(), 0, {}, [], 0, skipped, reason, "")
+    return row
+
+
+def _empty_symbolic() -> dict:
+    try:
+        return {"learned_parameters": 0, "stack_bytes": stack_bytes()}
+    except Exception:
+        return {"learned_parameters": 0, "stack_bytes": None}
+
+
 def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) -> dict:
+    if mode == "torch_runtime":
+        return score_torch_runtime()
     # The symbolic process must not import torch. Neural and baseline modes detect a device.
     if mode == "symbolic":
         from pslm.hal.backend import Backend
@@ -106,32 +137,41 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
         else:
             predictor.fit(train)
             learned = predictor.parameter_count()
+    elif mode == "retrieval":
+        predictor = RetrievalBaseline(engine, os.environ.get("PSLM_DEVICE", "cpu"))
+        predictor.fit(train)
+        learned = predictor.parameter_count()
     elif mode.startswith("symbolic+"):
         substrate = mode.split("+", 1)[1]
-        from pslm.neural.registry import get_substrate
+        from pslm.neural.layer import prepare
 
-        learned = get_substrate(substrate)(backend).parameter_count()
-        settings = Settings(neural_layer_enabled=True, substrate=substrate, device=os.environ.get("PSLM_DEVICE", "auto"))
-    else:
-        settings = Settings(neural_layer_enabled=False)
-    per_task = {task: {"correct": 0, "n": 0} for task in ("spelling-to-sound", "word-composition", "phrasebook", "ontology")}
+        predictor = prepare(substrate, os.environ.get("PSLM_DEVICE", "auto"), engine, train)
+        learned = predictor.parameter_count() + len(predictor.ranker.weights)
+    per_task = {
+        task: {"correct": 0, "n": 0, "partial": 0.0, "g2p_partial": 0.0, "g2p_n": 0}
+        for task in ("spelling-to-sound", "word-composition", "phrasebook", "ontology")
+    }
     latencies = []
     tokens = 0
     if skipped:
         return _row(mode, backend, symbolic_count, learned, per_task, latencies, tokens, skipped, reason, substrate)
     # Accuracy pass.
     for item in heldout:
-        output = _predict(mode, item, engine, predictor, settings if mode != "mlp" and mode != "tiny_transformer" else None)
+        output = _predict(mode, item, engine, predictor)
         task = item["task"]
         per_task[task]["n"] += 1
+        per_task[task]["partial"] += similarity(output, item["gold"])
         if output == item["gold"]:
             per_task[task]["correct"] += 1
+        if task == "spelling-to-sound":
+            per_task[task]["g2p_n"] += 1
+            per_task[task]["g2p_partial"] += similarity(output, item["gold"])
     # Timed pass. Repeating the held-out list measures latency, not accuracy.
     started = time.perf_counter()
     for _ in range(repeats):
         for item in heldout:
             t0 = time.perf_counter()
-            output = _predict(mode, item, engine, predictor, settings if mode not in {"mlp", "tiny_transformer"} else None)
+            output = _predict(mode, item, engine, predictor)
             latencies.append((time.perf_counter() - t0) * 1000.0)
             tokens += max(1, len(output.split()))
     elapsed = time.perf_counter() - started
@@ -142,29 +182,42 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
     return row
 
 
-def _predict(mode, item, engine, predictor, settings):
-    if mode == "mlp" or mode == "tiny_transformer":
+def _predict(mode, item, engine, predictor):
+    if mode in {"mlp", "tiny_transformer", "retrieval"}:
         return predictor.predict(item["task"], item["input"])
-    from pslm.api import answer
+    core = engine.answer(item["task"], item["input"])
+    if mode == "symbolic" or predictor is None:
+        return core["output"]
+    from pslm.neural.layer import apply_neural
 
-    payload = answer(item["task"], item["input"], settings)
-    return payload["output"]
+    return apply_neural(core, predictor.name, substrate=predictor)["output"]
 
 
 def _row(mode, backend, symbolic_count, learned, per_task, latencies, tokens, skipped, reason, substrate):
     accuracies = {}
+    partials = {}
     correct = 0
     total = 0
+    partial_sum = 0.0
+    g2p_sum = 0.0
+    g2p_n = 0
     for task, bucket in per_task.items():
         total += bucket["n"]
         correct += bucket["correct"]
+        partial_sum += bucket.get("partial", 0.0)
         accuracies[task] = (bucket["correct"] / bucket["n"]) if bucket["n"] else None
+        partials[task] = (bucket["partial"] / bucket["n"]) if bucket["n"] else None
+        g2p_sum += bucket.get("g2p_partial", 0.0)
+        g2p_n += bucket.get("g2p_n", 0)
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     # Linux reports kilobytes.
     peak = rss * 1024 if rss < 10**9 else rss
     return {
         "accuracy": (correct / total) if total else None,
         "accuracy_by_task": accuracies,
+        "g2p_phoneme_similarity": (g2p_sum / g2p_n) if g2p_n else None,
+        "partial_credit": (partial_sum / total) if total else None,
+        "partial_credit_by_task": partials,
         "backend": backend.as_dict(),
         "elapsed_s": 0.0,
         "learned_parameters": learned,
@@ -192,12 +245,14 @@ def render_markdown(rows: list[dict]) -> str:
         "A Raspberry Pi is `scripts/bench_platform.sh raspberry-pi`. The device tag is recorded; this sandbox is not a Pi.",
         "",
         "Symbolic parameters are rules, roots, phrases, definitions, descriptions, and edges. Learned parameters are MLP weights, transformer weights, or the small neural readout. The core's learned count is 0.",
-        "G2P gold is the frozen NRL reference, not CMUdict. Phrasebook and ontology held-out items include lookups the table can answer, explicit unknowns, and flexible prompts the table was never given.",
-        "Neural readouts are fixed seeded coefficients. They run on the trace and pass the core string through, so their accuracy matches the core. The MLP and tiny transformer are trained only on the train split.",
-        "DistilGPT2 is not downloaded. Each row's `hf_baseline` field records that skip when transformers is absent.",
+        "Rows whose `heldout_version` is missing or v1 used NRL's own pronunciation as gold. A supersede record explains that. v2 gold is CMUdict mapped onto the NRL alphabet (`data/phoneme_map.json`).",
+        "Exact accuracy is full-string match. Partial credit is 1 minus token edit distance over the longer string. `g2p sim` is that partial credit on spelling-to-sound only.",
+        "The neural layer ranks alternative rule candidates; it does not invent a pronunciation outside that list. `torch_runtime` is torch's RSS with no stack loaded.",
+        "The MLP and tiny transformer emit task tokens (phonemes, morpheme pieces, or a train label). `retrieval` answers phrasebook and ontology from the same stack and uses the MLP for the other tasks.",
+        "DistilGPT2 is not downloaded.",
         "",
-        "| utc | commit | mode | device tag | backend | accuracy | vs MLP | learned params | stack bytes | p50 ms | p95 ms | tok/s | peak RSS | note |",
-        "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| utc | set | mode | accuracy | partial | g2p sim | vs MLP | learned | p50 ms | tok/s | peak RSS | RSS over torch | note |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for row in rows:
         if row.get("kind") != "benchmark":
@@ -205,23 +260,28 @@ def render_markdown(rows: list[dict]) -> str:
         acc = row.get("accuracy")
         delta = row.get("accuracy_delta_vs_mlp")
         lines.append(
-            "| {utc} | `{commit}` | {mode} | {tag} | {backend} | {acc} | {delta} | {learned} | {stack} | {p50} | {p95} | {tps} | {rss} | {note} |".format(
+            "| {utc} | {version} | {mode} | {acc} | {partial} | {g2p} | {delta} | {learned} | {p50} | {tps} | {rss} | {over} | {note} |".format(
                 utc=row.get("utc", ""),
-                commit=(row.get("commit") or "")[:7],
+                version=row.get("heldout_version") or "v1",
                 mode=row.get("mode", ""),
-                tag=row.get("hardware", {}).get("device_tag", ""),
-                backend=row.get("backend", {}).get("detail", ""),
                 acc="" if acc is None else f"{acc:.3f}",
+                partial="" if row.get("partial_credit") is None else f"{row['partial_credit']:.3f}",
+                g2p="" if row.get("g2p_phoneme_similarity") is None else f"{row['g2p_phoneme_similarity']:.3f}",
                 delta="" if delta is None else f"{delta:+.3f}",
                 learned=row.get("learned_parameters", ""),
-                stack=row.get("stack_bytes", ""),
                 p50="" if row.get("latency_ms_p50") is None else f"{row['latency_ms_p50']:.3f}",
-                p95="" if row.get("latency_ms_p95") is None else f"{row['latency_ms_p95']:.3f}",
                 tps="" if row.get("tokens_per_second") is None else f"{row['tokens_per_second']:.1f}",
                 rss=row.get("peak_rss_bytes", ""),
+                over="" if row.get("peak_rss_over_torch_bytes") is None else row.get("peak_rss_over_torch_bytes"),
                 note=(row.get("skip_reason") or "").replace("|", "/"),
             )
         )
+    lines.extend(["", "## Superseded runs", ""])
+    notes = [row for row in rows if row.get("kind") == "supersede"]
+    if not notes:
+        lines.append("None.")
+    for row in notes:
+        lines.append(f"- {row.get('utc')}: {row.get('reason')}")
     lines.extend(["", "## Per platform", "", "| device tag | machine | modes | best symbolic tok/s | MLP tok/s |", "| --- | --- | --- | ---: | ---: |"])
     grouped: dict[str, list] = {}
     for row in rows:
@@ -281,10 +341,40 @@ def _git_head() -> str:
     return out.strip()
 
 
-def run_append(device_tag: str, repeats: int) -> list[dict]:
+def dataset_paths(version: str) -> tuple[Path, Path]:
     root = repo_root()
-    heldout = load_jsonl(root / "data" / "heldout" / "heldout.jsonl")
-    train = load_jsonl(root / "data" / "train" / "train.jsonl")
+    if version == "v1":
+        return root / "data" / "heldout" / "heldout.jsonl", root / "data" / "train" / "train.jsonl"
+    return root / "data" / "heldout" / "heldout_v2.jsonl", root / "data" / "train" / "train_v2.jsonl"
+
+
+def maybe_supersede(path: Path, utc: str, commit: str) -> dict | None:
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if '"supersede-v1-circular-g2p"' in line:
+                return None
+    return {
+        "commit": commit,
+        "heldout_version": "v1",
+        "id": "supersede-v1-circular-g2p",
+        "kind": "supersede",
+        "reason": (
+            "v1 spelling-to-sound gold was NRL's own output, so symbolic accuracy 1.000 was circular. "
+            "The MLP and tiny transformer were one closed-set classifier over whole training strings, "
+            "with no task split, no phoneme inventory, no partial credit, and no access to the stack on lookup tasks. "
+            "Held-out answers were therefore often impossible to emit. Those rows stay. "
+            "Later rows use held-out v2 (CMUdict gold) and the fairer baselines."
+        ),
+        "supersedes_utc": ["2026-12-08T19:09:27Z", "2026-12-08T19:10:26Z"],
+        "utc": utc,
+    }
+
+
+def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]:
+    root = repo_root()
+    held_path, train_path = dataset_paths(version)
+    heldout = load_jsonl(held_path)
+    train = load_jsonl(train_path)
     utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     commit = _git_head()
     hw = hardware(device_tag)
@@ -294,7 +384,7 @@ def run_append(device_tag: str, repeats: int) -> list[dict]:
         env = os.environ.copy()
         env["PSLM_DEVICE_TAG"] = device_tag
         proc = subprocess.run(
-            [sys.executable, "-m", "pslm.bench", "--mode", mode, "--repeats", str(repeats)],
+            [sys.executable, "-m", "pslm.bench", "--mode", mode, "--repeats", str(repeats), "--heldout", version],
             cwd=root,
             capture_output=True,
             text=True,
@@ -306,6 +396,7 @@ def run_append(device_tag: str, repeats: int) -> list[dict]:
         payload.update(
             {
                 "commit": commit,
+                "heldout_version": version,
                 "hf_baseline": hf,
                 "hardware": hw,
                 "kind": "benchmark",
@@ -314,16 +405,26 @@ def run_append(device_tag: str, repeats: int) -> list[dict]:
             }
         )
         produced.append(payload)
-    mlp_acc = next(row["accuracy"] for row in produced if row["mode"] == "mlp")
+    mlp_acc = next((row["accuracy"] for row in produced if row["mode"] == "mlp"), None)
+    torch_rss = next((row["peak_rss_bytes"] for row in produced if row["mode"] == "torch_runtime"), None)
     for row in produced:
-        if row["accuracy"] is None or mlp_acc is None:
-            row["accuracy_delta_vs_mlp"] = None
-        elif row["mode"] == "mlp":
-            row["accuracy_delta_vs_mlp"] = 0.0
+        if row["mode"] in {"mlp", "torch_runtime"} or row["accuracy"] is None or mlp_acc is None:
+            row["accuracy_delta_vs_mlp"] = 0.0 if row["mode"] == "mlp" else None
         else:
             row["accuracy_delta_vs_mlp"] = row["accuracy"] - mlp_acc
+        if row["mode"] == "symbolic":
+            row["peak_rss_over_torch_bytes"] = 0
+        elif torch_rss is None or row.get("peak_rss_bytes") is None:
+            row["peak_rss_over_torch_bytes"] = None
+        else:
+            row["peak_rss_over_torch_bytes"] = row["peak_rss_bytes"] - torch_rss
     results = root / "benchmarks" / "results.jsonl"
-    append_rows(results, produced)
+    preface = []
+    if version == "v2":
+        note = maybe_supersede(results, utc, commit)
+        if note is not None:
+            preface.append(note)
+    append_rows(results, preface + produced)
     summary = render_markdown(load_jsonl(results))
     (root / "BENCHMARKS.md").write_text(summary, encoding="utf-8")
     return produced
@@ -335,6 +436,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--append", action="store_true")
     parser.add_argument("--check-prefix", action="store_true")
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--heldout", default="v2", choices=["v1", "v2"])
     parser.add_argument("--device-tag", default=os.environ.get("PSLM_DEVICE_TAG", ""))
     args = parser.parse_args(argv)
     if args.check_prefix:
@@ -343,17 +445,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     tag = args.device_tag or hardware("")["machine"] or "unknown"
     if args.mode:
-        root = repo_root()
-        row = score_mode(
-            args.mode,
-            load_jsonl(root / "data" / "heldout" / "heldout.jsonl"),
-            load_jsonl(root / "data" / "train" / "train.jsonl"),
-            args.repeats,
-        )
+        held_path, train_path = dataset_paths(args.heldout)
+        row = score_mode(args.mode, load_jsonl(held_path), load_jsonl(train_path), args.repeats)
+        row["heldout_version"] = args.heldout
         print(json.dumps(row, sort_keys=True))
         return 0
     if args.append:
-        rows = run_append(tag, args.repeats)
+        rows = run_append(tag, args.repeats, args.heldout)
         for row in rows:
             acc = row.get("accuracy")
             print(f"{row['mode']}\tacc={acc}\tdelta={row.get('accuracy_delta_vs_mlp')}\ttok_s={row.get('tokens_per_second')}")
