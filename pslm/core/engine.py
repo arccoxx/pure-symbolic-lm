@@ -24,6 +24,20 @@ TASKS = (
 )
 
 
+def _load_homographs(path: Path) -> dict[str, list[str]]:
+    table: dict[str, list[str]] = {}
+    if not path.exists():
+        return table
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line:
+            continue
+        row = json.loads(line)
+        readings = [item for item in row.get("pronunciations", []) if item]
+        if len(readings) >= 2:
+            table[str(row["w"]).lower()] = readings
+    return table
+
+
 def stack_dir() -> Path:
     return Path(__file__).resolve().parents[2] / "data" / "stack"
 
@@ -38,6 +52,7 @@ class Engine:
     def __init__(self, root: Path | None = None):
         self.root = Path(root) if root else stack_dir()
         self.rules = RuleSet.load(self.root / "nrl_rules.json")
+        self.homographs = _load_homographs(self.root / "homographs.jsonl")
         roots = {
             line.strip()
             for line in (self.root / "morph_roots.txt").read_text(encoding="utf-8").splitlines()
@@ -101,8 +116,17 @@ class Engine:
         letters = graphemes(text)
         candidates: list[str] = []
         if task == "spelling-to-sound":
-            output, status, traces = self.rules.translate(text)
-            candidates = self.rules.candidates(text)
+            ambiguous = self.homographs.get(text.strip().lower())
+            if ambiguous and len(ambiguous) >= 2:
+                output, status = "unknown", "unknown"
+                traces = [
+                    step("phoneme", f"ambig:{index}", pronunciation)
+                    for index, pronunciation in enumerate(ambiguous)
+                ]
+                candidates = list(ambiguous)
+            else:
+                output, status, traces = self.rules.translate(text)
+                candidates = self.rules.candidates(text)
         elif task == "word-composition":
             output, status, traces = self.morphology.compose(text)
         elif task == "phrasebook":

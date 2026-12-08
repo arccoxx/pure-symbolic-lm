@@ -160,7 +160,7 @@ def _write_report(path: Path, digest: str, summaries, utc: str, commit: str) -> 
         "Any other pronunciation is a failure: the rules committed to a reading they did not justify as ambiguous.",
         "Out-of-phrasebook and unknown-word items pass only on `unknown`.",
         "Ontology contradictions are injected through append-only correction records in a temporary fixture.",
-        "The real `data/stack/corrections.jsonl` is not modified. A cycle or an explicit contradict record must surface as `contradiction` with a trace, not as a guessed object.",
+        "The real `data/stack/corrections.jsonl` is not modified. A cycle or an explicit contradict record answers `unknown` with status `contradiction` and a trace of both edges, not a guessed object.",
         "",
         "## Which failure appears first",
         "",

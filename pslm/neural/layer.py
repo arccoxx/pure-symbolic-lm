@@ -22,10 +22,16 @@ def apply_neural(core: dict, substrate_name: str, device: str = "auto", substrat
         substrate.ranker = Ranker()
     info = substrate.run(core)
     candidates = list(core.get("candidates") or ([core["output"]] if core.get("status") == "ok" else []))
-    if not candidates:
+    # An unknown or contradiction from the core is not a candidate to re-rank into a guess.
+    if core.get("status") != "ok":
+        chosen = core.get("output", "unknown")
+        status = core["status"]
+    elif not candidates:
         chosen = "unknown"
+        status = "unknown"
     else:
         chosen = substrate.ranker.choose(candidates)
+        status = "unknown" if chosen == "unknown" else core["status"]
     info["backend"] = backend.as_dict()
     info["candidates"] = candidates
     info["chosen"] = chosen
@@ -37,7 +43,7 @@ def apply_neural(core: dict, substrate_name: str, device: str = "auto", substrat
         "input": core["input"],
         "neural": info,
         "output": chosen,
-        "status": "unknown" if chosen == "unknown" else core["status"],
+        "status": status,
         "task": core["task"],
         "trace": core["trace"],
     }
