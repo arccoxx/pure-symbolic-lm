@@ -16,4 +16,4 @@ bench = ["numpy>=1.26"]
 pslm-bench = "pslm.bench.run:main"
 
 [tool.setuptools.packages.find]
-include = ["pslm*"]
+include = ["pslm*", "vendor*"]

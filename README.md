@@ -88,3 +88,11 @@ Measured public-source sizes, and why the unpruned encyclopedia is not 1 MB, are
 ## Licenses of the stack
 
 Webster 1913 via Project Gutenberg is public domain. ConceptNet 5.7 edges and Wikipedia short descriptions are CC BY-SA. The NRL rule file is attributed to the Elovitz 1976 rules via `greg-kennedy/p5-NRL-TextToPhoneme`. The phrasebook lines and morphology roots were written for this repository.
+
+## Vendored transcriptor
+
+This repository stands on its own. It has no external dependency on a transcriptor package, installed or networked. The runtime source of truth is the vendored copy in `vendor/transcriptor/` (pure Python, standard library only). `pslm/core` does not call it. An import check in `tests/test_vendor_transcriptor.py` confirms the package loads and that core answers stay byte-identical.
+
+`docs/TRANSCRIPTOR.md` is the cross-reference: the transcriptor is the substrate (a finite transducer between symbol systems) and pure-symbolic-lm is a consumer that has not wired that substrate into the engine.
+
+Upstream is https://github.com/arccoxx/transcriptor. `vendor/transcriptor/UPSTREAM.md` records the upstream commit the spec was taken from. As of that commit, upstream is a README and no library. Sync is append-only on the record file: absorb a later upstream commit by appending a new record (the old sha stays), update the vendored tree in a new commit, and open a matching pull request upstream. This repository runs the vendored bytes either way.
