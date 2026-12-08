@@ -287,3 +287,7 @@ von Foerster, H. (ed.) (1974). *Cybernetics of Cybernetics*. Biological Computer
 von Neumann, J. (1966). *Theory of Self-Reproducing Automata*. Edited and completed by A. W. Burks. University of Illinois Press.
 
 Wand, M., and Friedman, D. P. (1988). The mystery of the tower revealed: A non-reflective description of the reflective tower. *Lisp and Symbolic Computation*, 1(1), 11–38.
+
+## Encoding base
+
+Which alphabet the self-model writes in is a separate design note: [ENCODING_BASE.md](ENCODING_BASE.md). The halt condition in section 4 of this file is unchanged. That note puts a frozen byte floor under the rewritable symbol table, so a rewrite cannot consume the symbols that state the rewrite, and it uses the same fixed point: the table stops changing, and the self-model matches observed behavior on the probe set, or a budget returns `unknown` with a trace. Alphabet size is a parameter there, not a Chomsky tier. Nothing in that note is implemented.
