@@ -43,12 +43,13 @@ _UNKNOWN = "unknown"
 class Run:
     """One transduction: an output, a status, and the steps that fired."""
 
-    __slots__ = ("output", "status", "trace")
+    __slots__ = ("output", "status", "trace", "final_state")
 
-    def __init__(self, output: tuple[str, ...] | str, trace: Sequence[dict]) -> None:
+    def __init__(self, output: tuple[str, ...] | str, trace: Sequence[dict], final_state: str) -> None:
         self.output = output
         self.status = "unknown" if output == _UNKNOWN else "ok"
         self.trace = tuple(trace)
+        self.final_state = final_state
 
 
 class MealyTransducer:
@@ -119,6 +120,7 @@ class MealyTransducer:
         self._conflicts = conflicts
         self._states = ordered
         self._ids = ids
+        self.level = "regular"
 
     @property
     def states(self) -> tuple[str, ...]:
@@ -139,32 +141,33 @@ class MealyTransducer:
         state = self.start
         emitted: list[str] = []
         trace: list[dict] = []
-        for symbol in symbols:
+        for offset, symbol in enumerate(symbols):
             if symbol not in self.input_alphabet:
-                trace.append(self._step(state, symbol, _UNKNOWN, "symbol-outside-alphabet", state))
-                return Run(_UNKNOWN, trace)
+                trace.append(self._step(state, symbol, _UNKNOWN, "symbol-outside-alphabet", state, offset))
+                return Run(_UNKNOWN, trace, state)
             cell = self._cell(state, symbol)
             if cell == "conflict":
-                trace.append(self._step(state, symbol, _UNKNOWN, "conflict", state))
-                return Run(_UNKNOWN, trace)
+                trace.append(self._step(state, symbol, _UNKNOWN, "conflict", state, offset))
+                return Run(_UNKNOWN, trace, state)
             if cell is None:
-                trace.append(self._step(state, symbol, _UNKNOWN, "no-transition", state))
-                return Run(_UNKNOWN, trace)
+                trace.append(self._step(state, symbol, _UNKNOWN, "no-transition", state, offset))
+                return Run(_UNKNOWN, trace, state)
             nxt, produced = cell
-            trace.append(self._step(state, symbol, produced, self._ids[(state, symbol)], nxt))
+            trace.append(self._step(state, symbol, produced, self._ids[(state, symbol)], nxt, offset))
             emitted.extend(produced)
             state = nxt
-        return Run(tuple(emitted), trace)
+        return Run(tuple(emitted), trace, state)
 
     def transduce(self, symbols: Sequence[str] | str) -> tuple[str, ...] | str:
         return self.run(symbols).output
 
-    def _step(self, state: str, symbol: str, output: tuple[str, ...] | str, rule_id: str, nxt: str) -> dict:
+    def _step(self, state: str, symbol: str, output: tuple[str, ...] | str, rule_id: str, nxt: str, offset: int) -> dict:
         return {
             "id": rule_id,
             "input": symbol,
             "map": self.map_label,
             "next": nxt,
+            "offset": offset,
             "output": output,
             "state": state,
         }

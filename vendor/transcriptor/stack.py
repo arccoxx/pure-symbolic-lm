@@ -99,6 +99,7 @@ class PushdownTransducer:
         self._table = table
         self._conflicts = conflicts
         self._ids = {key: f"t{number}" for number, key in enumerate(order)}
+        self.level = "context-free"
 
     @property
     def map_label(self) -> str:
@@ -110,38 +111,39 @@ class PushdownTransducer:
         state = self.start
         emitted: list[str] = []
         trace: list[dict] = []
-        for symbol in symbols:
+        for offset, symbol in enumerate(symbols):
             if symbol not in self.input_alphabet:
-                trace.append(self._step(state, symbol, "unknown", "symbol-outside-alphabet", state))
-                return Run("unknown", trace)
+                trace.append(self._step(state, symbol, "unknown", "symbol-outside-alphabet", state, offset))
+                return Run("unknown", trace, state)
             top = stack.peek()
             key = (state, symbol, top)
             if key in self._conflicts:
-                trace.append(self._step(state, symbol, "unknown", "conflict", state))
-                return Run("unknown", trace)
+                trace.append(self._step(state, symbol, "unknown", "conflict", state, offset))
+                return Run("unknown", trace, state)
             cell = self._table.get(key)
             if cell is None:
-                trace.append(self._step(state, symbol, "unknown", "no-transition", state))
-                return Run("unknown", trace)
+                trace.append(self._step(state, symbol, "unknown", "no-transition", state, offset))
+                return Run("unknown", trace, state)
             nxt, op, produced = cell
             if op[0] == "push":
                 stack.push(op[1])
             elif op[0] == "pop":
                 stack.pop()
-            trace.append(self._step(state, symbol, produced, self._ids[key], nxt))
+            trace.append(self._step(state, symbol, produced, self._ids[key], nxt, offset))
             emitted.extend(produced)
             state = nxt
-        return Run(tuple(emitted), trace)
+        return Run(tuple(emitted), trace, state)
 
     def transduce(self, symbols: Sequence[str] | str) -> tuple[str, ...] | str:
         return self.run(symbols).output
 
-    def _step(self, state: str, symbol: str, output: tuple[str, ...] | str, rule_id: str, nxt: str) -> dict:
+    def _step(self, state: str, symbol: str, output: tuple[str, ...] | str, rule_id: str, nxt: str, offset: int) -> dict:
         return {
             "id": rule_id,
             "input": symbol,
             "map": self.map_label,
             "next": nxt,
+            "offset": offset,
             "output": output,
             "state": state,
         }

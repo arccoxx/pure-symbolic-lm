@@ -450,12 +450,24 @@ class AcceptanceTests(unittest.TestCase):
         refused = minus2.run("KHOOR!")
         self.assertEqual(refused.output, "unknown")
         self.assertEqual(refused.trace[-1]["id"], "symbol-outside-alphabet")
-        self.assertEqual(set(refused.trace[0]), {"id", "input", "map", "next", "output", "state"})
+        self.assertEqual(set(refused.trace[0]), {"id", "input", "map", "next", "offset", "output", "state"})
         self.assertEqual(refused.trace[0]["output"], ("I",))
+        self.assertEqual(refused.trace[0]["offset"], 0)
+        self.assertEqual(refused.trace[-1]["offset"], 5)
         self.assertTrue(refused.trace[0]["id"].startswith("t"))
+        self.assertEqual(plus1.level, "regular")
 
     def test_hex_shift(self):
         self.assertEqual(TX.hex_shift(1).transduce("4B"), tuple("5C"))
+
+    def test_parity_and_all_fold(self):
+        self.assertEqual(TX.parity().transduce("110"), ("1", "0", "0"))
+        empty = TX.all_bits().run("")
+        self.assertEqual(empty.output, ())
+        self.assertEqual(empty.final_state, "1")
+        self.assertEqual(TX.all_bits().run("111").final_state, "1")
+        self.assertEqual(TX.all_bits().run("110").final_state, "0")
+        self.assertEqual(TX.nested_brackets().level, "context-free")
 
     def test_bounded_caesar_polynomial_matches_the_table(self):
         for shift in (-2, 1, 3):

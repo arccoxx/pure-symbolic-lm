@@ -108,6 +108,43 @@ def depth_bounded_brackets(max_depth: int = 1) -> MealyTransducer:
     )
 
 
+def parity() -> MealyTransducer:
+    """Running parity on bits. ``110`` emits ``100``, as in the core-circuit note."""
+    bits = Alphabet(["0", "1"])
+    rows = [
+        ("E", "0", "E", "0"),
+        ("E", "1", "O", "1"),
+        ("O", "0", "O", "1"),
+        ("O", "1", "E", "0"),
+    ]
+    return MealyTransducer(
+        input_alphabet=bits,
+        output_alphabet=bits,
+        start="E",
+        transitions=rows,
+        name="parity",
+        accepting=("E", "O"),
+    )
+
+
+def all_bits() -> MealyTransducer:
+    """Fold of AND. The answer is the state after the stream. Empty stays ``1``."""
+    bits = Alphabet(["0", "1"])
+    rows = [
+        ("1", "0", "0", "0"),
+        ("1", "1", "1", "1"),
+        ("0", "0", "0", "0"),
+        ("0", "1", "0", "0"),
+    ]
+    return MealyTransducer(
+        input_alphabet=bits,
+        output_alphabet=bits,
+        start="1",
+        transitions=rows,
+        name="all-bits",
+    )
+
+
 def nested_brackets() -> PushdownTransducer:
     """One stack for parentheses nested to any depth. Each match emits ``x``."""
     return PushdownTransducer(
