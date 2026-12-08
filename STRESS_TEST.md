@@ -127,3 +127,9 @@ The stress file was not used for fitting and was not rewritten.
 Mode `cybernetic_reservoir` on frozen `data/stress/stress.jsonl` sha256 `f6d9e2edffb29d955fd4db116b9c851649df38fcdfad6ead23d946545374b26c`.
 Passed 14/24. First failure: level 1 typo `happyness` -> `happy+ness` (ok).
 The stress file was not used for fitting and was not rewritten.
+
+## 2026-12-08T23:18:37Z cybernetic stress
+
+Mode `cybernetic_v1` on frozen `data/stress/stress.jsonl` sha256 `f6d9e2edffb29d955fd4db116b9c851649df38fcdfad6ead23d946545374b26c`.
+Passed 21/24. First failure level 3 (silent): `honest` -> `HH W AH N S T` (ok).
+The stress file was not used for fitting and was not rewritten.

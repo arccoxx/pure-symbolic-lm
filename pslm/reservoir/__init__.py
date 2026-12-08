@@ -1,9 +1,10 @@
-"""Fixed random reservoir. The frozen core does not import this package.
+"""Reservoir cybernetic core. The frozen symbolic core does not import this package.
 
-Only the readout is trained, and only by the integer residual loop in
-`pslm.selfsup`. The recurrent map is generated from a seed and then frozen.
+The substrate is a fixed random dynamical system. Only the readout is trained,
+and only by the residual-driven self-supervised loop.
 """
 
-from pslm.reservoir.substrate import HEADLINE, SWEEP, Reservoir
+from pslm.reservoir.spec import ALIAS_OF, SWEEP, make_spec, mode_spec
+from pslm.reservoir.substrate import Reservoir, ReservoirSpec
 
-__all__ = ["HEADLINE", "Reservoir", "SWEEP"]
+__all__ = ["ALIAS_OF", "Reservoir", "ReservoirSpec", "SWEEP", "make_spec", "mode_spec"]

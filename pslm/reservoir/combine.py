@@ -1,62 +1,41 @@
-"""How the reservoir readout meets the symbolic core.
+"""How a reservoir readout is combined with a symbolic answer.
 
-Rules, in order:
+The symbolic object passed in is not mutated.
 
-1. A contradiction is returned unchanged. The readout is not consulted.
-2. A spelling with two or more homograph readings is returned unchanged:
-   output `unknown`, status `unknown`, and the symbolic trace listing both
-   readings. The readout is not consulted.
-3. Unambiguous spelling-to-sound uses the readout when the readout commits a
-   symbol string. If the readout abstains (`unknown`), the symbolic answer is
-   returned, whether that answer is certain or itself `unknown`.
-4. On every other task, a certain symbolic answer (status `ok`, output not
-   `unknown`) is returned unchanged.
-5. On word-composition, phrasebook, and ontology, a symbolic abstention may
-   be filled by a committed readout. Define and describe stay with the
-   symbolic core. A readout abstention leaves the symbolic unknown in place.
-
-The readout never overrides step 1 or step 2. Certain non-spelling answers
-are the symbolic core's. Spelling-to-sound is the task the previous
-cybernetic core answered itself, so a committed readout is the answer there.
+1. Status ``contradiction`` is returned unchanged.
+2. A homograph spelling is returned unchanged: output ``unknown``, and the
+   trace still lists every stored reading.
+3. On ``spelling-to-sound``, when the input is not a homograph, a readout
+   string other than ``unknown`` replaces the symbolic pronunciation. Letter
+   steps from the symbolic trace are kept, and one reservoir step is appended
+   per emitted token. If the readout abstains, the symbolic answer stands,
+   including a certain NRL reading and an ``unknown`` from a missing rule.
+4. On every other task the symbolic answer stands. A next-symbol guess is not
+   a witnessed phrase, parse, or edge, so it is not used to fill those tasks.
 """
 
 from __future__ import annotations
 
 from pslm.core.trace import result, step
-from pslm.reservoir.artifact import latest_headline
 
 
-def combine(engine, task: str, text: str, model) -> dict:
-    symbolic = engine.answer(task, text)
-    if symbolic.get("status") == "contradiction":
-        return symbolic
-    if task == "spelling-to-sound":
-        readings = engine.homographs.get(text.strip().lower())
-        if readings and len(readings) >= 2:
-            return symbolic
-        guess = model.answer_task(task, text)
-        if guess and guess != "unknown":
-            return _commit(symbolic, guess)
-        return symbolic
-    if symbolic.get("status") == "ok" and symbolic.get("output") != "unknown":
-        return symbolic
-    if task in {"word-composition", "phrasebook", "ontology"}:
-        guess = model.answer_task(task, text)
-        if guess and guess != "unknown":
-            return _commit(symbolic, guess)
-    return symbolic
+def _copy_result(symbolic: dict) -> dict:
+    copied = dict(symbolic)
+    copied["trace"] = list(symbolic.get("trace") or [])
+    if "candidates" in symbolic:
+        copied["candidates"] = list(symbolic["candidates"])
+    return copied
 
 
-def _commit(symbolic: dict, guess: str) -> dict:
-    trace = list(symbolic["trace"])
-    trace.append(step("reservoir", "readout", guess))
-    payload = result(symbolic["task"], symbolic["input"], guess, "ok", trace)
-    payload["candidates"] = [guess]
-    return payload
-
-
-def apply_reservoir(core_result: dict, task: str, text: str, engine, artifact=None) -> dict:
-    model = latest_headline(artifact)
-    if model is None:
-        return core_result
-    return combine(engine, task, text, model)
+def combine_answer(symbolic: dict, task: str, text: str, generated: str, homograph: bool) -> dict:
+    if symbolic.get("status") == "contradiction" or homograph:
+        return _copy_result(symbolic)
+    if task == "spelling-to-sound" and generated and generated != "unknown":
+        letters = [item for item in symbolic.get("trace") or [] if item.get("layer") == "letter"]
+        traces = list(letters)
+        for index, token in enumerate(generated.split()):
+            traces.append(step("reservoir", f"readout:{index}", token))
+        payload = result(task, text, generated, "ok", traces)
+        payload["candidates"] = [generated]
+        return payload
+    return _copy_result(symbolic)

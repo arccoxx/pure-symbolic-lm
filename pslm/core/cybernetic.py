@@ -681,6 +681,5 @@ def apply_cybernetic(core_result: dict, task: str, text: str, engine) -> dict:
     return fitted.answer(engine, task, text)
 
 
-# Runnable alias for this core. Historical benchmark rows keep the mode
-# label "cybernetic". `cybernetic_v1` names the same class and the same scorer.
+# Historical explicit rule table. Benchmark mode cybernetic_v1 runs this class.
 CyberneticV1 = CyberneticCore

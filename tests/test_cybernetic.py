@@ -160,7 +160,7 @@ class SelfModelTests(unittest.TestCase):
         self.assertNotIn("stress", text.lower())
         tree = ast.parse(text)
         banned_roots = {"torch", "numpy", "np"}
-        banned_modules = {"pslm.neural", "pslm.hal", "pslm.baselines", "pslm.settings"}
+        banned_modules = {"pslm.neural", "pslm.hal", "pslm.baselines", "pslm.settings", "pslm.reservoir"}
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 names = [alias.name for alias in node.names]

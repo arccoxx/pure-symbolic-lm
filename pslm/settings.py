@@ -15,11 +15,14 @@ class Settings:
     self_supervised_enabled: bool = False
     substrate: str = "time_neurons"
     device: str = "auto"
+    # Forward cybernetic mode. Alias of the reservoir (see docs/RESERVOIR_CORE.md).
+    # Default off. The symbolic core does not read this flag.
     cybernetic_enabled: bool = False
-    math_layer_enabled: bool = False
-    # Default off. The core never reads this flag. The reservoir package
-    # is imported only from the API when the flag is on.
+    # Historical explicit rule table from the pre-reservoir cybernetic core.
+    cybernetic_v1_enabled: bool = False
+    # Same substrate as cybernetic_enabled. Default off.
     reservoir_enabled: bool = False
+    math_layer_enabled: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -27,13 +30,15 @@ class Settings:
         substrate = os.environ.get("PSLM_SUBSTRATE", "time_neurons").strip() or "time_neurons"
         device = os.environ.get("PSLM_DEVICE", "auto").strip() or "auto"
         cybernetic = os.environ.get("PSLM_CYBERNETIC", "0").strip().lower() in {"1", "true", "on", "yes"}
-        math_layer = os.environ.get("PSLM_MATH", "0").strip().lower() in {"1", "true", "on", "yes"}
+        cybernetic_v1 = os.environ.get("PSLM_CYBERNETIC_V1", "0").strip().lower() in {"1", "true", "on", "yes"}
         reservoir = os.environ.get("PSLM_RESERVOIR", "0").strip().lower() in {"1", "true", "on", "yes"}
+        math_layer = os.environ.get("PSLM_MATH", "0").strip().lower() in {"1", "true", "on", "yes"}
         return cls(
             neural_layer_enabled=enabled,
             substrate=substrate,
             device=device,
             cybernetic_enabled=cybernetic,
-            math_layer_enabled=math_layer,
+            cybernetic_v1_enabled=cybernetic_v1,
             reservoir_enabled=reservoir,
+            math_layer_enabled=math_layer,
         )
