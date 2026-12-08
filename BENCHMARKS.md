@@ -8,7 +8,7 @@ A Raspberry Pi is `scripts/bench_platform.sh raspberry-pi`. The device tag is re
 Symbolic parameters are rules, roots, phrases, definitions, descriptions, and edges. Learned parameters are MLP weights, transformer weights, or the small neural readout. The core's learned count is 0.
 Rows whose `heldout_version` is missing or v1 used NRL's own pronunciation as gold. A supersede record explains that. v2 gold is CMUdict mapped onto the NRL alphabet (`data/phoneme_map.json`).
 Exact accuracy is full-string match. Partial credit is 1 minus token edit distance over the longer string. `g2p sim` is that partial credit on spelling-to-sound only.
-The neural layer ranks alternative rule candidates; it does not invent a pronunciation outside that list. `torch_runtime` is torch's RSS with no stack loaded.
+The neural layer ranks alternative rule candidates; it does not invent a pronunciation outside that list. `symbolic+transformer` re-ranks only a same-span rule tie and otherwise repeats the core. `torch_runtime` is torch's RSS with no stack loaded.
 The MLP and tiny transformer emit task tokens (phonemes, morpheme pieces, or a train label). `retrieval` answers phrasebook and ontology from the same stack and uses the MLP for the other tasks.
 DistilGPT2 is not downloaded.
 
@@ -42,6 +42,15 @@ DistilGPT2 is not downloaded.
 | 2026-12-08T19:27:14Z | v2 | mlp | 0.093 | 0.300 | 0.472 | +0.000 | 7605 | 0.309 | 4681.4 | 258445312 | 21389312 |  |
 | 2026-12-08T19:27:14Z | v2 | tiny_transformer | 0.000 | 0.026 | 0.017 | -0.093 | 45873 | 0.161 | 9001.8 | 397451264 | 160395264 |  |
 | 2026-12-08T19:27:14Z | v2 | retrieval | 0.352 | 0.543 | 0.472 | +0.259 | 5853 | 0.389 | 4572.6 | 258584576 | 21528576 |  |
+| 2026-12-08T19:48:58Z | v2 | torch_runtime |  |  |  |  | 0 |  |  | 237170688 | 0 |  |
+| 2026-12-08T19:48:58Z | v2 | symbolic | 0.852 | 0.950 | 0.887 | +0.759 | 0 | 0.006 | 6373.9 | 39153664 | 0 |  |
+| 2026-12-08T19:48:58Z | v2 | symbolic+time_neurons | 0.778 | 0.911 | 0.799 | +0.685 | 20 | 0.124 | 5140.7 | 260128768 | 22958080 |  |
+| 2026-12-08T19:48:58Z | v2 | symbolic+continuum | 0.778 | 0.911 | 0.799 | +0.685 | 25 | 0.163 | 4645.3 | 259219456 | 22048768 |  |
+| 2026-12-08T19:48:58Z | v2 | symbolic+hyperfields | 0.778 | 0.911 | 0.799 | +0.685 | 72 | 0.169 | 4698.0 | 259280896 | 22110208 |  |
+| 2026-12-08T19:48:58Z | v2 | symbolic+transformer | 0.852 | 0.950 | 0.887 | +0.759 | 1328 | 0.012 | 4868.2 | 259661824 | 22491136 |  |
+| 2026-12-08T19:48:58Z | v2 | mlp | 0.093 | 0.300 | 0.472 | +0.000 | 7605 | 0.315 | 4672.5 | 258568192 | 21397504 |  |
+| 2026-12-08T19:48:58Z | v2 | tiny_transformer | 0.000 | 0.026 | 0.017 | -0.093 | 45873 | 0.163 | 9799.7 | 397414400 | 160243712 |  |
+| 2026-12-08T19:48:58Z | v2 | retrieval | 0.352 | 0.543 | 0.472 | +0.259 | 5853 | 0.313 | 4839.6 | 258588672 | 21417984 |  |
 
 ## Superseded runs
 
@@ -51,4 +60,4 @@ DistilGPT2 is not downloaded.
 
 | device tag | machine | modes | best symbolic tok/s | MLP tok/s |
 | --- | --- | --- | ---: | ---: |
-| x86-cpu | x86_64 | 28 | 51585.96426604027 | 57859.684729697525 |
+| x86-cpu | x86_64 | 37 | 51585.96426604027 | 57859.684729697525 |

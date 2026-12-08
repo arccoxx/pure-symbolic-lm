@@ -1,7 +1,7 @@
 # Stress test
 
 Frozen set `data/stress/stress.jsonl`, sha256 `f6d9e2edffb29d955fd4db116b9c851649df38fcdfad6ead23d946545374b26c`.
-Run 2026-12-08T19:29:42Z at commit `72717627d3e7000c72a83b4b268fd46b7bb58295`.
+Run 2026-12-08T19:50:41Z at commit `941bca870ec6c1066fdf0f2ef93a5d055e7c7365`.
 
 A pass on spelling is either the CMUdict pronunciation or an explicit `unknown`.
 Any other pronunciation is a failure: the rules committed to a reading they did not justify as ambiguous.
@@ -78,6 +78,7 @@ Trace:
 | symbolic+time_neurons | 20/24 | ough | 2 | `tough` -> `T AW` |
 | symbolic+continuum | 20/24 | ough | 2 | `tough` -> `T AW` |
 | symbolic+hyperfields | 20/24 | ough | 2 | `tough` -> `T AW` |
+| symbolic+transformer | 21/24 | silent | 3 | `honest` -> `HH W AH N S T` |
 | mlp | 4/24 | homograph | 1 | `lead` -> `L EH AA D` |
 | retrieval | 7/24 | homograph | 1 | `lead` -> `L EH AA D` |
 | tiny_transformer | 2/24 | homograph | 1 | `lead` -> `M` |
