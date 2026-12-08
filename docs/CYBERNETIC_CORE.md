@@ -291,3 +291,9 @@ Wand, M., and Friedman, D. P. (1988). The mystery of the tower revealed: A non-r
 ## Encoding base
 
 Which alphabet the self-model writes in is a separate design note: [ENCODING_BASE.md](ENCODING_BASE.md). The halt condition in section 4 of this file is unchanged. That note puts a frozen byte floor under the rewritable symbol table, so a rewrite cannot consume the symbols that state the rewrite, and it uses the same fixed point: the table stops changing, and the self-model matches observed behavior on the probe set, or a budget returns `unknown` with a trace. Alphabet size is a parameter there, not a Chomsky tier. Nothing in that note is implemented.
+
+## 2026-12-08 reservoir core
+
+The discrete core specified above is implemented and stays runnable. Its class is `CyberneticCore`. The alias is `CyberneticV1` (the same class). Benchmark rows keep the historical label `cybernetic`. `--mode cybernetic_v1` runs that same scorer and is not a second architecture. The MLP, the tiny transformer, and this discrete core remain naive baselines. Their old rows in `benchmarks/results.jsonl` are not rewritten.
+
+A later core does not draw that network by hand. `pslm/reservoir/` is a fixed random echo-state map. Size, density, spectral radius, and seed are the hyperparameters. The weights are generated from a deterministic integer PRNG, hashed, and never updated. Only the readout is trained, by the residual loop in `pslm.selfsup`. The combination with the symbolic core, the witness rule, and the reason this is not a designed recurrent net are in [RESERVOIR_CORE.md](RESERVOIR_CORE.md). The benchmark mode is `cybernetic_reservoir`. `Settings.reservoir_enabled` defaults to false. `pslm/core` does not import it.

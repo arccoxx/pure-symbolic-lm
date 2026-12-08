@@ -17,6 +17,9 @@ class Settings:
     device: str = "auto"
     cybernetic_enabled: bool = False
     math_layer_enabled: bool = False
+    # Default off. The core never reads this flag. The reservoir package
+    # is imported only from the API when the flag is on.
+    reservoir_enabled: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -25,10 +28,12 @@ class Settings:
         device = os.environ.get("PSLM_DEVICE", "auto").strip() or "auto"
         cybernetic = os.environ.get("PSLM_CYBERNETIC", "0").strip().lower() in {"1", "true", "on", "yes"}
         math_layer = os.environ.get("PSLM_MATH", "0").strip().lower() in {"1", "true", "on", "yes"}
+        reservoir = os.environ.get("PSLM_RESERVOIR", "0").strip().lower() in {"1", "true", "on", "yes"}
         return cls(
             neural_layer_enabled=enabled,
             substrate=substrate,
             device=device,
             cybernetic_enabled=cybernetic,
             math_layer_enabled=math_layer,
+            reservoir_enabled=reservoir,
         )
