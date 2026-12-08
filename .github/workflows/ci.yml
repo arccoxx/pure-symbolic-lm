@@ -46,8 +46,9 @@ jobs:
             benchmarks/results.jsonl
             BENCHMARKS.md
 
-  # Native ARM above is ubuntu-24.04-arm. This job is the explicit Pi proxy
-  # when that runner is unavailable to a fork: it is emulation, and it says so.
+  # Native ARM is test-arm-cpu on ubuntu-24.04-arm. This job is only an
+  # emulated proxy note. On ubuntu-26.04, qemu-user-static is a virtual
+  # package with no candidate, so a hard install must not fail the build.
   arm-qemu-proxy:
     name: arm-qemu-proxy
     runs-on: ubuntu-latest
@@ -55,14 +56,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Emulated ARM smoke
         run: |
+          echo "This job is an emulated Pi proxy, not a Raspberry Pi measurement."
+          echo "The native ARM measurement is test-arm-cpu on ubuntu-24.04-arm."
           sudo apt-get update
-          sudo apt-get install -y qemu-user-static
-          echo "ARM QEMU proxy: this job only checks that the interpreter can start under qemu-aarch64."
-          echo "It is not a Raspberry Pi measurement. Device tag would be arm-emulated-proxy."
-          if command -v qemu-aarch64-static >/dev/null; then
-            echo "qemu-aarch64-static present"
+          if sudo apt-get install -y qemu-user-binfmt; then
+            if command -v qemu-aarch64-static >/dev/null 2>&1 || command -v qemu-aarch64 >/dev/null 2>&1; then
+              echo "qemu aarch64 interpreter is present. Device tag would be arm-emulated-proxy. No benchmark is run here."
+            else
+              echo "qemu-user-binfmt installed, but the aarch64 interpreter is not on PATH. Proxy noted, not measured."
+            fi
           else
-            echo "qemu unavailable; proxy skipped"
+            echo "qemu-user-binfmt is unavailable on this image. QEMU proxy skipped. Native ARM job still runs."
           fi
 
   cuda:
