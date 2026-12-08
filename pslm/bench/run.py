@@ -35,6 +35,7 @@ MODES = (
     "mlp",
     "tiny_transformer",
     "retrieval",
+    "self_supervised",
 )
 
 
@@ -102,6 +103,34 @@ def score_torch_runtime() -> dict:
     return row
 
 
+def score_self_supervised(heldout: list[dict], repeats: int) -> dict:
+    """CPU-only discrete fit. Does not read train gold and does not import torch."""
+    from pslm.hal.backend import Backend
+    from pslm.selfsup.benchmode import evaluate
+
+    backend = Backend("none", "cpu", None, "pure-python")
+    engine = Engine()
+    report = evaluate(repo_root(), heldout, repeats)
+    row = _row(
+        "self_supervised",
+        backend,
+        engine.symbolic_count,
+        0,
+        report["per_task"],
+        report["latencies"],
+        report["tokens"],
+        False,
+        "",
+        "",
+    )
+    row["elapsed_s"] = report["elapsed_s"]
+    if report["elapsed_s"] > 0:
+        row["tokens_per_second"] = report["tokens"] / report["elapsed_s"]
+    row["learned_parameters"] = 0
+    row.update(report["extra"])
+    return row
+
+
 def _empty_symbolic() -> dict:
     try:
         return {"learned_parameters": 0, "stack_bytes": stack_bytes()}
@@ -112,6 +141,8 @@ def _empty_symbolic() -> dict:
 def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) -> dict:
     if mode == "torch_runtime":
         return score_torch_runtime()
+    if mode == "self_supervised":
+        return score_self_supervised(heldout, repeats)
     # The symbolic process must not import torch. Neural and baseline modes detect a device.
     if mode == "symbolic":
         from pslm.hal.backend import Backend
@@ -298,7 +329,31 @@ def render_markdown(rows: list[dict]) -> str:
             f"| {tag} | {machine} | {len(group)} | {max(sym) if sym else ''} | {max(mlp) if mlp else ''} |"
         )
     lines.append("")
+    lines.extend(_self_supervised_section(rows))
     return "\n".join(lines)
+
+
+def _self_supervised_section(rows: list[dict]) -> list[str]:
+    found = [row for row in rows if row.get("mode") == "self_supervised" and row.get("kind") == "benchmark"]
+    if not found:
+        return []
+    lines = ["## Self-supervised runs", ""]
+    for row in found:
+        lines.append(f"### {row.get('utc', '')}")
+        lines.append("")
+        lines.append(
+            "Self-supervised mode on held-out v2. The frozen symbolic rows above are unchanged. "
+            f"Halt `{row.get('halt_reason')}`. Accepted adjustments {row.get('accepted_adjustments')}. "
+            f"Learned float parameters {row.get('learned_parameters')}. "
+            f"Fitted table {row.get('fitted_table_bytes')} bytes. "
+            f"Witness next-symbol accuracy {row.get('witness_next_symbol_accuracy')}. "
+            f"Train next-symbol accuracy {row.get('train_next_symbol_accuracy')}. "
+            f"Train-witness residual gap {row.get('residual_gap')}. "
+            f"Stress first failure: {row.get('stress_first_failure')}. "
+            f"CPU {row.get('hardware', {}).get('cpu_model', '')}."
+        )
+        lines.append("")
+    return lines
 
 
 def append_rows(path: Path, new_rows: list[dict]) -> None:
