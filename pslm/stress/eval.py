@@ -16,7 +16,7 @@ def acceptable(item: dict, output: str, status: str) -> bool:
     if expect == "unknown":
         return output == "unknown" and status == "unknown"
     if expect == "contradiction":
-        return output == "contradiction" and status == "contradiction"
+        return output == "unknown" and status == "contradiction"
     if expect == "gold":
         return output == item["gold"] and status == "ok"
     if expect == "cmu_or_unknown":

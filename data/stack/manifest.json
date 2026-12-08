@@ -18,6 +18,10 @@
       "bytes": 462796,
       "sha256": "d9bdcbab8b612e150cd8b83e02eb1e5dbe9ae2730ce96cde84fd4a90a99ee8e2"
     },
+    "homographs.jsonl": {
+      "bytes": 566759,
+      "sha256": "563305384da405367ad4e61c9d5e7a0891c408f384496d50f768935b8e92940f"
+    },
     "frequency_top5k.txt": {
       "bytes": 34641,
       "sha256": "081163fd16a5fcaed132b60d290a9102fbc3cbd41691e811bd0c797fc85a3fdb"
@@ -63,6 +67,11 @@
       "note": "English Wikipedia short descriptions, descriptionsource as returned",
       "url": "https://en.wikipedia.org/w/api.php"
     },
+    "cmudict_homographs": {
+      "note": "CMUdict 0.7b words with two or more distinct pronunciations after the NRL phoneme map. Used only to refuse a single reading.",
+      "sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+      "url": "https://raw.githubusercontent.com/Alexir/CMUdict/master/cmudict.dict"
+    },
     "frequency": {
       "note": "FrequencyWords 2018 en_full.txt, top 5000 wordforms",
       "sha256": "7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506",
@@ -82,5 +91,5 @@
       "url": "https://www.gutenberg.org/cache/epub/29765/pg29765.txt"
     }
   },
-  "stack_bytes": 1901993
+  "stack_bytes": 2468752
 }
