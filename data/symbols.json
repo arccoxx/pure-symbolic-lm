@@ -1,0 +1,1178 @@
+[
+  {
+    "ascii": "NUL",
+    "id": 0,
+    "latex": "\\texttt{NUL}",
+    "layer": "ascii",
+    "name": "CONTROL NUL",
+    "unicode": "\u0000"
+  },
+  {
+    "ascii": "SOH",
+    "id": 1,
+    "latex": "\\texttt{SOH}",
+    "layer": "ascii",
+    "name": "CONTROL SOH",
+    "unicode": "\u0001"
+  },
+  {
+    "ascii": "STX",
+    "id": 2,
+    "latex": "\\texttt{STX}",
+    "layer": "ascii",
+    "name": "CONTROL STX",
+    "unicode": "\u0002"
+  },
+  {
+    "ascii": "ETX",
+    "id": 3,
+    "latex": "\\texttt{ETX}",
+    "layer": "ascii",
+    "name": "CONTROL ETX",
+    "unicode": "\u0003"
+  },
+  {
+    "ascii": "EOT",
+    "id": 4,
+    "latex": "\\texttt{EOT}",
+    "layer": "ascii",
+    "name": "CONTROL EOT",
+    "unicode": "\u0004"
+  },
+  {
+    "ascii": "ENQ",
+    "id": 5,
+    "latex": "\\texttt{ENQ}",
+    "layer": "ascii",
+    "name": "CONTROL ENQ",
+    "unicode": "\u0005"
+  },
+  {
+    "ascii": "ACK",
+    "id": 6,
+    "latex": "\\texttt{ACK}",
+    "layer": "ascii",
+    "name": "CONTROL ACK",
+    "unicode": "\u0006"
+  },
+  {
+    "ascii": "BEL",
+    "id": 7,
+    "latex": "\\texttt{BEL}",
+    "layer": "ascii",
+    "name": "CONTROL BEL",
+    "unicode": "\u0007"
+  },
+  {
+    "ascii": "BS",
+    "id": 8,
+    "latex": "\\texttt{BS}",
+    "layer": "ascii",
+    "name": "CONTROL BS",
+    "unicode": "\b"
+  },
+  {
+    "ascii": "HT",
+    "id": 9,
+    "latex": "\\texttt{HT}",
+    "layer": "ascii",
+    "name": "CONTROL HT",
+    "unicode": "\t"
+  },
+  {
+    "ascii": "LF",
+    "id": 10,
+    "latex": "\\texttt{LF}",
+    "layer": "ascii",
+    "name": "CONTROL LF",
+    "unicode": "\n"
+  },
+  {
+    "ascii": "VT",
+    "id": 11,
+    "latex": "\\texttt{VT}",
+    "layer": "ascii",
+    "name": "CONTROL VT",
+    "unicode": "\u000b"
+  },
+  {
+    "ascii": "FF",
+    "id": 12,
+    "latex": "\\texttt{FF}",
+    "layer": "ascii",
+    "name": "CONTROL FF",
+    "unicode": "\f"
+  },
+  {
+    "ascii": "CR",
+    "id": 13,
+    "latex": "\\texttt{CR}",
+    "layer": "ascii",
+    "name": "CONTROL CR",
+    "unicode": "\r"
+  },
+  {
+    "ascii": "SO",
+    "id": 14,
+    "latex": "\\texttt{SO}",
+    "layer": "ascii",
+    "name": "CONTROL SO",
+    "unicode": "\u000e"
+  },
+  {
+    "ascii": "SI",
+    "id": 15,
+    "latex": "\\texttt{SI}",
+    "layer": "ascii",
+    "name": "CONTROL SI",
+    "unicode": "\u000f"
+  },
+  {
+    "ascii": "DLE",
+    "id": 16,
+    "latex": "\\texttt{DLE}",
+    "layer": "ascii",
+    "name": "CONTROL DLE",
+    "unicode": "\u0010"
+  },
+  {
+    "ascii": "DC1",
+    "id": 17,
+    "latex": "\\texttt{DC1}",
+    "layer": "ascii",
+    "name": "CONTROL DC1",
+    "unicode": "\u0011"
+  },
+  {
+    "ascii": "DC2",
+    "id": 18,
+    "latex": "\\texttt{DC2}",
+    "layer": "ascii",
+    "name": "CONTROL DC2",
+    "unicode": "\u0012"
+  },
+  {
+    "ascii": "DC3",
+    "id": 19,
+    "latex": "\\texttt{DC3}",
+    "layer": "ascii",
+    "name": "CONTROL DC3",
+    "unicode": "\u0013"
+  },
+  {
+    "ascii": "DC4",
+    "id": 20,
+    "latex": "\\texttt{DC4}",
+    "layer": "ascii",
+    "name": "CONTROL DC4",
+    "unicode": "\u0014"
+  },
+  {
+    "ascii": "NAK",
+    "id": 21,
+    "latex": "\\texttt{NAK}",
+    "layer": "ascii",
+    "name": "CONTROL NAK",
+    "unicode": "\u0015"
+  },
+  {
+    "ascii": "SYN",
+    "id": 22,
+    "latex": "\\texttt{SYN}",
+    "layer": "ascii",
+    "name": "CONTROL SYN",
+    "unicode": "\u0016"
+  },
+  {
+    "ascii": "ETB",
+    "id": 23,
+    "latex": "\\texttt{ETB}",
+    "layer": "ascii",
+    "name": "CONTROL ETB",
+    "unicode": "\u0017"
+  },
+  {
+    "ascii": "CAN",
+    "id": 24,
+    "latex": "\\texttt{CAN}",
+    "layer": "ascii",
+    "name": "CONTROL CAN",
+    "unicode": "\u0018"
+  },
+  {
+    "ascii": "EM",
+    "id": 25,
+    "latex": "\\texttt{EM}",
+    "layer": "ascii",
+    "name": "CONTROL EM",
+    "unicode": "\u0019"
+  },
+  {
+    "ascii": "SUB",
+    "id": 26,
+    "latex": "\\texttt{SUB}",
+    "layer": "ascii",
+    "name": "CONTROL SUB",
+    "unicode": "\u001a"
+  },
+  {
+    "ascii": "ESC",
+    "id": 27,
+    "latex": "\\texttt{ESC}",
+    "layer": "ascii",
+    "name": "CONTROL ESC",
+    "unicode": "\u001b"
+  },
+  {
+    "ascii": "FS",
+    "id": 28,
+    "latex": "\\texttt{FS}",
+    "layer": "ascii",
+    "name": "CONTROL FS",
+    "unicode": "\u001c"
+  },
+  {
+    "ascii": "GS",
+    "id": 29,
+    "latex": "\\texttt{GS}",
+    "layer": "ascii",
+    "name": "CONTROL GS",
+    "unicode": "\u001d"
+  },
+  {
+    "ascii": "RS",
+    "id": 30,
+    "latex": "\\texttt{RS}",
+    "layer": "ascii",
+    "name": "CONTROL RS",
+    "unicode": "\u001e"
+  },
+  {
+    "ascii": "US",
+    "id": 31,
+    "latex": "\\texttt{US}",
+    "layer": "ascii",
+    "name": "CONTROL US",
+    "unicode": "\u001f"
+  },
+  {
+    "ascii": "SP",
+    "id": 32,
+    "latex": "\\ ",
+    "layer": "ascii",
+    "name": "SPACE",
+    "unicode": " "
+  },
+  {
+    "ascii": "!",
+    "id": 33,
+    "latex": "!",
+    "layer": "ascii",
+    "name": "EXCLAMATION MARK",
+    "unicode": "!"
+  },
+  {
+    "ascii": "\"",
+    "id": 34,
+    "latex": "\"",
+    "layer": "ascii",
+    "name": "QUOTATION MARK",
+    "unicode": "\""
+  },
+  {
+    "ascii": "#",
+    "id": 35,
+    "latex": "\\#",
+    "layer": "ascii",
+    "name": "NUMBER SIGN",
+    "unicode": "#"
+  },
+  {
+    "ascii": "$",
+    "id": 36,
+    "latex": "\\$",
+    "layer": "ascii",
+    "name": "DOLLAR SIGN",
+    "unicode": "$"
+  },
+  {
+    "ascii": "%",
+    "id": 37,
+    "latex": "\\%",
+    "layer": "ascii",
+    "name": "PERCENT SIGN",
+    "unicode": "%"
+  },
+  {
+    "ascii": "&",
+    "id": 38,
+    "latex": "\\&",
+    "layer": "ascii",
+    "name": "AMPERSAND",
+    "unicode": "&"
+  },
+  {
+    "ascii": "'",
+    "id": 39,
+    "latex": "'",
+    "layer": "ascii",
+    "name": "APOSTROPHE",
+    "unicode": "'"
+  },
+  {
+    "ascii": "(",
+    "id": 40,
+    "latex": "(",
+    "layer": "ascii",
+    "name": "LEFT PARENTHESIS",
+    "unicode": "("
+  },
+  {
+    "ascii": ")",
+    "id": 41,
+    "latex": ")",
+    "layer": "ascii",
+    "name": "RIGHT PARENTHESIS",
+    "unicode": ")"
+  },
+  {
+    "ascii": "*",
+    "id": 42,
+    "latex": "*",
+    "layer": "ascii",
+    "name": "ASTERISK",
+    "unicode": "*"
+  },
+  {
+    "ascii": "+",
+    "id": 43,
+    "latex": "+",
+    "layer": "ascii",
+    "name": "PLUS SIGN",
+    "unicode": "+"
+  },
+  {
+    "ascii": ",",
+    "id": 44,
+    "latex": ",",
+    "layer": "ascii",
+    "name": "COMMA",
+    "unicode": ","
+  },
+  {
+    "ascii": "-",
+    "id": 45,
+    "latex": "-",
+    "layer": "ascii",
+    "name": "HYPHEN-MINUS",
+    "unicode": "-"
+  },
+  {
+    "ascii": ".",
+    "id": 46,
+    "latex": ".",
+    "layer": "ascii",
+    "name": "FULL STOP",
+    "unicode": "."
+  },
+  {
+    "ascii": "/",
+    "id": 47,
+    "latex": "/",
+    "layer": "ascii",
+    "name": "SOLIDUS",
+    "unicode": "/"
+  },
+  {
+    "ascii": "0",
+    "id": 48,
+    "latex": "0",
+    "layer": "ascii",
+    "name": "DIGIT ZERO",
+    "unicode": "0"
+  },
+  {
+    "ascii": "1",
+    "id": 49,
+    "latex": "1",
+    "layer": "ascii",
+    "name": "DIGIT ONE",
+    "unicode": "1"
+  },
+  {
+    "ascii": "2",
+    "id": 50,
+    "latex": "2",
+    "layer": "ascii",
+    "name": "DIGIT TWO",
+    "unicode": "2"
+  },
+  {
+    "ascii": "3",
+    "id": 51,
+    "latex": "3",
+    "layer": "ascii",
+    "name": "DIGIT THREE",
+    "unicode": "3"
+  },
+  {
+    "ascii": "4",
+    "id": 52,
+    "latex": "4",
+    "layer": "ascii",
+    "name": "DIGIT FOUR",
+    "unicode": "4"
+  },
+  {
+    "ascii": "5",
+    "id": 53,
+    "latex": "5",
+    "layer": "ascii",
+    "name": "DIGIT FIVE",
+    "unicode": "5"
+  },
+  {
+    "ascii": "6",
+    "id": 54,
+    "latex": "6",
+    "layer": "ascii",
+    "name": "DIGIT SIX",
+    "unicode": "6"
+  },
+  {
+    "ascii": "7",
+    "id": 55,
+    "latex": "7",
+    "layer": "ascii",
+    "name": "DIGIT SEVEN",
+    "unicode": "7"
+  },
+  {
+    "ascii": "8",
+    "id": 56,
+    "latex": "8",
+    "layer": "ascii",
+    "name": "DIGIT EIGHT",
+    "unicode": "8"
+  },
+  {
+    "ascii": "9",
+    "id": 57,
+    "latex": "9",
+    "layer": "ascii",
+    "name": "DIGIT NINE",
+    "unicode": "9"
+  },
+  {
+    "ascii": ":",
+    "id": 58,
+    "latex": ":",
+    "layer": "ascii",
+    "name": "COLON",
+    "unicode": ":"
+  },
+  {
+    "ascii": ";",
+    "id": 59,
+    "latex": ";",
+    "layer": "ascii",
+    "name": "SEMICOLON",
+    "unicode": ";"
+  },
+  {
+    "ascii": "<",
+    "id": 60,
+    "latex": "<",
+    "layer": "ascii",
+    "name": "LESS-THAN SIGN",
+    "unicode": "<"
+  },
+  {
+    "ascii": "=",
+    "id": 61,
+    "latex": "=",
+    "layer": "ascii",
+    "name": "EQUALS SIGN",
+    "unicode": "="
+  },
+  {
+    "ascii": ">",
+    "id": 62,
+    "latex": ">",
+    "layer": "ascii",
+    "name": "GREATER-THAN SIGN",
+    "unicode": ">"
+  },
+  {
+    "ascii": "?",
+    "id": 63,
+    "latex": "?",
+    "layer": "ascii",
+    "name": "QUESTION MARK",
+    "unicode": "?"
+  },
+  {
+    "ascii": "@",
+    "id": 64,
+    "latex": "@",
+    "layer": "ascii",
+    "name": "COMMERCIAL AT",
+    "unicode": "@"
+  },
+  {
+    "ascii": "A",
+    "id": 65,
+    "latex": "A",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER A",
+    "unicode": "A"
+  },
+  {
+    "ascii": "B",
+    "id": 66,
+    "latex": "B",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER B",
+    "unicode": "B"
+  },
+  {
+    "ascii": "C",
+    "id": 67,
+    "latex": "C",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER C",
+    "unicode": "C"
+  },
+  {
+    "ascii": "D",
+    "id": 68,
+    "latex": "D",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER D",
+    "unicode": "D"
+  },
+  {
+    "ascii": "E",
+    "id": 69,
+    "latex": "E",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER E",
+    "unicode": "E"
+  },
+  {
+    "ascii": "F",
+    "id": 70,
+    "latex": "F",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER F",
+    "unicode": "F"
+  },
+  {
+    "ascii": "G",
+    "id": 71,
+    "latex": "G",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER G",
+    "unicode": "G"
+  },
+  {
+    "ascii": "H",
+    "id": 72,
+    "latex": "H",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER H",
+    "unicode": "H"
+  },
+  {
+    "ascii": "I",
+    "id": 73,
+    "latex": "I",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER I",
+    "unicode": "I"
+  },
+  {
+    "ascii": "J",
+    "id": 74,
+    "latex": "J",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER J",
+    "unicode": "J"
+  },
+  {
+    "ascii": "K",
+    "id": 75,
+    "latex": "K",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER K",
+    "unicode": "K"
+  },
+  {
+    "ascii": "L",
+    "id": 76,
+    "latex": "L",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER L",
+    "unicode": "L"
+  },
+  {
+    "ascii": "M",
+    "id": 77,
+    "latex": "M",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER M",
+    "unicode": "M"
+  },
+  {
+    "ascii": "N",
+    "id": 78,
+    "latex": "N",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER N",
+    "unicode": "N"
+  },
+  {
+    "ascii": "O",
+    "id": 79,
+    "latex": "O",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER O",
+    "unicode": "O"
+  },
+  {
+    "ascii": "P",
+    "id": 80,
+    "latex": "P",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER P",
+    "unicode": "P"
+  },
+  {
+    "ascii": "Q",
+    "id": 81,
+    "latex": "Q",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER Q",
+    "unicode": "Q"
+  },
+  {
+    "ascii": "R",
+    "id": 82,
+    "latex": "R",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER R",
+    "unicode": "R"
+  },
+  {
+    "ascii": "S",
+    "id": 83,
+    "latex": "S",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER S",
+    "unicode": "S"
+  },
+  {
+    "ascii": "T",
+    "id": 84,
+    "latex": "T",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER T",
+    "unicode": "T"
+  },
+  {
+    "ascii": "U",
+    "id": 85,
+    "latex": "U",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER U",
+    "unicode": "U"
+  },
+  {
+    "ascii": "V",
+    "id": 86,
+    "latex": "V",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER V",
+    "unicode": "V"
+  },
+  {
+    "ascii": "W",
+    "id": 87,
+    "latex": "W",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER W",
+    "unicode": "W"
+  },
+  {
+    "ascii": "X",
+    "id": 88,
+    "latex": "X",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER X",
+    "unicode": "X"
+  },
+  {
+    "ascii": "Y",
+    "id": 89,
+    "latex": "Y",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER Y",
+    "unicode": "Y"
+  },
+  {
+    "ascii": "Z",
+    "id": 90,
+    "latex": "Z",
+    "layer": "ascii",
+    "name": "LATIN CAPITAL LETTER Z",
+    "unicode": "Z"
+  },
+  {
+    "ascii": "[",
+    "id": 91,
+    "latex": "[",
+    "layer": "ascii",
+    "name": "LEFT SQUARE BRACKET",
+    "unicode": "["
+  },
+  {
+    "ascii": "\\",
+    "id": 92,
+    "latex": "\\textbackslash",
+    "layer": "ascii",
+    "name": "REVERSE SOLIDUS",
+    "unicode": "\\"
+  },
+  {
+    "ascii": "]",
+    "id": 93,
+    "latex": "]",
+    "layer": "ascii",
+    "name": "RIGHT SQUARE BRACKET",
+    "unicode": "]"
+  },
+  {
+    "ascii": "^",
+    "id": 94,
+    "latex": "\\textasciicircum",
+    "layer": "ascii",
+    "name": "CIRCUMFLEX ACCENT",
+    "unicode": "^"
+  },
+  {
+    "ascii": "_",
+    "id": 95,
+    "latex": "\\_",
+    "layer": "ascii",
+    "name": "LOW LINE",
+    "unicode": "_"
+  },
+  {
+    "ascii": "`",
+    "id": 96,
+    "latex": "`",
+    "layer": "ascii",
+    "name": "GRAVE ACCENT",
+    "unicode": "`"
+  },
+  {
+    "ascii": "a",
+    "id": 97,
+    "latex": "a",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER A",
+    "unicode": "a"
+  },
+  {
+    "ascii": "b",
+    "id": 98,
+    "latex": "b",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER B",
+    "unicode": "b"
+  },
+  {
+    "ascii": "c",
+    "id": 99,
+    "latex": "c",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER C",
+    "unicode": "c"
+  },
+  {
+    "ascii": "d",
+    "id": 100,
+    "latex": "d",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER D",
+    "unicode": "d"
+  },
+  {
+    "ascii": "e",
+    "id": 101,
+    "latex": "e",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER E",
+    "unicode": "e"
+  },
+  {
+    "ascii": "f",
+    "id": 102,
+    "latex": "f",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER F",
+    "unicode": "f"
+  },
+  {
+    "ascii": "g",
+    "id": 103,
+    "latex": "g",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER G",
+    "unicode": "g"
+  },
+  {
+    "ascii": "h",
+    "id": 104,
+    "latex": "h",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER H",
+    "unicode": "h"
+  },
+  {
+    "ascii": "i",
+    "id": 105,
+    "latex": "i",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER I",
+    "unicode": "i"
+  },
+  {
+    "ascii": "j",
+    "id": 106,
+    "latex": "j",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER J",
+    "unicode": "j"
+  },
+  {
+    "ascii": "k",
+    "id": 107,
+    "latex": "k",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER K",
+    "unicode": "k"
+  },
+  {
+    "ascii": "l",
+    "id": 108,
+    "latex": "l",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER L",
+    "unicode": "l"
+  },
+  {
+    "ascii": "m",
+    "id": 109,
+    "latex": "m",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER M",
+    "unicode": "m"
+  },
+  {
+    "ascii": "n",
+    "id": 110,
+    "latex": "n",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER N",
+    "unicode": "n"
+  },
+  {
+    "ascii": "o",
+    "id": 111,
+    "latex": "o",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER O",
+    "unicode": "o"
+  },
+  {
+    "ascii": "p",
+    "id": 112,
+    "latex": "p",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER P",
+    "unicode": "p"
+  },
+  {
+    "ascii": "q",
+    "id": 113,
+    "latex": "q",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER Q",
+    "unicode": "q"
+  },
+  {
+    "ascii": "r",
+    "id": 114,
+    "latex": "r",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER R",
+    "unicode": "r"
+  },
+  {
+    "ascii": "s",
+    "id": 115,
+    "latex": "s",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER S",
+    "unicode": "s"
+  },
+  {
+    "ascii": "t",
+    "id": 116,
+    "latex": "t",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER T",
+    "unicode": "t"
+  },
+  {
+    "ascii": "u",
+    "id": 117,
+    "latex": "u",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER U",
+    "unicode": "u"
+  },
+  {
+    "ascii": "v",
+    "id": 118,
+    "latex": "v",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER V",
+    "unicode": "v"
+  },
+  {
+    "ascii": "w",
+    "id": 119,
+    "latex": "w",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER W",
+    "unicode": "w"
+  },
+  {
+    "ascii": "x",
+    "id": 120,
+    "latex": "x",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER X",
+    "unicode": "x"
+  },
+  {
+    "ascii": "y",
+    "id": 121,
+    "latex": "y",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER Y",
+    "unicode": "y"
+  },
+  {
+    "ascii": "z",
+    "id": 122,
+    "latex": "z",
+    "layer": "ascii",
+    "name": "LATIN SMALL LETTER Z",
+    "unicode": "z"
+  },
+  {
+    "ascii": "{",
+    "id": 123,
+    "latex": "\\{",
+    "layer": "ascii",
+    "name": "LEFT CURLY BRACKET",
+    "unicode": "{"
+  },
+  {
+    "ascii": "|",
+    "id": 124,
+    "latex": "|",
+    "layer": "ascii",
+    "name": "VERTICAL LINE",
+    "unicode": "|"
+  },
+  {
+    "ascii": "}",
+    "id": 125,
+    "latex": "\\}",
+    "layer": "ascii",
+    "name": "RIGHT CURLY BRACKET",
+    "unicode": "}"
+  },
+  {
+    "ascii": "~",
+    "id": 126,
+    "latex": "\\textasciitilde",
+    "layer": "ascii",
+    "name": "TILDE",
+    "unicode": "~"
+  },
+  {
+    "ascii": "DEL",
+    "id": 127,
+    "latex": "\\texttt{DEL}",
+    "layer": "ascii",
+    "name": "DELETE",
+    "unicode": ""
+  },
+  {
+    "ascii": "forall",
+    "id": 128,
+    "latex": "\\forall",
+    "layer": "logic",
+    "name": "FOR ALL",
+    "unicode": "∀"
+  },
+  {
+    "ascii": "exists",
+    "id": 129,
+    "latex": "\\exists",
+    "layer": "logic",
+    "name": "THERE EXISTS",
+    "unicode": "∃"
+  },
+  {
+    "ascii": "and",
+    "id": 130,
+    "latex": "\\land",
+    "layer": "logic",
+    "name": "LOGICAL AND",
+    "unicode": "∧"
+  },
+  {
+    "ascii": "or",
+    "id": 131,
+    "latex": "\\lor",
+    "layer": "logic",
+    "name": "LOGICAL OR",
+    "unicode": "∨"
+  },
+  {
+    "ascii": "not",
+    "id": 132,
+    "latex": "\\neg",
+    "layer": "logic",
+    "name": "NOT SIGN",
+    "unicode": "¬"
+  },
+  {
+    "ascii": "->",
+    "id": 133,
+    "latex": "\\to",
+    "layer": "logic",
+    "name": "RIGHTWARDS ARROW",
+    "unicode": "→"
+  },
+  {
+    "ascii": "<-",
+    "id": 134,
+    "latex": "\\leftarrow",
+    "layer": "logic",
+    "name": "LEFTWARDS ARROW",
+    "unicode": "←"
+  },
+  {
+    "ascii": "<->",
+    "id": 135,
+    "latex": "\\leftrightarrow",
+    "layer": "logic",
+    "name": "LEFT RIGHT ARROW",
+    "unicode": "↔"
+  },
+  {
+    "ascii": "=>",
+    "id": 136,
+    "latex": "\\Rightarrow",
+    "layer": "logic",
+    "name": "RIGHTWARDS DOUBLE ARROW",
+    "unicode": "⇒"
+  },
+  {
+    "ascii": "|-",
+    "id": 137,
+    "latex": "\\vdash",
+    "layer": "logic",
+    "name": "RIGHT TACK",
+    "unicode": "⊢"
+  },
+  {
+    "ascii": "|=",
+    "id": 138,
+    "latex": "\\models",
+    "layer": "logic",
+    "name": "TRUE",
+    "unicode": "⊨"
+  },
+  {
+    "ascii": "in",
+    "id": 139,
+    "latex": "\\in",
+    "layer": "logic",
+    "name": "ELEMENT OF",
+    "unicode": "∈"
+  },
+  {
+    "ascii": "notin",
+    "id": 140,
+    "latex": "\\notin",
+    "layer": "logic",
+    "name": "NOT AN ELEMENT OF",
+    "unicode": "∉"
+  },
+  {
+    "ascii": "equiv",
+    "id": 141,
+    "latex": "\\equiv",
+    "layer": "logic",
+    "name": "IDENTICAL TO",
+    "unicode": "≡"
+  },
+  {
+    "ascii": "neq",
+    "id": 142,
+    "latex": "\\neq",
+    "layer": "logic",
+    "name": "NOT EQUAL TO",
+    "unicode": "≠"
+  },
+  {
+    "ascii": "always",
+    "id": 143,
+    "latex": "\\Box",
+    "layer": "logic",
+    "name": "WHITE SQUARE",
+    "unicode": "□"
+  },
+  {
+    "ascii": "eventually",
+    "id": 144,
+    "latex": "\\Diamond",
+    "layer": "logic",
+    "name": "WHITE DIAMOND",
+    "unicode": "◇"
+  },
+  {
+    "ascii": "next",
+    "id": 145,
+    "latex": "\\bigcirc",
+    "layer": "logic",
+    "name": "WHITE CIRCLE",
+    "unicode": "○"
+  },
+  {
+    "ascii": "until",
+    "id": 146,
+    "latex": "\\until",
+    "layer": "logic",
+    "name": "MATHEMATICAL SCRIPT CAPITAL U",
+    "unicode": "𝒰"
+  }
+]

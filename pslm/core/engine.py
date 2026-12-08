@@ -142,6 +142,9 @@ class Engine:
             traces = [step("engine", "task:unknown", task)]
         if not candidates:
             candidates = [output] if status == "ok" else []
+        # Abstention is itself a candidate the router is allowed to keep.
+        if output == "unknown" and "unknown" not in candidates:
+            candidates.append("unknown")
         payload = result(task, text, output, status, letters + traces)
         payload["candidates"] = candidates
         return payload

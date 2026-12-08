@@ -64,6 +64,7 @@ Corrections are new lines in `data/stack/corrections.jsonl`. Lookup keeps the la
 | `time_neurons` | Local spike-train wave. Peaks on the wave are the neurons. `timemachines` is imported only if it is installed; it is not required. |
 | `continuum` | Heat-kernel integral operator with trapezoid weights. `continuum-matrix` has a README and no library API, so this is the local kernel. |
 | `hyperfields` | Seeded bipolar hypervectors, bind of trace tokens. No upstream package was available. |
+| `transformer` | One attention block over the spelling and the candidate pronunciation. It may change the answer only when two NRL rules consume the same span. A single winning rule, including `tough`, is left as the core said it. |
 
 The MLP cannot be selected as a substrate. A test checks that.
 
