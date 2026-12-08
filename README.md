@@ -53,7 +53,7 @@ Corrections are new lines in `data/stack/corrections.jsonl`. Lookup keeps the la
 {"input":"cat","output":"K AE T","status":"ok","task":"spelling-to-sound","trace":[{"detail":"letter:c","id":"letter:0","layer":"letter"},{"detail":"[C]=/K/","id":"nrl:C:11","layer":"phoneme"}]}
 ```
 
-`status` is `ok` or `unknown`. `output` is `unknown` when no rule, entry, or edge matches. With the neural flag on, the API returns that object unchanged under `core`, plus a `neural` object. The core object is byte-identical to a flag-off call.
+`status` is `ok`, `unknown`, or `contradiction`. `output` is `unknown` when no rule matches, when a spelling has two pronunciations (the trace lists both), or when an injected ontology cycle or contradict record is present (status `contradiction`, and the trace lists both edges). A typo affix such as `happyness` is `unknown`; it is not parsed as `happy+ness`. With the neural flag on, the API returns that object unchanged under `core`, plus a `neural` object. The core object is byte-identical to a flag-off call. A neural ranker leaves an `unknown` or `contradiction` answer in place and lists the candidates only in the trace.
 
 ## Neural flag
 

@@ -46,24 +46,25 @@ class Ontology:
             found.append((obj, True))
         return found
 
-    def correction_cycle(self, start: str, rel: str) -> bool:
-        """True when a cycle through start uses at least one correction edge."""
+    def correction_cycle_edges(self, start: str, rel: str) -> list[tuple[str, str]]:
+        """Edges of a cycle through start that uses at least one correction."""
         seen = set()
-        stack = [(start, False, 0)]
+        stack: list[tuple[str, bool, int, list[tuple[str, str]]]] = [(start, False, 0, [])]
         while stack:
-            node, used, depth = stack.pop()
+            node, used, depth, path = stack.pop()
             if depth > 12:
                 continue
             for nxt, from_correction in self.neighbors(node, rel):
                 now = used or from_correction
+                edge = (node, nxt)
                 if nxt == start and now and depth > 0:
-                    return True
+                    return path + [edge]
                 state = (nxt, now)
                 if state in seen:
                     continue
                 seen.add(state)
-                stack.append((nxt, now, depth + 1))
-        return False
+                stack.append((nxt, now, depth + 1, path + [edge]))
+        return []
 
     def traverse(self, text: str) -> tuple[str, str, list[dict]]:
         parts = text.strip().split()
@@ -71,10 +72,16 @@ class Ontology:
             return "unknown", "unknown", [step("ontology", "onto:bad-query", text)]
         subj, rel = parts[0].lower(), parts[1]
         if (subj, rel) in self.contradictions:
-            detail = self.contradictions[(subj, rel)]
-            return "contradiction", "contradiction", [step("ontology", "onto:contradict", detail)]
-        if (self.added or self.contradictions) and rel in {"IsA", "PartOf"} and self.correction_cycle(subj, rel):
-            return "contradiction", "contradiction", [step("ontology", "onto:cycle", f"{subj} {rel}")]
+            edges = self.added.get((subj, rel), [])
+            traces = [step("ontology", "onto:contradict", f"{subj} {rel} {obj}") for obj in edges]
+            if not traces:
+                traces = [step("ontology", "onto:contradict", self.contradictions[(subj, rel)])]
+            return "unknown", "contradiction", traces
+        if (self.added or self.contradictions) and rel in {"IsA", "PartOf"}:
+            cycle = self.correction_cycle_edges(subj, rel)
+            if cycle:
+                traces = [step("ontology", "onto:cycle", f"{left} {rel} {right}") for left, right in cycle]
+                return "unknown", "contradiction", traces
         names = []
         seen = set()
         for obj, _from_correction in self.neighbors(subj, rel):
