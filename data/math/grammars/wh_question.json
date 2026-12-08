@@ -1,0 +1,18 @@
+{
+  "description": "English fragment: WRB VBZ DT NN, as in 'where is the station'.",
+  "id": "wh_question",
+  "input": "pos",
+  "kind": "cfg",
+  "nullable": false,
+  "productions": [
+    ["W", "WRB"],
+    ["Z", "VBZ"],
+    ["D", "DT"],
+    ["N", "NN"],
+    ["NP", "D", "N"],
+    ["Q", "Z", "NP"],
+    ["S", "W", "Q"]
+  ],
+  "start": "S",
+  "tier": "context-free"
+}

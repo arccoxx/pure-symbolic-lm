@@ -1,0 +1,21 @@
+{
+  "note": "Cantor normal form cases below epsilon_0. The interpreter fires the first matching rule in this list and has no fallback for a missing id.",
+  "rules": [
+    {"action": "equal", "id": "cmp-equal", "op": "cmp", "when": "equal"},
+    {"action": "less", "id": "cmp-left-zero", "op": "cmp", "when": "left_zero"},
+    {"action": "greater", "id": "cmp-right-zero", "op": "cmp", "when": "right_zero"},
+    {"action": "lex_leading", "id": "cmp-lex", "op": "cmp", "when": "both_positive"},
+    {"action": "return_left", "id": "add-zero-right", "op": "add", "when": "right_zero"},
+    {"action": "return_right", "id": "add-zero-left", "op": "add", "when": "left_zero"},
+    {"action": "emit_left_and_recurse", "id": "add-keep-left", "op": "add", "when": "left_exp_gt"},
+    {"action": "add_coefficients", "id": "add-merge", "op": "add", "when": "exp_eq"},
+    {"action": "return_right", "id": "add-absorb", "op": "add", "when": "left_exp_lt"},
+    {"action": "return_zero", "id": "mul-zero", "op": "mul", "when": "either_zero"},
+    {"action": "distribute", "id": "mul-right-multi", "op": "mul", "when": "right_multi"},
+    {"action": "mul_finite", "id": "mul-right-finite", "op": "mul", "when": "right_finite"},
+    {"action": "mul_power", "id": "mul-right-power", "op": "mul", "when": "right_power"},
+    {"action": "return_one", "id": "exp-zero", "op": "exp", "when": "exp_zero"},
+    {"action": "cnf_power", "id": "exp-positive", "op": "exp", "when": "exp_positive"},
+    {"action": "unknown", "id": "beyond-epsilon-0", "op": "guard", "when": "epsilon"}
+  ]
+}

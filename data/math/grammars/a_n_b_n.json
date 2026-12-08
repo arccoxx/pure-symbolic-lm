@@ -1,0 +1,16 @@
+{
+  "description": "Context-free language a^n b^n for n>=1, in Chomsky normal form.",
+  "id": "a_n_b_n",
+  "input": "chars",
+  "kind": "cfg",
+  "nullable": false,
+  "productions": [
+    ["S", "A", "X"],
+    ["S", "A", "B"],
+    ["X", "S", "B"],
+    ["A", "a"],
+    ["B", "b"]
+  ],
+  "start": "S",
+  "tier": "context-free"
+}

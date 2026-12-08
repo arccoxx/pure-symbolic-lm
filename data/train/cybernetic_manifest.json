@@ -1,0 +1,9 @@
+{
+  "path": "data/train/cybernetic_train.jsonl",
+  "sha256": "fdd01e0834303635df5c6999546ded0b01176cb08411941e7ab7ae9ed6aee404",
+  "source": "data/train/train_v2.jsonl",
+  "source_sha256": "57bbcd9c6a03b4a2178446c810f746c6c391c348c390e0257e687333c18da8fd",
+  "rows": 356,
+  "dropped": 4,
+  "provenance": "Derived from data/train/train_v2.jsonl, frozen by scripts/build_heldout_v2.py from CMUdict (spellings of length 3-8, every 19th lexicon entry, excluding the 24 held-out v2 spellings) plus morphology, phrasebook, and ontology rows taken from the frozen stack. This cybernetic split drops any (task, input) pair that also appears in held-out v1, held-out v2, or the stress set. The fitter reads only this file."
+}

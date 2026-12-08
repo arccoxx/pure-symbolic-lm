@@ -66,7 +66,21 @@ Corrections are new lines in `data/stack/corrections.jsonl`. Lookup keeps the la
 | `hyperfields` | Seeded bipolar hypervectors, bind of trace tokens. No upstream package was available. |
 | `transformer` | One attention block over the spelling and the candidate pronunciation. It may change the answer only when two NRL rules consume the same span. A single winning rule, including `tough`, is left as the core said it. |
 
-The MLP cannot be selected as a substrate. A test checks that.
+The MLP cannot be selected as a substrate. A test checks that. It remains runnable as a historical baseline (`pslm/baselines/mlp.py`). New head-to-head numbers use the cybernetic core as the comparison beside symbolic. Older MLP rows stay in `benchmarks/results.jsonl`.
+
+## Cybernetic core
+
+`Settings.cybernetic_enabled` defaults to false. With the flag off, `answer` is the frozen core, byte for byte. With the flag on, spelling-to-sound uses a reified copy of the NRL table (priority, enabled bit, finite context guards). Homographs still return `unknown` and list both readings.
+
+Fitting reads only `data/train/cybernetic_train.jsonl`. Its manifest records the sha256 and the provenance: it is `train_v2.jsonl` with any key that also appears in held-out v1, held-out v2, or the stress set removed. The fitter predicts from the self-model, runs the live table, and keeps a rule change only when the integer token-edit residual against gold on that training split strictly falls. The audit is append-only (`data/cybernetic/tables.jsonl`). Search stops at a fixed point (an epoch with no accepted change, and the self-model matches the live table on the training probe) or with status `budget_exhausted`.
+
+## Math layer
+
+`Settings.math_layer_enabled` defaults to false. With the flag off, results have no `audit` key. With the flag on, every answer gains an audit step naming the lowest Chomsky tier among the recognizers in `data/math/grammars/` that accept the input, and which grammar accepted it.
+
+That label is relative to the loaded library. A single finite string is trivially regular, so a tier is not a claim about an infinite language. Recursively enumerable membership is only semi-decidable: a Turing machine that does not accept inside its step budget returns `unknown`, not reject.
+
+Ordinals below epsilon_0 live in `pslm/math/ordinals.py`. The Cantor normal form cases are the rules in `data/math/ordinal_rules.json`. `epsilon_0` and anything built from it is `unknown`.
 
 These substrates rank the core's alternative rule candidates. They cannot emit a string that is not in that list. On the v2 spelling set the ranker is slightly worse than taking the first matching rule.
 

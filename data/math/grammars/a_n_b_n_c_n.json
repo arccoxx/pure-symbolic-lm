@@ -1,0 +1,20 @@
+{
+  "description": "Context-sensitive language a^n b^n c^n for n>=1. Bounded derivation search.",
+  "id": "a_n_b_n_c_n",
+  "input": "chars",
+  "kind": "csg",
+  "productions": [
+    {"lhs": ["S"], "rhs": ["a", "B", "C"]},
+    {"lhs": ["S"], "rhs": ["a", "S", "B", "C"]},
+    {"lhs": ["C", "B"], "rhs": ["H", "B"]},
+    {"lhs": ["H", "B"], "rhs": ["H", "C"]},
+    {"lhs": ["H", "C"], "rhs": ["B", "C"]},
+    {"lhs": ["a", "B"], "rhs": ["a", "b"]},
+    {"lhs": ["b", "B"], "rhs": ["b", "b"]},
+    {"lhs": ["b", "C"], "rhs": ["b", "c"]},
+    {"lhs": ["c", "C"], "rhs": ["c", "c"]}
+  ],
+  "start": "S",
+  "step_budget": 100000,
+  "tier": "context-sensitive"
+}

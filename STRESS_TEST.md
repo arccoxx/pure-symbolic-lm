@@ -109,3 +109,9 @@ Trace:
 - L4 loanword `tsunami` pass: `unknown` (unknown)
 - L4 ontology-long-cycle `pslfixc1 IsA` pass: `unknown` (contradiction)
 - L4 oov-phrase `where is the quantum bakery` pass: `unknown` (unknown)
+
+## 2026-12-08T20:43:43Z cybernetic stress
+
+Mode `cybernetic` on frozen `data/stress/stress.jsonl` sha256 `f6d9e2edffb29d955fd4db116b9c851649df38fcdfad6ead23d946545374b26c`.
+Passed 21/24. First failure level 3 (silent): `honest` -> `HH W AH N S T` (ok).
+The stress file was not used for fitting and was not rewritten.

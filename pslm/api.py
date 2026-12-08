@@ -18,13 +18,26 @@ def engine() -> Engine:
 def answer(task: str, text: str, settings: Settings | None = None) -> dict:
     current = settings or Settings()
     core = engine().answer(task, text)
-    if not current.neural_layer_enabled and not current.self_supervised_enabled:
+    if (
+        not current.cybernetic_enabled
+        and not current.math_layer_enabled
+        and not current.neural_layer_enabled
+        and not current.self_supervised_enabled
+    ):
         return core
     result = core
+    if current.cybernetic_enabled:
+        from pslm.core.cybernetic import apply_cybernetic
+
+        result = apply_cybernetic(result, task, text, engine())
+    if current.math_layer_enabled:
+        from pslm.math.chomsky import annotate
+
+        result = annotate(result)
     if current.neural_layer_enabled:
         from pslm.neural.layer import apply_neural
 
-        result = apply_neural(core, current.substrate, current.device)
+        result = apply_neural(result, current.substrate, current.device)
     if current.self_supervised_enabled:
         from pslm.selfsup.runtime import attach
 
