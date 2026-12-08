@@ -298,3 +298,603 @@
 {"kind":"witness","rotation":0,"seed":0,"sha":"20e32b943ea65eeb48a08effc9ade6493a8630a4c5464b2b9c55cad38594ac8c","source":"side","task":"letters"}
 {"kind":"witness","rotation":0,"seed":0,"sha":"215914171554b2df0931e1a4be72c7cd1787d45dc71249392c13797120914f03","source":"alarm relatedto","task":"ontology"}
 {"kind":"witness","rotation":0,"seed":0,"sha":"bb8893e52005552653840ffcfbc5da68c0243dd67444a89af007a9336ef32084","source":"desire","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"6145f5f99643be7d0157321d40520ad45d86e9115402303786f69c40e84a688e","source":"washing","task":"word-composition"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a4e550fa5aa1af53e0492b7dc092b5462592d5b32770c0dd184219859ae59fc4","source":"clears","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"fa9758c10a9bee0133022b371506d32ea987d45aaca76a988de6acbdc81810d3","source":"smith relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"64e67361ed475813a8c81d8e93bfb42c968cab6aaaf43050fadc60f7310bbf85","source":"ahem","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"63657d844a67989797dc38224a246a1d6dfee459f3067f4b3f12249d2ec0b172","source":"prisoner relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"eb9be39f4ad77c74cf52ed4c75fc6175a10ddd5f35b7243bb5970a74ea0c5f83","source":"form","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9911ba78faece1df4637ea105366c00fb627fad083ebe489a414553ad6b6d593","source":"chicks","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3b0438ca2fe380b7b606158a9f507800e28dfe895526e223ee44b0de147ea780","source":"nothing","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"99b9330c4e8ef799da9c5a4f0b5f8c61b7bd621c1424f6f8830fc6abd3f16db9","source":"personal","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"68a784e55945b67cc6ed28178e2ee6380caa0596af6543e23b0180a64430fae0","source":"head relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4e8bd7bb85a8bca96e55511c431a43cff82f2beaf9825f5e89ce7f5e989ab4b0","source":"page","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3db854f903991aa441629b0fbb29529fbc462b57e3e49844f764800ae60dea25","source":"love relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"f5a02f3820dd45a5d257a0e0bffc89a8c8a173c24cbb7b5a6ccae69dc35dc55f","source":"rules","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9d3fc5d37ec0c8b45cbcaa3f8c3d242f3929ee6ca0203e790cc617b1eb898955","source":"any","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"fd02c52c64c3853ddeca5e7a8095098f62a74efc8e6d0960bff0d4b0bd5e1582","source":"goose","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d0d3ec9bc575fe2fdd6c9bcfdd6d5d9a84de49190419b133af549ddc55952db3","source":"saved","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0b9cca563bec8b1e5df232e8d8491be32fe0394d40a150e1512f198f337681c6","source":"gone","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"be92dcc17f96e79a3ac500f876a9e56616d0ba910edfd6ed7dfe5e299440972c","source":"boarding","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"6951813c86881ccaa19b8df8fa3a2bb85fb6a056e865981565f48633e25dcd1d","source":"cocaine","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"94120f2044ba8c0019e27ab3dacfa974ca9eec88cd5e7f5d3e8997e9bd3528d4","source":"popular","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a2672c8c758490878382fb55e095c974178df1fd95fd18738b9c2441dc0723d6","source":"william","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0770646ff9af1b50873c15cff358a19051694088dcd068415987e2b6c01bb261","source":"em","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2a7bb4e9a503fb57e9b656bc05d83f654b54f4beedc8df8738a671b534eb7e01","source":"into relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0281158a71f7dae64ed950aefd6b3605e259f470f845563b7d01217072435164","source":"try","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"90df8829db18b29f33f739850211cf1f3082cdde3b61a9b38920528c593b4871","source":"leaves","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bfd67e85726eceec22866a6f776d877b01ecb25db4026605dd0e2e823c70dd08","source":"died","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bde9ef28c9199cad4af12955db4600e189744a3b597f03617712f5568d030f56","source":"sugar","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"88e3ac255e0a724456077552e9f6710a621c15c7a326482f3a0463ec102ff388","source":"sits","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"52c005778bf591e3990d0ab9c72e8e25035bfaca7dceb9f43e70813ae8e08baa","source":"possible","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1f42c0c828bab9fa3ab2bcb2affc9d4a44d8f420d2aee21979b00ff4ddf696f8","source":"farm relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ab09716a1096942eff084f642073330cf24e029ca7ac1627ef1a737beb020a67","source":"jonathan","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ea3db1bc91a2bf44bea586e34dc361aabc75eea156334c6fd2ad7cebf1224c2a","source":"answer relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0751f98090820ff407402ee7f2f0d579cc30571e4db4714010eb076b7a13eb96","source":"tiny","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"aea2133612d6ae6635c6fce6c978dcb591647106f3e42f58b1dbd39ee3ab661d","source":"strange","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a0d95aa0d06de2deb7910c1854cf8a58e56e5fe17a948558730683474ad08abe","source":"fruit","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"907f5ca843135c3e345b4c79ae7cbd73bae00a16318593ea5d39697c5194d346","source":"out","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2d1085266d98ab401b6c9d71ada28a89738006cc5b8a33e9c17583559bb57bbd","source":"pretend","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a486e8bddc0327705ac675571c51900399b484b569fc3e812d53232e2b8468d2","source":"grass relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"fea82f7ab379639077db987d02450e7a4dbc3b6e81046cd810b1decba1e78e11","source":"safe","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"68077077bd912e9e1352801bee26297acd09d2dd73a52d6a8797e7ceac263979","source":"scan","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"84bf5e65edfb779e8b9073b5b32704dd271ea0ceda7849dead6868521ae99e2d","source":"farewell","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1ade83a0423acc1ff8896dd1b50769712180862547742a190d137b2b82983db8","source":"pot","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1af3cc6013988bed7a13d1d0f2092c5901e16e8ea4c6cf770a286768ed05110b","source":"unique","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"287696988f80ca343589817834b982d805490f5f01c70c5b034982f035789c75","source":"kissed","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"01be79825aa846968ad8caa1451c3857ee7bd2534ac798d0ce6709f817194c22","source":"bathroom usedfor","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"cfe422948dc5554e32e6e9220c35bbd020abb54623ffc12996c962c87c2cfc87","source":"hasn","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bd8c2ad51bba2859cbdc25703c92654189836589db8343efc965da9d7764f41e","source":"tin relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d60d1047d9a09cc5fde255e8b85f16f45482932276cb713e2ea4813b603e422a","source":"chase","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"47d5de62d0f7c198ed3e0aeb59e6ad4181aa1558d3fd99fd856a2c29bf687ac7","source":"fix relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9e0dbc0fd25f64bddb9da183eb057b247ba77b2a6cfc62107dd8e3efedbd37fe","source":"brother","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"43ec804642a4f6747107dedef5ee85dce9048e883e0997e8a7dbe5992ff8260d","source":"court relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bfec7dd4f4c9e7f87a410cb91a601a00ab87c95339a07a1e00430e8ceca4b6ab","source":"absurd","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"06ed7689683061923e84020841a3f03d0777a0d36af7aab1995c16325de26b32","source":"higher","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5af1a38a47ff4235d5d9f1bdf7a3b96ac9ed6ae15260f042de79bf0f92a9d4c7","source":"scale","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"54c6e612449e269217c77e9ffc834ab523460354d08f80434d2d4e733a3ebefd","source":"couple","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"f860ada5168448a6e5ed68e00c78c6ce593187e1514be5e4034ae999e080bdf2","source":"glory","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"faab9c45a7588c33c6bf4ef175f6ce00bf5948b5c5cdfe3aa34e6ad658f6afbf","source":"li","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7c8ecd9c19146bf5f281866ac143d7b46d7beef994f91d36a623c622f01d4933","source":"rise","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9497de939c81c772a9574d625eb95838ac62e867e902faf7a6fdf1ac6e7fd89e","source":"suffering relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2a3cc5f5a3ac94cabbfcc42124f31d8207d79797394c4c91b59533b5afb83492","source":"method","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c3b4015d31b0d605dfef2e749ae0fbee756b2b513984bb1dd7696fdbffebe236","source":"rush","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a0a4a17beb5449bca1139e07117c544f9021edc77888c11e302d22111a2e921d","source":"round","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"318f8e0f8e26f61bb77e7af22241f869d9b33dc53574da63fcffff282c002d94","source":"rain relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a4f7e6584ab7fa2457e11d83f2aa14c7502519b695149c6ed423219a9b01e4cf","source":"pictures","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5279111dce2b6fd1f40cbdf7c5e803b34a5fe955ef0a5080b9e2424bbc6a7928","source":"kidnapping","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c6e83099c54665159494bd9365138e1a5a2b582d0ba451185dc8ab3559431e20","source":"demon relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9ac928211152608ad752fcf5d82d8b8a9b09ca01c44a7a0080808d5891369eb0","source":"ring isa","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"957b192961280ee15bdc61e948e3858a089d88d396dbc797cafe7104322bf47c","source":"hunger","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2a59b4a1b1494328623e30acf3d1d38ae55789f6a7ff04189ba6d06f188315eb","source":"bound","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c7a954bfa5710a209a593aefffa16c3cb1167d0e6e1abac49a50a21656e1e700","source":"creative","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"03f72885c4145720459c86bbf5c8dde891a78a7c074072ba034d901e5d22413e","source":"creating relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d49e68c940461bbcc57972efb3cd8fa2f0907645cb97a3f1e7298d2f0fa0b8fc","source":"spoken","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9a3084dfc780b55f683103d7036d25d19069e487ad188a83c818f8b8129e0496","source":"dirt","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"cf78bbaf12c5612c1b0f968c933e076610ae408fce465622fe840f1e35a1a32d","source":"katie","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7b7faa8e835ee9eb5deec31476935f18ebe965bf503b5bbccb5e69fbfdb5dfea","source":"bowl","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"6f8651377a8ea0efc52dd946b77101421121f39cb6719f03ef468e32a5bb77bd","source":"fry","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ab0950d77a037fd002ad853eede57bc99067096220e4fb5095454fda0f81161b","source":"routine","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a825fd7c0f4500d33c2f9cc2a088d7171e8e2e1c406d769dc3be9ddd7ead83f5","source":"food relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d066a3add52a42564a61883c627c80fc5fed3d01aa4d53f2f635c69b2fd3c50e","source":"painful","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"f9ee7a65b1d23ab5140acbed8072b98e02fb57c9c124e5e3d8420ccccdabab59","source":"stuff","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"128db705d2c6ab38078c8b5db5df920970a52a0ff3522a134cab64f26c4b9786","source":"dreamed","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7d744b265777266baf126bca0c12209f32345f0577252ab434f350bd959d20c0","source":"missing","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d67cf036d4ee7502fd61cd7e3725542399a4b01b0348db27be3aca7232cb35f3","source":"eggs","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"85d7c99b852aae8802a12d41764eae390f57d5ef6255495cc994bd0e18a73c9a","source":"sexual","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a284081abdc9c1d81f36946fb24858116cadef08c7b010e1d5a7576c2ad8cad6","source":"negative","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4e429c19fb207c1c3ac1344202665645e7b74290153297960d9f81a399a7a8fb","source":"phones","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7f7b54f5fce1868b28399d1e3afad9515ede73adeacdce1dc6dd7c83b5beb4e3","source":"sound relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9c21ea3f98f9e7fc923c0df18d2e13fbf21f90f279f331b80fc4a22f86cf9925","source":"roll relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"292fe11a9bb3335aa8c61098f45fae7c25146643fa6df0db35325cc8c81a73b4","source":"ignore","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bbce46006e2c6f62e753959cb406bf1bec915ad639738ad8fa57b2c6ca218c16","source":"king","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1bb1a019e68fad48e44ec8c8092c32d8c1c7c82035f106cebbc61ffeb6f58d11","source":"threats","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a09fc0ec95ef72957734c55840f2eb9eefade239cb99e2e5a9e2912cbf05134d","source":"cabin","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8b00051747782faa79d2f3160f6f2915ca67847394efaad08af6947eac739f51","source":"horror","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"6e834cc4e839d2ceeae01f6d64ed6fe2ba43abcff97afbf560f26da5f5446b97","source":"panting","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"14030dfb037ce1eab25fb522a6147473dd6de0940270c790dd3c74ecae8a0d70","source":"joke","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8285472b8e34747090ca01834996283aedb4aa070a9b2a9ef3f5797293fb8aec","source":"prison","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"71751eba5073c75cafe5dd508bbcb94391eef2d511a2159ec9c7e216f170386f","source":"leather","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ebf0f6228d9fc430720b78073f8e97e1df99832fc0baabe28060d1d6eb30698f","source":"ad","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"83671337681e795d11aae6d7b27a511158c18ef88da6f1a94d03c69b70603a2f","source":"counselor","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"6c2135db6782c636f6f0ef2be937059ecddfa456393c3de0a5a673e48ca267f6","source":"strike relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"029cc83f994c0d2ca824a6bc6bb316a2ad5de867ad8cf7152e36087dfb865aad","source":"mine","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"88aa896a6ebdb936e209b446993055fab62c64054a108b792b50ac5213b5832f","source":"crown","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2820b5e5c33c4da681c580fd581da68eac2790dcf75f7bb9b74dc46119722568","source":"turner","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8a7a02c178acb299c610de45f7b93ff2b8b2f1e17967b3c8b6e459c6e8e88140","source":"flame","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"213a65b5cf6f2d612bd6e1c8124ed303ae3cadb9489f222a39cf6e26e36084c9","source":"lily","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e00887980ddff2366cc647d0473e92ff21a32b7ae38c6470ca55de337a1a1d90","source":"joy","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"840c37414297f2f6375870f75f43964d0d31836609a0cd982eede6ba9d15ef6f","source":"estate","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0347941633fabaec1ecc4dbdfc8f512048618b763acdb959c31681cb0992b143","source":"june","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"907989cfaedbe8ba33304f38a7325158d36d6e580087d32ef649e93851ba4428","source":"eating","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b4ed2fc4e4604c9ff1bbeb5fc7a65a1e37d3ee9bed2b5ec04079e8d3c879e7d3","source":"hospital","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3b7d6ec73ae760adf16057f2aef532a4dee16a4a88b7194e7a32cc7efd737010","source":"express relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"724413a7fd99185c1c793658f91d3d270f6b550ce6de88e2e70d13a27e36e98e","source":"less","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"66b5331bf9f20fd18cabec57977ec156496b429911c0a73c8fc2cd9abb6e1933","source":"garden","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"026255944c3766c4e5e7afa84e9a8b6203b9c3e627d08c34c26112b51253e9bc","source":"necklace","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"636c26f1431edaebbd0561d1c319098166fb73362bcf475ad0208f77434abc74","source":"broke","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bceeaefd3596485b95ff3fa01b8a948e81a077f8ec8a4d463fa64f222870293e","source":"faithful","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1a563fb9d7af8252b7cb2baf792eab897caffd17077281725d0cf0c9412e0a8b","source":"purple","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"cd86919c92f6af6a1fd7565e5a86ede5adc523aff983b118f3c30b378a66da3d","source":"make","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e833651745dde37b3fd71b651cb90d6e0774060f7e66585699a0c8fc2b2b40bf","source":"innocent","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b18ce6c69578373603c9433b04fb4c249d4b08a0bd5b2049024e8a99f87d5c56","source":"woke","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8223c873cf56b8d0212380cf6dc37876a40286b384a69c5f80cd2215eb3ef802","source":"committee relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"385c77eaeea6b31b0ce671dafeeb3714bcf4b0a0bc79635fd326b145ec0336c0","source":"see relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"cd387f3728e4f9c87ea4e697447fd726488be2a8395cc68044c5e554a8e52241","source":"ashley","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"445996b8925fbe13a325e4ee3b909da1cb18a2f66723f12560802748aad2bee1","source":"plate","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"93b2980ded6f61f1da16e91df7706c29d57fd37b1af2c9562bd30534ac2a9db6","source":"satan","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4e0c44b89a31574216cde986871e5b46dbb6a2ff1626691ef3acbb6aea3c0bc9","source":"talk relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2fb8e60eacca6a3f9b861a9c5c3a1584002a561b798f2439154bc53ea366d3fa","source":"speaking","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"75ec1452590568b60b0a261d70932d370dadaff9859b53dec237357ada2a3fc0","source":"force","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"05a555740d4bc3a80b7d7586dc5fb35f5aac6e7266a581cdaf7fb1661768e9b9","source":"blow relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3b1c5021370c2b892fb14ac2475d926d483c41041dfae74a5bec0706169d87ef","source":"miserable relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9802aa72625d5fa9729e8003d4d0b15061f99daa31fe5270ca644eff55de2161","source":"julie","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"dfc6e8c653f3ac6a55bcce4c3a1faab997a122e309eba989a4e885d83334cc87","source":"urgent","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e2263c18e8a9fee5e6630ccc95a2251ed3d321df5d39ae8cfd5c1bb12de59789","source":"song relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5242c763bd78aecbccb511e13ef54e59c6a59f2991a0365dbf486dbbc47554ac","source":"admitted","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"af6aab61200e4a0280826b8bb991519aad72bad1a6ecb30f5185f9a0f1366c18","source":"hang relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"143d6af3fd30b3c935855f760c9adaf713bca9fc51272b818548e1f2a2fbfea4","source":"aid","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"dfd745b3a71aa4d3ba084a08b502d0ce2ec067fbe7dfabf2271e444b3d7bb0ba","source":"singer","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9803540e92d913d413481a47e697007587239acf8b8b1675bda2c14dee43a376","source":"fucked","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"676fb042438040eb37335afc083092da6e585881826bca933b6106dc34dbdac4","source":"shh","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3ea29ccd280eb627cb42eac3cdfa57ab66b4ccc2e82ac3a6d35f45440887e69f","source":"room","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"16925829d146e57f2d732d360066d339cf35b6018eddc067d6bc7c873e181e25","source":"judgment","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"77d73b3a9f7a67f7b5e387e2aa14ca0ba5ff222012c1479fcaf1c0a64234cf4c","source":"weed","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9ab0eb1708ae4aabf5b938e3d6c7c1d9a4480eceeb7e17f20287f8b044bff5f9","source":"cargo","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1fd934dd403cf6d02ebae85d7c8ed4748d60fb85dd7e38316fbbe6d2daf1ba32","source":"terrified","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4baff86da54e59a8580a8b6e71e0715f70f16edb0b8d4a9e51466beb68d0fe7f","source":"past partof","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"752e1e62e8b433dfae0b7c5f798787d36912c8182ffeb1e19f2c6d7283ada789","source":"market relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"abdba434a32670341169cacba85387f0fcdadf01b2cbf82e6f6f478bf9eaec35","source":"wings","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9df47e0f6c24d0263a0757dff40046db650e189ddefaf2a55852b01afec1bdff","source":"pot relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"fe570b41dcf3835ee5e5670f53906220c8b9cccd9a497319a392e5a3cb8fa1ee","source":"lets","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b0496d71a358305a98479c3ea4694af2c24819e3881df279fb1a7256b5180196","source":"filthy","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bdab941095ddc04572cb8d94722d85a96fb78c7b12313c1f34eef7c833d7438d","source":"baker","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e11bff771490317fd0095ee197aa50937abdb3a8b2f9be84c27ae7ccc55c9ee9","source":"g","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"cc62bd1b91d96f4e73bec9dae1202236413914c5f64909dde5c8d897528b85bd","source":"suit","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"81bc46ab3311f7b3ea8d48c380906932d8e479a7744787e42d82e7124184cab6","source":"november","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b1945a2e127183e581eb05046905a6f9465209470d6a95e105631d76f75cf2e8","source":"drama relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8b4f03d3a2d61d2da9631d6dd279fd03446a8c1adf9139c2be37cbd54ed36d55","source":"mouse","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e009d482966090fd4c327528ad23ea7a6d0bbd3aea8377059a012d096588a486","source":"plate relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e170cee9528997f1879d38aba7f498ce825fcf2a1bb3ee793e269de1786990e4","source":"noise","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"31304d8bfadc40161842600ca5e07919cd7f1943044288fd04d7c625fd172771","source":"breath","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3a0841fa390f1d1a1557f65728e1ae39a027c29f99b34a9e96838b07d0c31f04","source":"stars","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"40ccbc3658a013b6d530930620e1b8ddd1514626b32f46b3399306bd24c00f7a","source":"place relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2a1e9ca549678de7b21c6ab2d9870f14412356b5a5934aea53685b5ef9df7290","source":"university","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"edfd2e9f32dc706f0beb80b2f11711b2ac2d34f6c32a5d0747dbfac2e4ede217","source":"being","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"37c8a0c9218441da994d31cd486543f3c66010c009a1a0b2874bd053e4d2702b","source":"training","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2bf0440bbc0797cec5d830f393746a7fa7097e4f65e832d2656061b1f566e3bb","source":"tiger","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"23263130c4dfced32c8fd967939a0c5af125df96670f9cb7134fa46c3af0b0f6","source":"spare relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0c08dbb922efda141a0435a76b6e224290f7d14c5f76644ae5dc9b8e5d5a2b6a","source":"sake relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"56c77df346200ff665ab3e6ce1684f8c673b2dce171a1f7c8a08aee10186c73a","source":"tracy","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7af6b6cf8a8a0acc7f8679c5ef1424a6473448c960cd147f5a62b3b9531a60eb","source":"locked","task":"word-composition"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"6c2c7e8696d0b813fec8f555b8a0b7e4a72069a9fa1ae392650f53164c51a2c4","source":"partner","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a0bea066a333146ab1745a58cce28a7554a702d2e2d5035275e3fd0816b23615","source":"judge","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"24231e98cb3b78ceb021fa6a87060e466dc02c08ba71f67d0233f74dd115a26b","source":"villa","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a1b28c36911119b1e8c1bbfc3edac9e263e1d8a057d3d0bfd8ec8e68fab9676b","source":"offense","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9d48e86a83dbe77ac3294988b235ac1721ccf9f63cc3736c040f6db65baab7b3","source":"she","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2c8ae4b257830ad927c29a2a3ba4bc7df6915383cda0276ec25bf8735cbc55d4","source":"drawer usedfor","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"26864f2600bfd59c072ae4419464540c143ca05f284b0d8fef37a9ccb5ce0ce7","source":"yep","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"320f25bc89ffe8ba36a7226589c3bc57cb1c7feea7fe80e44af34502a4677f97","source":"time","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"f557d36a00d987eea66602286e38b870b47596075b0418ef4025b872bb9a1b10","source":"matters","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3923a74b7f5d451dcc4f6814fda527d1fa5103f5af69a1fb524c244808e34e97","source":"grip relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2cd0c7a5756dc5bfcc62d835af12a8542893c225c2e4a418884e0fd76f7475f2","source":"pro relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c18055255667a6fedb6089a89e17574306e3cca1baf1182645bcc3a40a0446fc","source":"sex","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5317efa1ec6124b3932c6d1080962d042cf2943639da80857b4d6ba5e9d0fd53","source":"flowers","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ed352c3b9dad7bc7643f778bd2bdbfffea208195cf15965a1692092835d15b5a","source":"church","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"14514589dd983e4a3ab904e597a182874efac94658b66203eb6950de3044bd86","source":"possibly","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0e199bb9039bb31848b75ce77e56ae1fe13876032cdf699f0474d048404c920c","source":"bullet","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c35af7b863eaea33bce94b986a6df7c962c3bfbfb49b3f6036376a77da9a651b","source":"radio","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2b39ebb51e352371361fdcbe578279139fedfd9bb9b70586a9d5b96870cb4352","source":"style","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ada81bc7b7aa9c2a8bca29bfcbf44be32c239f50eb7966f9eb6af976092fa4fc","source":"closely","task":"word-composition"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7ca04d434497d1e5221063f9a5d33d4fca98d0b0570edc757574ba8b08b80997","source":"studied","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5886b557983138622d1df146ef9d34b63b5e79858dccb63254f0af2594c63217","source":"occasion","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d7f920caf4e26234e3c650799c41977873522f68bf96cfb73ec5f77b5258be4c","source":"toss","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0291de5548ccfd673e1416ac8aac971e25b5e37c08a172c7cf88c367cd8b4faa","source":"master","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"f837dee80f0645936954fe09478daa88f0db9562b8029c0cbb2e26238d8794a7","source":"super relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4fcc8697e9a29b57ed43ab5ed9cee0be74f7ac5fa97ca09975b9cc8ac81acc9c","source":"lemon","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"32a9a305e97124321c08bff73435661316553fe2f2a94e5f05991cccd46927b4","source":"should","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d5864f384e17304043a9dfcfdbf9d3101433656a169d4664a75fa431824b12b2","source":"ram","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"71c2d3e120f365a61764051371586f5ae44b843e4d4aacda6cdb7e0d8f5ead9d","source":"organization","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e5a29acfbb37919e8a48d417bfc3bf9c5476371c47da53dfb9308d7dd94f7d7c","source":"after","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"01ba002ee0503ab209d9ed7584979c5b314ed1e131ea991ec413917a9052663c","source":"s isa","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7a4485cad5891829727b01f6a8f8ab7d8e80f16d87605f0c07f09013524f938c","source":"case","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"f5c80c944b74a978c64a0b64a7cb2e6b6c02c2d5074bc53ec01e0782e8bdff8c","source":"heroin","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"40dcf219219c09cde4bb1baae05ceab0a9e9b80cb3c302dce43820858d688949","source":"cries","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ff7d48a97ec3c8dfe9248e1fa82ccee04b5417626a485282c76a55335a081b9b","source":"position","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"07e00da22a86705378cf63e1d47cd9b42817f9ffaf45d1ce960407bb58ee247d","source":"paper","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7bfc231cd9e17e19dc748f02da705baea149093dd49a624ea7fca483146c0e71","source":"exciting","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"16fcb176fd649357d0910ad2678fc2d3a897680dd22588cc1a51026deb67d9df","source":"meters","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"65b93bd6e790dfb8ca12db63704a1f38ca6a08cf80acfe8b040cd1bd68a1f0b9","source":"kidnapped","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4fe729cc64c2ad4e33bfe5719880f676bef6ea7bd889bdeebea456ef68a308bf","source":"losing","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"218e43dab233bdb2f433cb39d2d77b133e73a08cd99995b59874de9e3df28e87","source":"tin isa","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5c61ca94cd208ebbb95d50b165375ca184fe1cce094df68f29a80003ede8866f","source":"taste","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"491003c0a726496f4531faed1d59fe336e5ad2963d56d5da26a5999f49693ab0","source":"stretch relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"452a9326f7e57a5729299d0b06f9e02c69b1462ae5091d0412150c1cb1befb1a","source":"shower partof","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bc154d19c094756986175b78e357600d4c46598a653acee9bc615997a2a9c1a4","source":"balance","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"179a696463f812f087310c795ee1c3a02ff675723e9b620f8f67a99a6f3cfc13","source":"skinny","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c9a6bcb40b4749ed00fd718ae66dd5cbfc84885a5069e199e1a984cd8669fab3","source":"rifle","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a40563b046d5f7581ff2e94df7bfc6d4207dfe3d5ee80fe5b91e2f11dc3e34b7","source":"hunting","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"067883bbe65d559824ffac865a6c78a47f65008e663251024db36cfc39551d20","source":"monkey","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5ee92f78c2c1a1bee1b12940381963c018c0f5599982d775b106e11a166b7ed4","source":"science","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9c5dacb611190253a891b8e4b1d8a9924f12692879298e0ac94c3843847a5580","source":"approach","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2da7ffc3d30f00b613b30bcf9cbeb0ab779aac5380e3754530d7af0a4db2363c","source":"floating","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"be629987f9071e41946dfefdc93359a615fb1ae15e62ffd3b84c267b2a1c43d4","source":"fairy","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0254ae0760584629ebefaf1024007a292eec63304c997709a38975a1ea839379","source":"pizza","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2b0d863a4aa73d4ccc249065858a7aa75d9bff707f4c91a8b21df0b93bcfca31","source":"holidays","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"2e98bb5f0d2dfc5907b777bc0fdcbdc4682b83f50523483b7ef39423e4231e96","source":"jay","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"499142f8ed8f2b4f5b11742332ec3314e8fd632269d2c97a5c2a8086d90f73fb","source":"actor","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8c0dc09d77da3826d27ed67a145e0c9bd259ed5c7818bf9c75cc673eb6388756","source":"assumed relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c796640c8ffcd81f9e6a922be0d6e3beddeefa987acac1f78aa339397b4d044d","source":"pictures","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"100662b9d838d2712f81163df448ca014f894f09bfd3cdb6f0164ef33d426135","source":"smith","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"325032e7ef7f15cf58527728d233bd90b39ceb150acdab3acc640aaf8db3d55f","source":"great relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a5d4c34d7975cd9d04cdd7171c6ba1cac31dd566d869d8b2c2b480a7d4ae9b8e","source":"brick relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8d930e2f1c8451e442134d5d377d405c874454c4f83bb1e984f7a6fb311a9fd1","source":"died","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"ecc3c10424e23330e4857b31cc568d0fdc3112f3feda6eb6b2f34e6147ae515b","source":"turkey","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"cce9c9f0663df471c264b59800d2ae1c9ede6cd0ee19a9aedc8c4ad2d99f6e96","source":"clients","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"9ce8a183eed7dd749bd2d07ebf3b9e50d008e4964c686204de9c691981a39a78","source":"sale","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d660a1847928c834c241c2e91b50e016287dc3ff1e96ce38e8d50887acf669ae","source":"moon relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8e70e492963f36d285bce461ba726eb86417f31224a917e0fe239d4b8d21f222","source":"playing","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8adce7f5b58d8736020b32b995c4daf7df2c2816f574aa3ba7ddf5be78fa71f1","source":"thou","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"29b3a823eeb589f5c75d5b68b8177f000808a40fc6c656849ff44390c4420b5f","source":"drives","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d26880383234f5459c1ab562604dd63ba9ec84e09257df3bdc78af697c8c3c2a","source":"election","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4dd272035e61d5f93cf5a9e7f816ba2d0a4300eaad067d11b9ecf8d3657efc0c","source":"brother","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d311901581206a05b815cb25be41c7799dd28666f267d137a358e4d677122e03","source":"moving","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"47183846c793bbb105353cbffecdb169c30b7431e7c29fb3eec7f1b9e8fbab67","source":"order","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4663f5b2b61e7863918da453bd70567fc9f5ba20e8ecf0b71bbe1cf1816eae95","source":"argue","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"806b9e32c233f750b243a1b843e90d60a1e15bf2f5707ccbdfa016c090427687","source":"her","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"443658b00e1758a10682302aa02dadcff6a66f1bf1a84b735765801ee7f2d9cb","source":"forced","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8df5fd66df3f8dab6df12c86bdbb4236f4804e4e585c97aedf367b9a0bbae5f6","source":"alan","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a18bd67b38b5ff536ad32b16ba8a044e25202e3916e9cc9a2ae39a5e5e807d94","source":"bullshit","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4c2f9f7197ebd07536791bbba555ba040c746bcce4c4fdd474e6f6138fff4a34","source":"slave","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"080ae807f047f591af5d8bad33dabb7f3fb09fcfc80d9a1eeeb1ee81e3d1a1d3","source":"juice","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"43c1b37a09b776bbfd3016809ac7c0eb1aa900cfa68c8191298755bbb7a50b5f","source":"hop","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"eec83b375e819185ad5b90bd6425cf6c4fb1995c537c4d74e77f881b6a3906ac","source":"jess","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d789e0b6c9a1acb9ec4298118bf3a78ac7dfc775abe232f0d506d1a7f781ded1","source":"plastic","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bc7a8de79160edbeaf437c398ce164324a773dd4048f2afd1eff87dff25b206a","source":"bail relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bc4e26727517b256f7761f1ce65599c35ec70f27982f2d416c57249a03939ac9","source":"delivered","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3a8ba6563243ce883188cfdf05530d4bc80f89941facea00e4030f7ba0783104","source":"soap usedfor","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c46d2a50e7bbd9e1f23c39d032b8687d0f16baf30b5f803e67f6f2c8de34a4d2","source":"gang relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"8dc7e16aed65289d8a39753af730562786bea20e0480662755a924c06f447c11","source":"wipe","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"4cc10039d2900e174057b23e4eae499d2313cdc77065cdc3c1659f0e7ef0f503","source":"town","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"5dc7b28f29005a521fa66ed70952bf3f8e3447e18467f3feb5657d906b03098a","source":"lamp relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"51cd5615834202424742230f2becde34fe52d7d0d7842a11cc8d059be6dd3883","source":"w","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bcefb43664b70f9fa9c1f71c6b841d4b1fe73b19a73eb2e9f075d8f4225ce3ac","source":"fools","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"dc681a814467881a9e21df9b33915143d82c697b02055dbc8b3331825d876ced","source":"angela","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bc95ebbe46ae9aa5e14675bea29b8465cc49563cf29399c3850023fd79a2d2d6","source":"joan","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"7d6badc24b93dcfac4582e857080e46d7d7091092255912fc25da2e8df9c1317","source":"pants","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"d1ea5816a6e8798456e8da98ffc7476c5fdcd5e444f454deb47b8d267895d0fd","source":"delicate","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3289d4d2b04725de26d69c1f4788322fa0305b94fd61eecdbad691ad19dbd3de","source":"useless","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"02a63bb20330d90c988b10158318843466fea262d15ec3c30adc81326f69b6b4","source":"wood","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"c1d09fde3c32132d376a02bcf395caa899bc0d2985e045ef316ff65307f1b0af","source":"shut","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"48938ad36141c327780999ab56eb08d7e470c90abb6a8920e5caabec81dfa36d","source":"box relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b338d84efe1dd819512b31a7c960a99be38332617f1acb5352ea8fa19baa11bb","source":"grew","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e8d4a9f978038e07809dc836fe33e8abfb9db69fda3a6358b43fde5d4297e6ae","source":"gave","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"72aa6c6b589955db412c6fe7301bb6c81205f990528bdb6b3f234d685142d09e","source":"miles relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"74188c7a5bc33cf4a01e286f449f3e2be040152fb36cddd58029210a2b4c0148","source":"reaction","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0bc4330f65854d3beb3df554b4f8afce5fcf9ff3d3222652da6d42fa0c4478b8","source":"infected","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b3ac3ad551339f84508e1d94a46204e3cf6a8fe622d6e758ad90c2ad4d0059bb","source":"hole relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e95ce5f6809a09b2d139757f6b5c67368a89cbee50edb7b61cd08238ac1033e1","source":"task","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e590684f9d815a94c4ab723b35d0622e4fc80c6fc98af356974a88027547dd12","source":"number","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b501e7c6fc75ec1f6243ae3d484552df5a025174b765b7986f3942d5df88a69c","source":"gives","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"382112b8c9bab71466f7af7b53d1a56fb37cba972af3ec36d74a2f53d2299f1c","source":"spell","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"f1a8e72064ed2250a59468f5526449027991da825576088f640ace4422fa92ad","source":"cup","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"99666d1d1d48d98666835e8d7a54b63d4d2f51b50142731d47e45d1db373349b","source":"suddenly","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"211da38814011aed2c4310458f290bb07588a2eb57cb401cee034e2f8a4eb077","source":"grave relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"bcbddbdc98533740b13be4529636706772f2b36ba3b18fa80c65d4e81f990e80","source":"unexpected","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"21d5846e878a24b8d3063d29e91fd4fe755048b0379e48bca0ba386bb6799c11","source":"packed","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b09842ef3e5d57b8653fb8982567bb5103b50f5185ecef47fd541345853682d9","source":"arrangements","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1f8371a1fd69aa5553e2cc837dca439ae9b0f454954eb15236edf88fefbfd0d4","source":"fail","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"3a9d87ccdfb1b94e24c76680ce4fa0e5829f09316dee1e31b145ce003046afb0","source":"bag usedfor","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"b173650cde890864d1e793bf015fc4ead8e5c8506f2e9e988337c4221a5a1b97","source":"empire","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"387a08609ae36a1f8b2412b8e4a7ea0e38bf486abee13b2841513a36007f3682","source":"office","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"e27f48c6a9f3efb215f36ee0eb6a474aa4d9664ce0253e1fd757de1783ca2075","source":"comin","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"19584ce897b9bc7be5c0aaa8a26e50ab7c132df5d7b3180baec922b7c7ff19c2","source":"bowl","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"a65c5c6b20c256d68b207121a4167300fbbf67fe9831dce8b76970683738a5d2","source":"miranda","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"39d5baf5b96c686c187156e7af26d8258892a2e7bb3dc11340a9a7045e52c88d","source":"curse","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"1ed92c00192cabc3a49fcb9265d63b44010aef515b41bed89adb28c916da1438","source":"shower","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"946230c97e1d9d0f88de646bf1468b0f14da890d986cd475f248797df353e1ce","source":"paper relatedto","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"26a434b89113cd5173416a9503e36d1a5bdc03a04fce6a21903b80b8f4461694","source":"maria","task":"spelling-to-sound"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"0d63888a6e967973817b63e0bbc53773aa4cd19bb79a3efc1b98f7c7716c06ba","source":"selfish","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"94c96cfc4116e3ff50b6f34a8aa77b70f2e23d6cfbdc9bfdb0387a75d7bd0976","source":"dear","task":"letters"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"415a650b85eb45ea29e2c44e0fe76f529d3ffe9d03d8e1a9b8d8c8d130a35cc6","source":"badge isa","task":"ontology"}
+{"kind":"witness","rotation":1,"seed":0,"sha":"45c4b4fe7dbdc8af4f8c015d975d4f6c0b1820c7c27aae37ca426c5d1d4fc3d9","source":"natalie","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"14b3380ba2fb0ae3d77af97026650bd852480e62dcab51d897ced44ed44c34cc","source":"bank relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3bb2b7b42ff2a2a0fddbf699352111dd03a4255b55b858ddf1126454ea979c6a","source":"flew","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bb7c93b304203edeb3a46f5267405ab1ea1c4fa51e3eec1865d74bcba9a7d283","source":"kingdom","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c721d8b536395411e86cec65dffcb6f1de9ad458d4f2f4b405fb8ef0c1727961","source":"shoe","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b86d12b4add7c2c1d9328233b7a875229d9991ad2e56ac7b6aa722afd449188b","source":"name","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"d833d069c1b9cddce7db7fc375b015730a04677c45b0a19583d76cc7594a037e","source":"drink relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"eeeb4adf482be4e08d5a5d6f238c09b2e8510d1f0f79107f8bdf29d7317e39f0","source":"library relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7b25f4af9190d1647ae96aa058065b689bd09bd40c34216f954354047c9841bb","source":"disease relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"068b0522e37a6b1064c8a9348821f6080359a1508807422cb6b0228a9414623a","source":"things","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9d8b7b942a073aef9e77b070c75374400387489723b7ca65d601de0365813cb0","source":"practicing","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"258964a4d884a895506e59e7d7c2f8e745b62cde5dac23722c75b1459cc1de94","source":"richard","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"dd11e883324b6e7393081e7acfe73813515db4319a30fabed821211e1758b920","source":"suspended","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"facbea7896a8f86e3c5804380439fcedbf962b41ef80081d4a23513b8c921661","source":"highly","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2fd0604869f4988be089001db84157845717949e79eacba5dd930be8fd08482c","source":"stubborn","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"543801c0cf9d811c2e38d09bdb831b21bd942cab9e586c668552f714327a078e","source":"rocky","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"40e68b998083e32c8346c6890263f9069e1782ed2f60603124b906088348a98a","source":"upon","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9a2dd96811204f8f83a5c77acc4632964a3f73047c3a7b80b3ad6aaa83b7eed4","source":"please","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"02feba4b947d767367d6515d9458c5cc77da4e736766c021815b739573e2b5a9","source":"guy relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0f89b6d9bbebf82f9bf609fb0c53ad6f900a465607550c00d69d839c654ff330","source":"square","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b568ece919f1cf8739378489a6a88dc7d175dd8b8790a9b9846fbb25263e9cb6","source":"pa","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a4e72753c00d1a8bb14669633b7528e3ebf64b2e007a6d943ea5928d2f6589cf","source":"forest relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e25f2337a0331d5409d48623267c2e05a8c79d6b1265c1ea932a322b2f166910","source":"hell","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4f250c12afc1e33c3f2a5468728c9c03b1e76613cb6e309ac2613b716eb91b17","source":"published","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b208dde32d6ebf9609f07bc55af8258325df73b0f88f4f620e1221c59def375c","source":"tea relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c9f9edeaed5207c67c0652f3883e78ce18082c1b651af4259b34b66e7208a3d7","source":"henry","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"19f03fc50deffababa33fc2796041db2ae6b93f910442eb8357c8d6f27e90217","source":"sweep","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"df358fc44fc7f1286807b22fa14841ed8a675d8d4c348b1e7ea3aa49a7394f2d","source":"pathetic","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"92109db53892c7ef6343952395e7faace8d7aaaa2b988533ca8f3cba80bdfeb2","source":"dropped","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a19abbd6aebc1279e871aa20cde77bbe2cf670676edad34e9079ab5247412140","source":"crush","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"6865dd1945888caeb49c82492c1a3bc869b38d2d480e7f9bba5fe89ffacac664","source":"vulnerable","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"76f06f8c1c905babad3d81b2d553f63374339c2dc09c56c2e65003601f8104ff","source":"do relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2b6d9ff998073c03eb11463e1f2bcf14ba197ea8083ea1e51bd46f700fb96abd","source":"groups","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"edadb54e4514ca218d76f2d05b912d5b8dc29f462dd485b826ebd159e8b20d13","source":"breaks","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1ecadf550977a6611f888e3f81f09f23543edd9a84084a6a99b885ae6b923f2d","source":"stories","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f1f71c02c15c4456ee619d488a705beb99cb9d105242233e373903eff67c8fb1","source":"divorced","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"d90ecb4d30670eb3227f3e48a54037784e1296aa7f322c970b91bbf2b1fb8f95","source":"because relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b8894cfd9bd2b11adb9eef2f2aab8e92e31a5164849085adf5c15ca1117143fd","source":"root","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"94229634fc484b024fdc81ea420350da2b072fdf4f8119229a64a552e7ae4ef5","source":"tin","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"baee6d43967ab6926a940c5d7f26f130a9b8f9d48d3ec61b2c2a53f9f1d93243","source":"telling","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"23bd920d01ab8844cc0697da3a6bb861ac6b1fd6acf256c8bc6341ab1e0c7f6c","source":"intelligence relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"25da9444ecc53b0f0e8bfef73b9e0dbb4a39d9b59e6dc2aa835f67c0ba951a8a","source":"buried","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4df748e178a0f414575dfc296c693cb0ae94360e784f46ed048aa1e71b59e053","source":"punish","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f8d07ca1d3001e7e13f8408429b95ab5cbc458e3ced6eda54c8cd366a42befde","source":"bailey","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c5c63ebf76c582eb51c1681b9be1fe4fb9a6be7daefd33f5e0c320ff7085fd8d","source":"obsessed","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"10a176f972f87753c85ceb243e1c9b7f436541fee4cfbfc694c823e816fc635a","source":"reputation","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"5b5fcc4a573b4143d03bf2c5b248f7b6fe2e7aa4c8c244dc7be0cca3468d7cf2","source":"pen","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c55ad0f15f937a5a85476c5866caf2eb79c0c1952a70134a8951db29886f0e1a","source":"draw","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9ca57efc8674f9994d0dde73321a85c2372cf4a873922d3941b071325f54b148","source":"cheer","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"67f8c8bedc3be241916c2cab78e553b9eaaf07c7781b86e444f047e251c68e22","source":"sometime relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"12cf09ba29b99cf429888ebc48516864cc02a3c6b560b12ac595c85a75c87d0a","source":"dignity","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a97b0754a10b767ead2913ae131ed5750e44a1fae1b2b17d39a103aedeb45a64","source":"blocks","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7e92a2388071812c7cd6f2fe432a00afda4e43196a7d4a11765df478668772d8","source":"cheap","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b7780b6a9d30d1c8f4bc6249b251c19e9035b189292417f8454e507b6bb05793","source":"leaves","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"fda4df72844482a41a26f531b151499ba694face1a820d79bf1810852313ea87","source":"nine","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b1a761a6b66aa4267f13245316cf4c43db29f055033406a46db6299e8f597206","source":"lend","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"709ec4d7356133121de9f3b45460a89b3bb9118c4b8bf87e00e2b99fc16a1bf4","source":"soap","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ce64b5240ec8171e6af8b341b45a424ad2ce5af1ed2b0cb08034a256a5dec77f","source":"ranch","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"782fffdd3a4a2d06a072912eb67d6a12e46b5d3dcbf7211b0940e81649e8a0e5","source":"truck","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"583d421415b3863686568c6144a24e0df2dfc43dcc56b03abf4054d71b3bb45c","source":"approaching","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a2752facd5ac17e6e3c805d6fffebca2fbcb052406c30bdc1dfdeb88b286ba1f","source":"closing","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a2d0a9daa34ccb88e838fa2ff6c9b565583404342eae16b22b10ffe773ef779b","source":"shoes","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3ea16a91bff5f2699f215a6e94f3fc188f6a7336f9587e98da7df9c58f4b79f8","source":"area","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e3c543f182fd61cbe5947d91b86d0e9ccc1ff74921e5e23e55372c1bf17e7743","source":"models","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c4c65ea6489bb15ef418507ac0e7ce488a0fe0882875227f41625cb8cdc005fe","source":"someplace","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"43274cba301d5ea4f2448b24f928f04c489062b95b6c419e073cc1463cabde2b","source":"staying","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"fc5baddd5acd158126ecf033e01c858ef26f4e5dd1d730b05865a62a73c263a2","source":"items","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9a9e696a401feeff79911c8eba685c7e6529094e5f899d850ca97298a453683b","source":"destroying","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"45498bb79cac2c7d36e9f181c8a8fd364a3aaa2fe1d9bc88735a95d762614402","source":"butter relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"71338ea8852451405c2e7dddfb9ea334d7319534116dd3fa95ce524ad0970a0e","source":"marie","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"226d8034be258968e453ecc3394a2afde079dcb20838fa19d9453fd16b0474cc","source":"perry","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8a0db48d5ec6a1a925e4b248c212a152c8e66ff1e4a6573f7137f386e018cacd","source":"dean","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7a8a18ede8c56311ed2e62fdabb70511f64ed519bc3702928832e14382fc5396","source":"egg","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"47d2636c5cc539aa728d2a96aa036a8548a4f730028687fdce51cc781f196f9a","source":"duck relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0f1ecf8c613e39264db27abb52be104e28a27f6a985b9735a11270b24b1662e5","source":"pool relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a1c4e7724fdb7cd79bee6fbb207c7849174a8b5288fb09a32c6d8a59912c5d9f","source":"shall","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"eae30919adf3b25988cba5da87b2bdde2147b813215b6b2c41cddbc0f70d156d","source":"e isa","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"acb009568b9c3fa366679176fe74d41c1cb62db1515b487972388cc1cec63aa9","source":"donna","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"529ff5fa37f721d904b9ea46c7ab4abbdd7d341f2550570c911bf8e970566dcb","source":"library","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"732bb7c36d265583e070c7bac7c14e9497bcce86f1d6e47664d12ec8cddca5da","source":"casino","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f89c2d58277e27b9e39ea2b4f91059008be4df07d9c0e4ec53e706afd19639dc","source":"filed","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8634d0bc415c546517d67fbc297b9ad827637f6def22edcf3eec9e119094572b","source":"century","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"857442e177d7ec63caa6685ab792354b3c6968b2af1f72c826f47ad995de95da","source":"shark relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"90c61ed07e6d1aca00ee3fd470f9a5825da83b84c4d4cde16feae0f8ceceec10","source":"files","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f2b562dc8329e18a6ef3127964652ae05f93fe0b02cdd6e75d49caacfe924b5b","source":"divorce","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"6dee5b8e18d64ebfce66f4e26b464bc95a3c9ccccbee962d73b5eea2c263260e","source":"jean","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"dabe307102541f5521f082d90e0140dbc51e334e0b07ec6327496b448eb4f1e8","source":"heroin","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"92ccd1d7268a0033f6a4fcae158515706c3eaec65c09d1fb14fc26a5d88a8a9b","source":"diana","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ff9a3839b3a6bb403a98d2cb70e5c9bb082fac41282602a7ee2f9ac1285d3bcc","source":"therapy","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a05b5fad3270137fa20c7dee1e9509bbfe3452e7b0e07ba82b8390cdf039f50c","source":"begin","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"94a32513ceab5c25b4e7c0f8c0ddd63fa3bb17232d4d0b7cd7548c359bd569da","source":"lots","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8d2f754b6ff25b65bc2ce9edae36b3b4095c52d0a872646b784b5369f175d66c","source":"delivered","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"003089aec12d8a9c150208c8e65e78958fe82f09d984a80c8d32434365075d43","source":"sale relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4cb9afaab50e8a4943e063c21de1939f74cb3503f442c92775c6cbd31f496f67","source":"home","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b236acdfaba0023ccc8b246a6ff50a8b4515345b849865750c1bc78ad7eb097c","source":"practical relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"5ada055571763f25abcce0b0fa949b37de059324eb73634a14394b419f8bf426","source":"tits","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a3cad6ffd268ba96472217992216d4984e4cf2b0c9519513deafa846436cb0a4","source":"helped","task":"word-composition"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bdf414879c3ea2d32d9e12c93db3e0a8a24d091c9eb9b141c8d4f8cdd0a5d678","source":"wailing","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e0c19e8fe3751d1055e3ebaf4b9a1f5bfac8aab3322903547f06a6a7e6073be7","source":"sign relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"02a3054b8347833a285c166b4d3c232de3f36d9e193aef45046b28bf130d3a72","source":"ahem","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1b679ef9001cf8512cb0a26fa4d0473fb645d7f74ed527ac83c8d43db325d859","source":"beat relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0640fc1e237c73be7e3104abfdc30f58de32d71dcad47c05aa1cce43aacf6528","source":"makeup","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1ba376d51ba8d991616be294913519904a416706b6b6fa7b94681ae5b15c5097","source":"extreme","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"50035cbb5b1aa3ef18fe99de68890ba3a126f947a71a1476a370dda886450a37","source":"wolf","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bc9682c147dafd33541ac5bbfe02639118b3adfebb6d4c9537f1531d7813ebc3","source":"hair","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f4a61a5708bf5941013f11c51936e626d8c25954cda6058ece59ec4fd8b7b02b","source":"ruby","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0f6e0145cc692233fc4fcd7e258efe919567aeca7bdc8a598db1f44f358e749c","source":"potential","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e4c76c557b14a9cf978fd3525132841de440eae989655e097d42a0c7cf6caf4a","source":"inside","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"792cf9f347ac741f949b789d575e049a89e8838a0b685f2dbb18d45dec6af00e","source":"decided","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8b1cbff73d9c8e6c5d450de356d0fdbb841f6709caf5446abeb4deaf42be7afc","source":"gum relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a0660ea6e6eac7d5f2e659961dae12749c6bfe4c816bf0a651c8afaa92d7c8f1","source":"turns","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9016c8e715ba84fba86c6a6557a6f36818c25e5ab06072012e078bdc64d44cdc","source":"aren","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"17f10455dab2f5eb8913f91bcbab9785b2e4ed56eec135bcda0fbfbe0ea8f094","source":"clouds","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"29d739f49a831b0b0edca1596ce057619430ec0018500eac0073e0493a69a0a9","source":"robert","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7b6c4185bc51ca3862c75f7a5eaa127670ff87082c924d6c5011842f06867740","source":"recognized","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7bf1e2a8479033d5b6ff55b0bf39110b00e90af110561ffbd03beaec805ea4b1","source":"image relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e2222ea043d00519f1ed8a8f61e83f9bad1629f6368a5f4df94ca274a82d9935","source":"boss relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c81d8707cdffe88c6a95173bb7aede7a54ecfc5761c7fc85f93c1e1c3a7c9566","source":"review","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"cfeea35531f000f82e4e18d544491fca9dccc632af3ebd5792a7aa492b5e96a1","source":"ties","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bf2b60b8a0531b93365aafe7817be260e5f542f99e952e9f96e2481a1f8415ae","source":"lovers","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7633a3dc67aafd220dd4f01daae25a1b582419e1c68ca45e24010513c1cf87e2","source":"needle","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"5ac0ae1e888635abf7cb3e64a32cda79dae799a27265850e4cff5478708ff112","source":"bin","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"d7b5571f91212871dc2584b8dfd4ebd3506003fde56fdf609e501709d27cc765","source":"leon","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ab649f5d0cdf094092716063503df2dd610094813381d92bbe912e64438b9e59","source":"priest isa","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c092bfe9bc1d5573ef15938b7b53111d149578265522ebd984432968bc327cf4","source":"record relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2647647269d1219ad3e26a52da64c68636b30d2c6356594c0c29397109389ff2","source":"d","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1fcb3f62222511214a286ffe3946fedc9def0b6dfbd4f6f5e068d619ac77f73c","source":"asking","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bf98e6a7fc69a472df5ae6fb7341f14150c960b46072b2f2b2539c6129919c3b","source":"locker","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"531baff791c2f7b9f2d9a5076f9022a567fe37437c7b4008000408073dffa1e4","source":"count","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"6952899d3b350ce59cb39f555dae14cdc81e26f9bbdc5a26da269e5e413777e3","source":"stayed","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f076265f90d0d7c378f8e940ffa35bac827cc9623fa751a01184664715ff48d2","source":"ran","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"584ec25e812ff3af5bf29e9a734da73f3b7a66005dc6148c84b230f7d3979cf1","source":"feelings","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b7ea6ca6ad92c7ac3bf08eda836ff6654714c050691ff1a9e7b688ead28c607a","source":"comfort relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a2c276fc820860fb17293dcb0387f31a3795c83b0d27bf508d2163e801548c24","source":"jules","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"414348d15c954e2c36bfc8626741ea080a3ac15db850990f8b0b39c0931af6df","source":"baseball","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"32f7c2813b68c9f6b2d1806872d66c6cf3b90935b9410356c374f772e4e7893e","source":"farmer relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bb4f91b0446332bee56adb93a17c834dd833b3f0517372b7705b8a64a43aefb4","source":"enjoy relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1e213e9274654429cf3b6ecd5bcdb2e32c2678e1bcbc79fe8c604f19824f3e9e","source":"bath relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ab05a26cf2a405b8da9a3d80dc184bbd662bd980961848a90835dd07b6fa06fb","source":"feeding","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"d23ac56e63b8cf54d78138798943553be3bce7b7901c267f2a57ca264a1f4ace","source":"magic","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b5785cc1c2431e4bf48c035b1b535ac855b18deda8154bae514d7e2a3c60efda","source":"nut","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"707dd8299311d0c1be02fd41b1504073aef531c34be68b14725dd64ed4e824f1","source":"warning","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"05612af1223d8dd5fa5ee001204c1ce05fda6f1c325a00867df3182b71d7658c","source":"chip","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"fae9c258e6da627c6be66a255c5036665e6df55930ba22846af3793b07a3e1d7","source":"realize relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"80f276d8110213b43ae62b5a8f05c2cd1ba3c4b73830f5e68379306c07935dfc","source":"had","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"5f1f01316eeaf858235e4d174d671fe16059fea7223c55a52003478edf9d964b","source":"points","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2b5fff3a3e9e6244301c3ec5f9f91af9ab6727f4493b36fb25a69432ee1d22b1","source":"step","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8da9a62f75d64375ba59975d7702b900f0c532c89a0b60bfa885f2b86aa1fc05","source":"looks","task":"word-composition"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"56dfd58256036634d0c6133dbefdf7902bbb764c625fd7df2321206dc32e5433","source":"liked","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"741610551b9551702a21d007ddbf4938a1a0ac158c8cb322e8318f303ef8d1d0","source":"complex relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8160dcad11d82eaf8966d497a3aa4a1f54bfefc978d26e4de32cc7d52857ffb2","source":"nurse","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b63beb3b1692cf321c5861df413b66c96b81f8f0132828f156df4489d8d18322","source":"test","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f016008b95f0d20ca049c6382a90434df24e26455456b88ef571866c39e4d8b9","source":"manners relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"d74fa183546c49f9210cda4820a2294a7f7e9eec744a47aac479c3b54a41bc15","source":"used","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"26ea083185737ee8061dbb9de72a3cb1a5e8e5591385ee451d8cc147bb4a7a2e","source":"paintings","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"33b958eac82617785eac50e10b4f7ab711d3fdf252f7a0f002220b91542f7116","source":"bodies","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1e3ea5b7aff9b692b8c9c021942f5c09f629bc5caeb0142b30d35ae17826d97f","source":"understand","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"fec121f110f9ad093f93f9c292688000f2f8dddc5017bc467f731164fd370d29","source":"understand","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"5be00d4e9015be6bd98152bd523bbeb03ce2e27a6551e3b0dc2002593b7f0e61","source":"pee","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"67e18daab85752fc8f4994e0431d752eabbed7ef32c061cd91bab7c55c10b43d","source":"realize","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"254c3a9acef77f53a4206b24654e8eec2f20851d672e7b87856d73a54c97687e","source":"ya","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a98bb814a3a609592a9f05768b785c9076c421f4add2e1f24abf9d586394a588","source":"fellow relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"62e4f6b1e5f67600944eb7a53eb551c50c10811aafe75ed6c098ddb51254094e","source":"hour relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b904c902d6a820bb767eab58869b77b24aa217f40926ff92b158406ef70427be","source":"said","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"43590201da830e27b64c1a53580fa84c9494699ddb863db18b79f9085d7c79e7","source":"mountains","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"137db018e587888eb490dad730bdf769fe2d0456b6f443dc8d022e80586110b5","source":"escape","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"340c4be482b66d04495bd8662c4f460f2c374d9eb20f65cffeaeca9f1935dca0","source":"wrapped","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1bde2cf693b0961a16443e397e8646c1645975c36c592d61e8a2d86afe2c0d80","source":"suite relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"18bbf13228e13ba59df04bea054ed7e379a8c80a70d5075d7b97b00056de2279","source":"sara","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"fb99beeab5afe4ba74090eabe513147a6568d5ab1c0218dbbb2c5308ef2224ce","source":"month","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4c1f8156ef7d775f4422de0731f451b92c320b7aeeb4a6f26b4daa49e8d4cadb","source":"lee","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"940a861153ea078fdffeaa1b4c7ceec2b4400143a2b0c9d48a907212c53a7240","source":"must","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"744d21fefa119268631fb42badb182e505ae378a4be9e9d88d851a727ed6fbc3","source":"not relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"98f90bbe8bba0006f2d7d6d6748095aecdee653bacdb395eefa2699c8561dcea","source":"identify","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e24d3462056864e845be7778c82e00c8316eb743ec1d5c6fd0b189944442f5e7","source":"built","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9bcf872af32504c6d94066763a29089cb6eaf3df0baee5a01befe8d1b64270e0","source":"dunno","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"fd49eb07452b855a34716793aa112db7da50b52ff787861fd4680db107f57dfd","source":"apparently","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"12223e7e126d17054f566540a96407de0ae5fd1865399c96d9624ecdd26e9792","source":"join","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"adcf64cf21dd4475545023adbec6dab1b1ac6d1824ba29558da7c3f33ad86fae","source":"tower","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"331a105cf90402ce59fc0a25a08aaa83a26c8832fd1a7bc0821632d54e7126fa","source":"mob","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c9b8a7788ffabf36d8f788635365afa3c46704dd1791bbb5e297554dde3d8ec4","source":"coin","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c0fe823a792769b3b6b9d5793865030bc56ff77b2bfaeaaeb47bfdb57fb70528","source":"testimony","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e8dc959b8d6caaf1b3a476b7b35fe8a4eb15adfa3181ba1f3754337ff5a1c8c2","source":"daisy","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"6a5561628dc6d692f3c5de0c3ad6fcbf5c58ac9c90700eeae58f9fe9adfc50c6","source":"ellie","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c1dd678d00489bf74b58e0eca161a9defff73f40946e2058ac230d21ee9db987","source":"badge","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3f69dc3aaa18c493d1e2eebf56308364e2ac9f1c642e43c88d93d81f2b7a7434","source":"miss isa","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"769fa0938b03e956a936ae01ebd76d98fe4ea04427dec5a345b8ee128d057884","source":"strip relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f65a14265006157f58fb6701f77bd9dcdeae3b603a5c468709f965f12ed3539b","source":"convinced","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"24e84ed8c28e9f6e9af5a8ad7eeff1b302bbb82008e7a121a3daad03e2e6c778","source":"daughter","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"39856ecb7563307e22af08821c2d7d22f3f00366ba99fd03e95e716397f9677e","source":"camp relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9ce10a3c8a4d30d8fac93e482b0d54f45521ee2973b84af5c0cce462e768a923","source":"aliens","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2d4b258a2e9c44b620697dc9b9bc57f0a61a1b196272a38639de777dbfc7a054","source":"dan relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"95df7dcc01f1ab16b5be27c860e7d30aa7ff5b0b0af8f7418036d1d672a9d7cc","source":"cherry","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"328fa25bde7424cba43b68ff9e8a4c053369ebf963167f7b74017dc10090e661","source":"quiet","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"43ab93f9e755d856404c9e512f634c9470825ab40b1c124e784e49a5eb311847","source":"permit","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ea6ca091e1ecf70a297f066a3e7c9c74edc10ba30114480a92b2f180f5ed18f8","source":"bloke","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"13e5e4c4422716f43cc75f0027dce19802f0112d2221b2451da0f8a758a523a7","source":"villa","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a04b1f792413563bba3f1f4f89bde7f7f44c5dee3751a2ae3c0e699a488d0f86","source":"sighing","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"accfe90c90b45b3efcb78e8760a9eda25fc0e96cd082d9b6a2c6921c0b8d9350","source":"breast","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bacf7c243ba4a63a71ba1422625329812fe5f7d7385ea8d8e703b9102529d102","source":"close relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bc087105200433ad0c2329f1eee0dea59903b396b997e149ebb789d4cf158405","source":"slide","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"cbc78ec92897d98601fc1ce10792bdda057c2d5bc873440700d471a273872349","source":"stretch relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ac92d3260e4f2d43fff7de3e3e6dab2c409da228ac1c772584a15a5ca940209f","source":"pile","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1893a32d082e4ec47262e0f8beeecadaece4189f10d37f30396b466d510e7879","source":"visited","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4d4fd7de103f06fd4aa0e173bb83cc6c9bd117e650990a4d425517f6fca4d6da","source":"deadly","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"71c92593a160a49d08067e1654f3cd7a1986d665590c0e3d0c3a140b5caeba6a","source":"engineer","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"913af4e180879ed2ac81e1490ee3a5943a9b338135fc4f4665f7c0cb522dd695","source":"pull","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"83044969112d8815f3e98911f595989d57abdabaf9a64bbcc41dfa6aace2818f","source":"downtown","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"96065b161046904b52a279546bc25eb7b31db2fe39ba2ad1fcd6eb324813d552","source":"duck","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"65ee4ba1523f646328a94e5a29160b9b2a65066fd7904a8b7c5c623ea9109d41","source":"parents","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3ee575fd3e49c1d4c2a8f421de37340959d031ed5049cb9224ed3556cfe9b81f","source":"fly","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"9c48c49450128709c0a84c2977090b3af275a912b2686c194e1b1bd01dbea12a","source":"spots","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e401a4b645c49437e7e876124cdd297806d4e7d1b538a1c90d5cfbb82a29737d","source":"tongue","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"d0a42506a4a892afbb6384279855d3731d78af894d704f83c7bcb79c100eecc1","source":"photo","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"dbefdb9ef18a3dd4d91bcaac878a7f62755d079f117d7fb0c79ce44bfe1971d2","source":"bitter","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c030850dfe9bdff17d6634f6a4b9dc44edf108ef48a316bd25f12bea034c4256","source":"commitment","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"363ae2246cf33709d6cbc558138b8028f47d675141be7213559f6c709c1ca750","source":"jen","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a53f3de60d8978e7724498a417f96f43ae234a0bd3644c7dfc3990ba392aa136","source":"writer","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ab69c4e8a663870f3443d94ebb0ef093b80899d024a7af98fe3dc78544732eee","source":"dream relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"05bf2fa75060d68ce5365340847bb69ac3b6f9fcd1da75ea9f26846d8e4428a8","source":"eye relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f27a9420d4bd2c63cc1f9dcf850993aa55b4b8c3ac5dd825c876e20d290da7b9","source":"coming","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"67f4f253c1fdda2beda5c2e6670e005fa827491056c312f55f78ef8b05ce1d2e","source":"drowned","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c011b9a2befbe53498c05ab2d055724e7a87dcd9c0c5e705f9538a303c00de84","source":"spent","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"da1d076b27da701ebd1436af837c96d237de7ba52b77f292e0a88d8da20d8470","source":"duck","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c13146d40f299a7a9c68cabce93523fa772c75b507b00ebc90528d83a36e6fc8","source":"staring","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a0a7dc0847c81a3591276e4689f6a1c15050c8591d562189fa5032f7f7e92cc7","source":"sea","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"25602a196297e9c39b1f420fa2a33cd634c332da84c68bed233441776790a675","source":"learning","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"06eef6ba348d26270cf8e8f44dc027fdc5885fee2b8c12a100384370c7145a57","source":"blow relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a0d4ffb9c1e6ecf55bb950e8d1113abd3aab9229d5bcdd85d49892cfc789b897","source":"rare","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4e04e9c16bbe1d5736fdb0a3051fc2462aac8b2326e3a16bc4a80c6df0208ec6","source":"smiling","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"082655b4f7ff4d8ab70ee4deb3f0572cf701ed7840c0345d0c0a1137d2f291e0","source":"russians","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"86d146ea5c61b5311ce6d7ff50d1cf66784e8ae3d86af93789c1ca72ee919823","source":"through relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3fa6257a416f4ce71c256a0e937402bd2afa9cd7252071c06ad72f95b4e61fe8","source":"driver","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"99794fc4b5c6377109ad21c4a8a5e95cd8e03be56917d3e24cd0939cf888ab3b","source":"marriage","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"5837a5c92960362936abb2a22ff7614dafcc5ebeb8fd88fb268695163edf0bcd","source":"trade relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2977425d830f3843652e40c045191af3ea1514768101622ad93b174cbb52cda8","source":"joking","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"fc3f3fb0bb1b981114f9f8bdab3544418507860e93479f229e10ca786a15754b","source":"life","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e5837697a1fa0af5424105740071944b6f6a41283993242ac044331f4736b0f4","source":"view","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"943c4ab0412358af2c8b6f012310371980c395ab1907398bb398cc5ac592f720","source":"avenue","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"031c4bf2ccf1c628225b2d2ff98c01bff1762013e8bdbd3c0274e778a4d3cb51","source":"liar","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"dc7710052e474b9f529e45f5d041386ea4ebddd1dacbeec8c07d6f9138c36276","source":"sophie","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0340e9fda0042170e87ca8c8b15c0c72bfbd361e4186a295126e7139f8f74f5b","source":"space","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"eb20e937be08fbb949e78732d26ef855e31203629785431d0b38c489c43a622d","source":"scratch","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4b9813d17d4e5c4ff42715b40ac21fef3d0545361b252142bd504bd95afedf23","source":"identity","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7f965ec31ba8d426489dac1174dd1e39a66741f1763a87f27130c5424a8f40f0","source":"slaves","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"72baf49234e33078eb1ffef96bef23d42b591dcfa6f8b65fff84b219ce7f2a93","source":"tooth","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8c9fa66b69da91ac156afbdf20fb8c90fc7677dc9ff815c6cb0a5172f9f54d50","source":"harris","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f275877d199a3f9af6c659f26b5b367a036cb2d5541c5b115736f127fd32b450","source":"chocolate relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e0aed059acee5c34814deabe3b70b5ecd39a5d5cce63a06a223779bb7e253bf7","source":"steven","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a77387d779f92171e69c5412cdbc6bfbf13951c57053f3f4094ad3d233e77c7a","source":"overnight","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"019d732d860e70bdeace8bf8eef95586fe66756a50b6945a79902d7622ab8a47","source":"brother relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8aca4828ef0c011d97e1b8d5264208cdc77e3f01d0235e19b904548fae7e58c6","source":"three relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3aa5bb1743ec65b13fa4e6842e11e42dd954992a6e530145b678a4ac2d6cdf45","source":"stick","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0503513f7dc60169019924edd056b5f1cab171e0c227f6b6962debc6b634568a","source":"pie","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c7ab4e1afa25752ad0a22442e181d13246be1562c822a9d424e5b32857d6ec83","source":"estate","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7e847d6d5e5ea8bed56bbecfc111d18ef4ab8f2e1f5f290377d9f577fd94a81e","source":"closet","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f075322fd907f3f3b4f80347bb1d8126a0e03820f677e3327b29a49329c63103","source":"castle","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"d49e5fd5322e417c08456540acee609daf17fa953c9ef6e8113122a3dc12ff13","source":"highly","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"58cc7988780e123065251e2b733cea092d03b9ade17e9ab8e2c7ecfab0696bb2","source":"satellite","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"41d461d7abbd48c31fe44d12712c921ea2feade7ed6086b117c9e9c373f248e7","source":"chop","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"efaee9fe84ec8a0569def6938ac607b3c4f4e96d29687dacdf5d9553c5b5af93","source":"oh","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"cf9eec435ec33286df94a6bf544f7e4426f03c1b8b6c2db90c97a701b2c9e8f9","source":"affected","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"df6b036af48dea65160f22a81eefe7a8aaa2c168796b89a8e284a45c7e775e50","source":"bobby","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"ca3db8d25b10e3565de7a654a7abe6fec6a0448a9ff57dcf8e2011fb4ec3ae08","source":"betray","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"32303046c79fe074ba1e9782ad8ff7b14fba397bfea5ed38ef4da895f9b07a8b","source":"looking","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c82ca1dbc36faa2a3b4a13a15d487d330b8d7396f8e0941853cc33f3b4bdc8f8","source":"prints","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"99980fdb9d6b1dbe91fda0065b2478144cba2d665478c560a3c67c2805497c4c","source":"growling","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7044959187560512d343ba337560f45dc326db623a8325cd2452f5a98c71c292","source":"legend","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b70c5643ab680baac8ac4d070420a9e35f8144987f12330200e6de74820578fd","source":"behavior","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4a9961f4b1eede4db8c15adbbdb11fbc097bda5d224a0dd24c91b1ff53018461","source":"outside","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"35efe8403585267616c8ad267167c52036bdae754f6a3e899f98394f501ed04d","source":"lost","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3baca756b54001d774f1d7981d694f5086b91403869bafd674a472b5c072e98c","source":"british","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"e43946b0fc1b03918d583f2b41bfdcd8899f1fd4388e88bfdacf49af98e94a6b","source":"praise","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"f238c118ecf0df4dbe9df2ed1cb5d59ce44ecd75b17d1d65300a905c289450c2","source":"israel relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0d78f792b8c7c4020a91038909d691d39decc2969de5080862295e67f0a871aa","source":"booked","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c56812e62988d4c1c3ddb0cce2e5c45350282a70fca2c3865761d8dc0380fc48","source":"style","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7818a4d9c0ac199e7f25945b3f89ee18df0953a7fba019f6539936a54c8b4471","source":"bleeding","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2d05a1c26b72c0bc0d83b57824210fbcbeb8cdd44af9828c3da5219dd327c6e5","source":"dare relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"0ce5ac2796e89f798c271e00830854a2e1808af54b9c35f791894386c3bbba18","source":"rest relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"85062628d3a548698209ec7f8a8e5a8d39ff6c3bb6cc117033ef0bae60222ef1","source":"tend","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b49e63ffc6d9fac32de3be95181c4889d8e51a45571ab0358986edc53ffc6eaa","source":"doorbell","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"a2096a95c37c1993f2e6bc7fb12d792dac45ff584bf2fff21793e7d12ca83f1f","source":"ordinary","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"bc2e68339b216aaa4125078e104b6c49b439924b40c2f9a714bce98ecafc9522","source":"obviously","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"3f0c84ebbe6dea4e813c06c2221a6614f8b5083bdfe1a8d60c9aa719bbf563fb","source":"guarantee","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"751275e2788eb28bc6e246ca94c56cf51ab93647ad464a9791d4081f8b541be6","source":"torture","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7034f20123ae725582fe2ef0b83e15db30aff0e93d0e07e9eea1d028892a95c5","source":"stop isa","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"4d29b46000ff74e462f0d2cbf22579920234732f9ccd856d7cf14a701be5a220","source":"moments","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8efe278c9fc172dbb1546c6bd81198be73249caf3a76a7fd9196ecb880e2fbae","source":"treated","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"1519eee0c9eca12953208b1a69bd52d0fb6842deca89e3f07921d1b6488fa19c","source":"quinn","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"c27cdbf9c859187bf31ea4b66cf28a50ef513e1bbc7d983ee0681e28bf291309","source":"suitcase","task":"spelling-to-sound"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"2f68021a83d896c77c3640d71bd7ee09a09a2b26d055f3957f494860899d7edf","source":"tin","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"7fd056e94076b4200fb9af1488a84ba6a24e9d10d53b72a2b8340a70334597a9","source":"continue","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"80903482ba473153394ff65b52f8d9e3897a4864b632026acd5720e61ff46df9","source":"together relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"da2b923aec1eae83fce35a6d311761b131aef2100ec3c154f707636e25aff8dc","source":"rubber","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b0019f4de5211d6abbd2464e0d27ba3c077b4c5b5a09ad95252683a9e405b49a","source":"growing","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"8974d29cd244a8d36b1c396f3a5afa862855c77411ac1ce61934badff65d9ca6","source":"hired","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"97adf806532fafe6f9a2e332f1667fb33fdb6029ad8069f3b45d989673cc473f","source":"distant","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"b36d0e5a5552d692f9b484c318b20d5ccdd8d8b754b4a5a3cede9afafc54da92","source":"bleed","task":"letters"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"584a33c5c79636bc8976c4bb7e0a61ed82b31fa2a3e26dff7c3387e8abc21d20","source":"opening relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"045dd7772cdf4d9dd562f5dee47e3263ded54f4cb121feb9b3f203beffed6370","source":"dump relatedto","task":"ontology"}
+{"kind":"witness","rotation":2,"seed":0,"sha":"963fa88d330d44ed94ec623c1a6d97491dfd5ac3938e0bf21f159536c7581df5","source":"buzzing","task":"spelling-to-sound"}
