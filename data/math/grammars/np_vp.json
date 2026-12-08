@@ -1,0 +1,20 @@
+{
+  "description": "English fragment: DT NN or PRP, followed by VB/VBZ and an object NP.",
+  "id": "np_vp",
+  "input": "pos",
+  "kind": "cfg",
+  "nullable": false,
+  "productions": [
+    ["D", "DT"],
+    ["N", "NN"],
+    ["Z", "VBZ"],
+    ["V", "VB"],
+    ["NP", "PRP"],
+    ["NP", "D", "N"],
+    ["VP", "Z", "NP"],
+    ["VP", "V", "NP"],
+    ["S", "NP", "VP"]
+  ],
+  "start": "S",
+  "tier": "context-free"
+}

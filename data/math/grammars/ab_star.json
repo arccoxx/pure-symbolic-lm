@@ -1,0 +1,14 @@
+{
+  "accept": ["q0"],
+  "alphabet": ["a", "b"],
+  "description": "Regular language (ab)*.",
+  "id": "ab_star",
+  "input": "chars",
+  "kind": "dfa",
+  "start": "q0",
+  "tier": "regular",
+  "transitions": {
+    "q0": {"a": "q1"},
+    "q1": {"b": "q0"}
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "accept": ["qA"],
+  "blank": "_",
+  "description": "Turing machine for a^n b^n c^n. Accept within the step budget, otherwise unknown.",
+  "id": "tm_an_bn_cn",
+  "input": "chars",
+  "kind": "tm",
+  "missing": "reject",
+  "reject": ["qR"],
+  "start": "q0",
+  "step_budget": 20000,
+  "tier": "recursively-enumerable",
+  "transitions": {
+    "q0": {
+      "X": ["qR", "X", "R"],
+      "Y": ["q4", "Y", "R"],
+      "Z": ["qR", "Z", "R"],
+      "_": ["qR", "_", "R"],
+      "a": ["q1", "X", "R"],
+      "b": ["qR", "b", "R"],
+      "c": ["qR", "c", "R"]
+    },
+    "q1": {
+      "X": ["qR", "X", "R"],
+      "Y": ["q1", "Y", "R"],
+      "Z": ["qR", "Z", "R"],
+      "_": ["qR", "_", "R"],
+      "a": ["q1", "a", "R"],
+      "b": ["q2", "Y", "R"],
+      "c": ["qR", "c", "R"]
+    },
+    "q2": {
+      "X": ["qR", "X", "R"],
+      "Y": ["qR", "Y", "R"],
+      "Z": ["q2", "Z", "R"],
+      "_": ["qR", "_", "R"],
+      "a": ["qR", "a", "R"],
+      "b": ["q2", "b", "R"],
+      "c": ["q3", "Z", "L"]
+    },
+    "q3": {
+      "X": ["q0", "X", "R"],
+      "Y": ["q3", "Y", "L"],
+      "Z": ["q3", "Z", "L"],
+      "_": ["qR", "_", "R"],
+      "a": ["q3", "a", "L"],
+      "b": ["q3", "b", "L"],
+      "c": ["q3", "c", "L"]
+    },
+    "q4": {
+      "X": ["qR", "X", "R"],
+      "Y": ["q4", "Y", "R"],
+      "Z": ["q4", "Z", "R"],
+      "_": ["qA", "_", "R"],
+      "a": ["qR", "a", "R"],
+      "b": ["qR", "b", "R"],
+      "c": ["qR", "c", "R"]
+    }
+  }
+}

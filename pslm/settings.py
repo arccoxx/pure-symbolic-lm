@@ -8,14 +8,24 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    # Default off. The core never reads this flag.
+    # Default off. The core never reads these flags.
     neural_layer_enabled: bool = False
     substrate: str = "time_neurons"
     device: str = "auto"
+    cybernetic_enabled: bool = False
+    math_layer_enabled: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
         enabled = os.environ.get("PSLM_NEURAL", "0").strip().lower() in {"1", "true", "on", "yes"}
         substrate = os.environ.get("PSLM_SUBSTRATE", "time_neurons").strip() or "time_neurons"
         device = os.environ.get("PSLM_DEVICE", "auto").strip() or "auto"
-        return cls(neural_layer_enabled=enabled, substrate=substrate, device=device)
+        cybernetic = os.environ.get("PSLM_CYBERNETIC", "0").strip().lower() in {"1", "true", "on", "yes"}
+        math_layer = os.environ.get("PSLM_MATH", "0").strip().lower() in {"1", "true", "on", "yes"}
+        return cls(
+            neural_layer_enabled=enabled,
+            substrate=substrate,
+            device=device,
+            cybernetic_enabled=cybernetic,
+            math_layer_enabled=math_layer,
+        )

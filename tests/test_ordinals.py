@@ -65,13 +65,13 @@ class OrdinalTests(unittest.TestCase):
 
     def test_addition_and_multiplication_associate(self):
         for left, mid, right in itertools.product(SAMPLES, repeat=3):
-            added_l = self.engine.evaluate(f"({left}+{mid})+{right}")
-            added_r = self.engine.evaluate(f"{left}+({mid}+{right})")
+            added_l = self.engine.evaluate(f"(({left})+({mid}))+({right})")
+            added_r = self.engine.evaluate(f"({left})+(({mid})+({right}))")
             self.assertEqual(added_l.status, "ok", (left, mid, right))
             self.assertEqual(added_r.status, "ok", (left, mid, right))
             self.assertEqual(added_l.value, added_r.value, (left, mid, right, "add"))
-            mul_l = self.engine.evaluate(f"({left}*{mid})*{right}")
-            mul_r = self.engine.evaluate(f"{left}*({mid}*{right})")
+            mul_l = self.engine.evaluate(f"(({left})*({mid}))*({right})")
+            mul_r = self.engine.evaluate(f"({left})*(({mid})*({right}))")
             self.assertEqual(mul_l.status, "ok", (left, mid, right))
             self.assertEqual(mul_l.value, mul_r.value, (left, mid, right, "mul"))
 

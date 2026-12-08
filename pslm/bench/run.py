@@ -28,6 +28,7 @@ from pslm.hal.backend import detect_backend
 MODES = (
     "torch_runtime",
     "symbolic",
+    "cybernetic",
     "symbolic+time_neurons",
     "symbolic+continuum",
     "symbolic+hyperfields",
@@ -35,6 +36,7 @@ MODES = (
     "mlp",
     "tiny_transformer",
     "retrieval",
+    "math",
 )
 
 
@@ -109,11 +111,65 @@ def _empty_symbolic() -> dict:
         return {"learned_parameters": 0, "stack_bytes": None}
 
 
+def append_dated_section(path: Path, section: str) -> None:
+    """Append text. Existing bytes stay the prefix."""
+    existing = path.read_text(encoding="utf-8") if path.exists() else ""
+    if existing and not existing.endswith("\n"):
+        existing += "\n"
+    if section and not section.startswith("\n"):
+        section = "\n" + section
+    if section and not section.endswith("\n"):
+        section += "\n"
+    path.write_text(existing + section, encoding="utf-8")
+
+
+def score_math(repeats: int) -> dict:
+    from pslm.hal.backend import Backend
+    from pslm.math.chomsky import Library, classify
+
+    library = Library.load()
+    rows = load_jsonl(repo_root() / "data" / "math" / "tier_labels.jsonl")
+    correct = 0
+    for row in rows:
+        got = classify(row["input"], library)
+        if got["tier"] == row["gold_tier"] and got["grammar"] == row["gold_grammar"]:
+            correct += 1
+    latencies = []
+    tokens = 0
+    started = time.perf_counter()
+    for _ in range(max(1, repeats)):
+        for row in rows:
+            t0 = time.perf_counter()
+            got = classify(row["input"], library)
+            latencies.append((time.perf_counter() - t0) * 1000.0)
+            tokens += max(1, len(str(got["tier"]).split()))
+    elapsed = time.perf_counter() - started
+    backend = Backend("none", "cpu", None, "pure-python")
+    per_task = {
+        task: {"correct": 0, "n": 0, "partial": 0.0, "g2p_partial": 0.0, "g2p_n": 0}
+        for task in ("spelling-to-sound", "word-composition", "phrasebook", "ontology")
+    }
+    row = _row("math", backend, _empty_symbolic(), 0, per_task, latencies, tokens, False, "", "")
+    accuracy = (correct / len(rows)) if rows else None
+    row["accuracy"] = accuracy
+    row["elapsed_s"] = elapsed
+    row["learned_parameters"] = 0
+    row["partial_credit"] = None
+    row["tier_accuracy"] = accuracy
+    row["tier_correct"] = correct
+    row["tier_n"] = len(rows)
+    if elapsed > 0:
+        row["tokens_per_second"] = tokens / elapsed
+    return row
+
+
 def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) -> dict:
     if mode == "torch_runtime":
         return score_torch_runtime()
+    if mode == "math":
+        return score_math(repeats)
     # The symbolic process must not import torch. Neural and baseline modes detect a device.
-    if mode == "symbolic":
+    if mode in {"symbolic", "cybernetic"}:
         from pslm.hal.backend import Backend
 
         backend = Backend("none", "cpu", None, "pure-python")
@@ -126,7 +182,16 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
     reason = ""
     learned = 0
     substrate = ""
-    if mode == "mlp":
+    cyber_report = None
+    if mode == "cybernetic":
+        from pslm.core.cybernetic import artifact_path, load_training_rows, CyberneticCore
+
+        fitted = CyberneticCore.from_stack(engine.root)
+        fitted.engine = engine
+        cyber_report = fitted.fit(load_training_rows(), budget=32, artifact=artifact_path())
+        predictor = fitted
+        learned = 0
+    elif mode == "mlp":
         predictor = MLPBaseline(os.environ.get("PSLM_DEVICE", "cpu"))
         predictor.fit(train)
         learned = predictor.parameter_count()
@@ -180,10 +245,20 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
     row["elapsed_s"] = elapsed
     if elapsed > 0:
         row["tokens_per_second"] = tokens / elapsed
+    if cyber_report is not None:
+        row["adjustments"] = cyber_report["adjustment_count"]
+        row["fitted_table_bytes"] = cyber_report["fitted_table_bytes"]
+        row["halt_status"] = cyber_report["status"]
+        row["learned_parameters"] = 0
+        row["probe_consistent"] = cyber_report["probe_consistent"]
+        row["residual_after"] = cyber_report["residual_after"]
+        row["residual_before"] = cyber_report["residual_before"]
     return row
 
 
 def _predict(mode, item, engine, predictor):
+    if mode == "cybernetic":
+        return predictor.answer(engine, item["task"], item["input"])["output"]
     if mode in {"mlp", "tiny_transformer", "retrieval"}:
         return predictor.predict(item["task"], item["input"])
     core = engine.answer(item["task"], item["input"])
@@ -371,6 +446,226 @@ def maybe_supersede(path: Path, utc: str, commit: str) -> dict | None:
     }
 
 
+def _num(value, digits: int = 3) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        return f"{value:.{digits}f}"
+    return str(value)
+
+
+def score_cybernetic_stress(root: Path, utc: str, commit: str, hw: dict) -> dict:
+    """Score the frozen stress file. Does not fit and does not rewrite that file."""
+    import hashlib
+
+    from pslm.core.cybernetic import latest_fitted
+    from pslm.stress.eval import acceptable, first_failure, fixture_engine
+
+    path = root / "data" / "stress" / "stress.jsonl"
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    cases = load_jsonl(path)
+    core = latest_fitted()
+    if core is None:
+        raise SystemExit("cybernetic fitted table is missing")
+    engine, _fixture = fixture_engine(root / "data" / "stack")
+    scored = []
+    for case in cases:
+        answer = core.answer(engine, case["task"], case["input"])
+        scored.append(
+            {
+                "expect": case["expect"],
+                "family": case["family"],
+                "gold": case.get("gold", ""),
+                "id": case["id"],
+                "input": case["input"],
+                "level": case["level"],
+                "output": answer["output"],
+                "passed": acceptable(case, answer["output"], answer["status"]),
+                "status": answer["status"],
+                "task": case["task"],
+                "trace": answer["trace"][:12],
+            }
+        )
+    failure = first_failure(scored)
+    return {
+        "commit": commit,
+        "first_failure": None
+        if failure is None
+        else {
+            "family": failure["family"],
+            "gold": failure["gold"],
+            "id": failure["id"],
+            "input": failure["input"],
+            "level": failure["level"],
+            "output": failure["output"],
+            "status": failure["status"],
+            "trace": failure["trace"],
+        },
+        "hardware": hw,
+        "heldout_version": "stress-v1",
+        "kind": "stress",
+        "mode": "cybernetic",
+        "passed": sum(1 for row in scored if row["passed"]),
+        "sha256": digest,
+        "total": len(scored),
+        "utc": utc,
+    }
+
+
+def render_stress_section(stress: dict, utc: str) -> str:
+    failure = stress.get("first_failure")
+    if failure is None:
+        detail = "No failure. Every stress item passed."
+    else:
+        detail = (
+            f"First failure level {failure['level']} ({failure['family']}): "
+            f"`{failure['input']}` -> `{failure['output']}` ({failure['status']})."
+        )
+    return "\n".join(
+        [
+            "",
+            f"## {utc} cybernetic stress",
+            "",
+            f"Mode `cybernetic` on frozen `data/stress/stress.jsonl` sha256 `{stress['sha256']}`.",
+            f"Passed {stress['passed']}/{stress['total']}. {detail}",
+            "The stress file was not used for fitting and was not rewritten.",
+            "",
+        ]
+    )
+
+
+def render_run_section(produced: list[dict], stress: dict, hw: dict, utc: str, logged: list[dict]) -> str:
+    symbolic = next(row for row in produced if row["mode"] == "symbolic")
+    cyber = next(row for row in produced if row["mode"] == "cybernetic")
+    math_row = next(row for row in produced if row["mode"] == "math")
+    arm_rows = [
+        row
+        for row in logged
+        if row.get("kind") == "benchmark" and (row.get("hardware") or {}).get("device_tag") == "arm-cpu"
+    ]
+    if arm_rows:
+        arm_text = f"ARM CI rows already in the log: {len(arm_rows)}."
+    else:
+        arm_text = (
+            "ARM CI (`ubuntu-24.04-arm`, device tag `arm-cpu`) has not produced a row in this log. "
+            "Those numbers were not run. This machine is not a Raspberry Pi."
+        )
+    exact = cyber.get("accuracy")
+    partial = cyber.get("partial_credit")
+    beat = (
+        exact is not None
+        and partial is not None
+        and exact > 0.852
+        and partial > 0.950
+    )
+    if beat:
+        claim = (
+            f"Cybernetic exact {_num(exact)} and partial {_num(partial)} "
+            "beat 0.852 exact / 0.950 partial."
+        )
+    else:
+        claim = (
+            "Cybernetic does not beat 0.852 exact / 0.950 partial. "
+            f"This run measured exact {_num(exact)} and partial {_num(partial)}."
+        )
+    delta_exact = None if exact is None or symbolic.get("accuracy") is None else exact - symbolic["accuracy"]
+    delta_partial = (
+        None
+        if partial is None or symbolic.get("partial_credit") is None
+        else partial - symbolic["partial_credit"]
+    )
+    tasks = ("spelling-to-sound", "word-composition", "phrasebook", "ontology")
+    lines = [
+        "",
+        f"## {utc} cybernetic core and math layer",
+        "",
+        f"CPU `{hw.get('cpu_model', '')}` on `{hw.get('machine', '')}` ({hw.get('device_tag', '')}). "
+        "CPU only. No GPU was used. " + arm_text,
+        "",
+        "The cybernetic core is the comparison mode reported beside symbolic. "
+        "It has 0 learned float parameters. "
+        f"Fitted table {cyber.get('fitted_table_bytes')} bytes, "
+        f"{cyber.get('adjustments')} accepted adjustments, halt `{cyber.get('halt_status')}`. "
+        "Training residual "
+        f"{cyber.get('residual_before')} -> {cyber.get('residual_after')}. "
+        "The MLP baseline stays runnable (`pslm/baselines/mlp.py`); its earlier rows stay in the log as frozen history.",
+        "",
+        f"Symbolic exact {_num(symbolic.get('accuracy'))} partial {_num(symbolic.get('partial_credit'))}. "
+        f"Cybernetic minus symbolic exact {_num(delta_exact)} partial {_num(delta_partial)}. {claim}",
+        "",
+        "Held-out v2 exact accuracy by task:",
+        "",
+        "| mode | spelling-to-sound | word-composition | phrasebook | ontology |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for row in produced:
+        if row["mode"] in {"torch_runtime", "math"}:
+            continue
+        by = row.get("accuracy_by_task") or {}
+        lines.append(
+            "| {mode} | {s} | {w} | {p} | {o} |".format(
+                mode=row["mode"],
+                s=_num(by.get("spelling-to-sound")),
+                w=_num(by.get("word-composition")),
+                p=_num(by.get("phrasebook")),
+                o=_num(by.get("ontology")),
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "| utc | mode | exact | partial | g2p sim | vs symbolic exact | vs cybernetic | learned | fitted bytes | adjustments | halt | p50 ms | p95 ms | tok/s | peak RSS |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    sym_exact = symbolic.get("accuracy")
+    for row in produced:
+        acc = row.get("accuracy")
+        versus_sym = None if acc is None or sym_exact is None or row["mode"] == "math" else acc - sym_exact
+        lines.append(
+            "| {utc} | {mode} | {acc} | {partial} | {g2p} | {dsym} | {dcy} | {learned} | {fitted} | {adj} | {halt} | {p50} | {p95} | {tps} | {rss} |".format(
+                utc=row.get("utc", utc),
+                mode=row["mode"],
+                acc=_num(acc),
+                partial=_num(row.get("partial_credit")),
+                g2p=_num(row.get("g2p_phoneme_similarity")),
+                dsym=_num(versus_sym),
+                dcy=_num(row.get("accuracy_delta_vs_cybernetic")),
+                learned=row.get("learned_parameters", ""),
+                fitted=row.get("fitted_table_bytes", ""),
+                adj=row.get("adjustments", ""),
+                halt=row.get("halt_status", ""),
+                p50=_num(row.get("latency_ms_p50")),
+                p95=_num(row.get("latency_ms_p95")),
+                tps=_num(row.get("tokens_per_second"), 1),
+                rss=row.get("peak_rss_bytes", ""),
+            )
+        )
+    failure = stress.get("first_failure")
+    if failure is None:
+        stress_line = f"Stress cybernetic passed {stress['passed']}/{stress['total']}. No failure."
+    else:
+        stress_line = (
+            f"Stress cybernetic passed {stress['passed']}/{stress['total']}. "
+            f"First failure level {failure['level']} ({failure['family']}: `{failure['input']}` -> `{failure['output']}`)."
+        )
+    lines.extend(
+        [
+            "",
+            (
+                f"Math-layer tier accuracy {_num(math_row.get('tier_accuracy'))} "
+                f"({math_row.get('tier_correct')}/{math_row.get('tier_n')} labeled sentences). "
+                f"Latency p50 {_num(math_row.get('latency_ms_p50'))} ms, "
+                f"p95 {_num(math_row.get('latency_ms_p95'))} ms."
+            ),
+            stress_line,
+            "Tasks in the held-out table: " + ", ".join(tasks) + ".",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]:
     root = repo_root()
     held_path, train_path = dataset_paths(version)
@@ -397,7 +692,7 @@ def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]
         payload.update(
             {
                 "commit": commit,
-                "heldout_version": version,
+                "heldout_version": "math-tier-v1" if mode == "math" else version,
                 "hf_baseline": hf,
                 "hardware": hw,
                 "kind": "benchmark",
@@ -407,27 +702,34 @@ def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]
         )
         produced.append(payload)
     mlp_acc = next((row["accuracy"] for row in produced if row["mode"] == "mlp"), None)
+    cyb_acc = next((row["accuracy"] for row in produced if row["mode"] == "cybernetic"), None)
     torch_rss = next((row["peak_rss_bytes"] for row in produced if row["mode"] == "torch_runtime"), None)
     for row in produced:
         if row["mode"] in {"mlp", "torch_runtime"} or row["accuracy"] is None or mlp_acc is None:
             row["accuracy_delta_vs_mlp"] = 0.0 if row["mode"] == "mlp" else None
         else:
             row["accuracy_delta_vs_mlp"] = row["accuracy"] - mlp_acc
+        if row["mode"] in {"math", "torch_runtime"} or row["accuracy"] is None or cyb_acc is None:
+            row["accuracy_delta_vs_cybernetic"] = None if row["mode"] != "cybernetic" else 0.0
+        else:
+            row["accuracy_delta_vs_cybernetic"] = row["accuracy"] - cyb_acc
         if row["mode"] == "symbolic":
             row["peak_rss_over_torch_bytes"] = 0
         elif torch_rss is None or row.get("peak_rss_bytes") is None:
             row["peak_rss_over_torch_bytes"] = None
         else:
             row["peak_rss_over_torch_bytes"] = row["peak_rss_bytes"] - torch_rss
+    stress = score_cybernetic_stress(root, utc, commit, hw)
     results = root / "benchmarks" / "results.jsonl"
     preface = []
     if version == "v2":
         note = maybe_supersede(results, utc, commit)
         if note is not None:
             preface.append(note)
-    append_rows(results, preface + produced)
-    summary = render_markdown(load_jsonl(results))
-    (root / "BENCHMARKS.md").write_text(summary, encoding="utf-8")
+    append_rows(results, preface + produced + [stress])
+    prior = load_jsonl(results)
+    append_dated_section(root / "BENCHMARKS.md", render_run_section(produced, stress, hw, utc, prior))
+    append_dated_section(root / "STRESS_TEST.md", render_stress_section(stress, utc))
     return produced
 
 

@@ -18,6 +18,14 @@ def engine() -> Engine:
 def answer(task: str, text: str, settings: Settings | None = None) -> dict:
     current = settings or Settings()
     core = engine().answer(task, text)
+    if current.cybernetic_enabled:
+        from pslm.core.cybernetic import apply_cybernetic
+
+        core = apply_cybernetic(core, task, text, engine())
+    if current.math_layer_enabled:
+        from pslm.math.chomsky import annotate
+
+        core = annotate(core)
     if not current.neural_layer_enabled:
         return core
     from pslm.neural.layer import apply_neural

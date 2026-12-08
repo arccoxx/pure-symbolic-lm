@@ -1,0 +1,14 @@
+{
+  "accept": ["q2"],
+  "description": "English fragment over POS tags: (DT NN)+.",
+  "id": "det_noun",
+  "input": "pos",
+  "kind": "dfa",
+  "start": "q0",
+  "tier": "regular",
+  "transitions": {
+    "q0": {"DT": "q1"},
+    "q1": {"NN": "q2"},
+    "q2": {"DT": "q1"}
+  }
+}

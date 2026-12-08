@@ -1,0 +1,19 @@
+{
+  "accept": ["qA"],
+  "blank": "_",
+  "description": "Turing machine for x+. A step budget that ends before accept is unknown, not reject.",
+  "id": "tm_x_plus",
+  "input": "chars",
+  "kind": "tm",
+  "missing": "reject",
+  "reject": ["qR"],
+  "start": "q0",
+  "step_budget": 10000,
+  "tier": "recursively-enumerable",
+  "transitions": {
+    "q0": {
+      "_": ["qA", "_", "R"],
+      "x": ["q0", "x", "R"]
+    }
+  }
+}

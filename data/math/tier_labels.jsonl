@@ -1,0 +1,13 @@
+{"gold_grammar":"a_star_b_star","gold_tier":"regular","id":"reg-aaab","input":"aaab"}
+{"gold_grammar":"ab_star","gold_tier":"regular","id":"reg-abab","input":"abab"}
+{"gold_grammar":"a_star_b_star","gold_tier":"regular","id":"reg-empty","input":""}
+{"gold_grammar":"det_noun","gold_tier":"regular","id":"reg-the-station","input":"the station"}
+{"gold_grammar":"det_noun","gold_tier":"regular","id":"reg-the-cat-a-dog","input":"the cat a dog"}
+{"gold_grammar":"np_vp","gold_tier":"context-free","id":"cf-sees","input":"the cat sees a dog"}
+{"gold_grammar":"np_vp","gold_tier":"context-free","id":"cf-doctor","input":"i need a doctor"}
+{"gold_grammar":"wh_question","gold_tier":"context-free","id":"cf-where","input":"where is the station"}
+{"gold_grammar":"a_n_b_n_c_n","gold_tier":"context-sensitive","id":"cs-abc","input":"abc"}
+{"gold_grammar":"a_n_b_n_c_n","gold_tier":"context-sensitive","id":"cs-3","input":"aaabbbccc"}
+{"gold_grammar":"tm_x_plus","gold_tier":"recursively-enumerable","id":"re-xxx","input":"xxx"}
+{"gold_grammar":null,"gold_tier":"unknown","id":"unk-ba","input":"ba"}
+{"gold_grammar":null,"gold_tier":"unknown","id":"unk-yeet","input":"yeet"}
