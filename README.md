@@ -1,6 +1,90 @@
 # pure-symbolic-lm
-A pure symbolic language model with zero learned components: letters, phonemes, words, phrasebooks, thesauri and a ConceptNet-style ontology. Frozen deterministic core, auditable rule traces.
 
-## How big the knowledge layers actually are
+A pure symbolic language model. The core has no learned parameters. Letters, phoneme rules, morphology, a phrasebook, definitions, short descriptions, and a ConceptNet-style graph are explicit data. The same input produces the same canonical JSON, and every answer carries the rule, entry, or edge that fired. If nothing fires, the output is the string `unknown`.
 
-A measured pass over the public sources is in [SIZE_ESTIMATE.md](SIZE_ESTIMATE.md). The short version: the 1976 English letter-to-sound rules are 8,453 bytes, and eSpeak-ng's English rules are 162 KB. A dictionary of definitions is not "kilobytes" (a top-5,000-word Webster slice is 781 KB; full Wiktextract English is 3.43 GB uncompressed, 534 MB gzip). An encyclopedia is not 1 MB (Simple English Wikipedia cleaned leads are 124 MB of text; the Wikidata dump is 97 GiB compressed and was not decompressed). The full one-source-per-layer stack is about 1.33 GiB even before Wikidata, which is well over 10 MB. A pruned stack that does fit is described in that document. Numbers are appended to `benchmarks/size_measurements.jsonl` and are not rewritten.
+## One command
+
+```bash
+python3 scripts/run_all.py
+```
+
+That builds `data/stack/` if it is missing, runs the tests, and appends a benchmark run. On a Raspberry Pi, after the stack is present:
+
+```bash
+scripts/bench_platform.sh raspberry-pi
+```
+
+The device tag is stored on every result row together with `platform.machine()`, the CPU model, and peak RSS. This repository's CI rows use `x86-cpu` and `arm-cpu`. CUDA and ROCm run only via `workflow_dispatch` on self-hosted runners labeled `cuda` and `rocm`; push and pull-request jobs record that those devices were skipped.
+
+## Layout
+
+| path | role |
+| --- | --- |
+| `pslm/core/` | Frozen core. Pure Python. No torch, NumPy, or device strings. |
+| `pslm/settings.py` | `neural_layer_enabled` defaults to false. The core does not import it. |
+| `pslm/api.py` | Calls the core. Imports `pslm.neural` only when the flag is on. |
+| `pslm/neural/` | Optional substrates: `time_neurons`, `continuum`, `hyperfields`. |
+| `pslm/baselines/mlp.py` | Mandatory MLP baseline. Not in the substrate registry. |
+| `pslm/baselines/transformer.py` | Tiny transformer trained on the train split when torch imports. |
+| `pslm/hal/` | Torch CUDA/ROCm/CPU detection, NumPy fallback. Used by neural code, baselines, and the harness. |
+| `data/stack/` | Pruned knowledge under 10 MB, with `manifest.json` checksums. |
+| `data/heldout/` | Frozen questions. `heldout.sha256` is checked by a test. |
+| `benchmarks/results.jsonl` | Append-only benchmark log. |
+| `benchmarks/size_measurements.jsonl` | The size-check log. Do not edit existing lines. |
+
+## Core layers
+
+1. Letters. Each input character is a trace step.
+2. Phonemes. Naval Research Laboratory letter-to-sound rules (Elovitz et al., 1976), 329 rules, from `eng_to_ipa.json`.
+3. Words. Prefixes `un re dis non pre mis` and suffixes `ness less ing ed ly er est s` over `morph_roots.txt`.
+4. Phrasebook. Exact casefolded lookup of `phrasebook.jsonl`.
+5. Encyclopedia. Webster 1913 defn-ish glosses for FrequencyWords 2018 top-5k headwords that matched, plus English Wikipedia short descriptions for that same list.
+6. Ontology. ConceptNet 5.7 edges whose relation is `IsA`, `PartOf`, `UsedFor`, or `RelatedTo`, both endpoints in the top 5k, stored as an interned string table plus integer triples.
+
+`stack_bytes` in `data/stack/manifest.json` is the benchmark's stack-size metric (the sum of those files, not `manifest.json` itself). Raw ConceptNet, the full Webster file, and Wiktextract are not in git. `scripts/build_pruned_stack.py` rebuilds the stack into the cache directory.
+
+Corrections are new lines in `data/stack/corrections.jsonl`. Lookup keeps the last record for a key. Old lines stay.
+
+## Trace format
+
+`Engine.answer(task, text)` returns JSON with sorted keys:
+
+```json
+{"input":"cat","output":"K AE T","status":"ok","task":"spelling-to-sound","trace":[{"detail":"letter:c","id":"letter:0","layer":"letter"},{"detail":"[C]=/K/","id":"nrl:C:11","layer":"phoneme"}]}
+```
+
+`status` is `ok` or `unknown`. `output` is `unknown` when no rule, entry, or edge matches. With the neural flag on, the API returns that object unchanged under `core`, plus a `neural` object. The core object is byte-identical to a flag-off call.
+
+## Neural flag
+
+`Settings.neural_layer_enabled` defaults to false. Substrates, in the order they were specified:
+
+| name | what runs here |
+| --- | --- |
+| `time_neurons` | Local spike-train wave. Peaks on the wave are the neurons. `timemachines` is imported only if it is installed; it is not required. |
+| `continuum` | Heat-kernel integral operator with trapezoid weights. `continuum-matrix` has a README and no library API, so this is the local kernel. |
+| `hyperfields` | Seeded bipolar hypervectors, bind of trace tokens. No upstream package was available. |
+
+The MLP cannot be selected as a substrate. A test checks that.
+
+These substrates rerank nothing when the core returned a single string: they run the math, count learned readout parameters, and pass the core output through. They do not invent a new string.
+
+## Benchmarks
+
+Tasks in the frozen held-out file: spelling-to-sound, word composition, phrasebook lookup, ontology traversal. The file's sha256 is `7c5e5ceabe2aa215d84f094bddf65134a9c81a9452cfa444561f5e9d857843d2`. Train questions are disjoint. G2P gold is the frozen NRL pronunciation of those words (the rules were not edited against them). Phrasebook and ontology items include table hits, explicit `unknown`, and prompts the table was never given.
+
+Each result row stores UTC time, commit, hardware, backend (`cpu`, `cuda`, or `rocm` when `torch.version.hip` is set), learned parameter count, symbolic counts, stack bytes, peak RSS, latency p50/p95, tokens per second, accuracy, and accuracy minus the MLP. A token is one whitespace-separated piece of the output.
+
+`benchmarks/results.jsonl` only grows. `python3 -m pslm.bench --check-prefix` fails if the file no longer starts with the `HEAD` version, and it fails if `size_measurements.jsonl` differs from `HEAD`.
+
+CI (`.github/workflows/ci.yml`) runs the tests and the benchmark on `ubuntu-latest` and `ubuntu-24.04-arm`. It uploads the appended log as an artifact. It does not push onto the pull-request branch, because that would retrigger the workflow. A push to `main` also appends a run onto the `benchmark-log` branch.
+
+The tiny transformer is trained for 8 steps from seed 0 when torch is installed. DistilGPT2 is not downloaded; the row records that the pretrained baseline was skipped unless you install `transformers` and opt in. The MLP always runs.
+
+## Size check
+
+Measured public-source sizes, and why the unpruned encyclopedia is not 1 MB, are in [SIZE_ESTIMATE.md](SIZE_ESTIMATE.md). The line already in `benchmarks/size_measurements.jsonl` is the record of that run.
+
+## Licenses of the stack
+
+Webster 1913 via Project Gutenberg is public domain. ConceptNet 5.7 edges and Wikipedia short descriptions are CC BY-SA. The NRL rule file is attributed to the Elovitz 1976 rules via `greg-kennedy/p5-NRL-TextToPhoneme`. The phrasebook lines and morphology roots were written for this repository.

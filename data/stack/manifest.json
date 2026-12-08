@@ -1,0 +1,86 @@
+{
+  "counts": {
+    "descriptions": 4834,
+    "frequency_wordforms": 5000,
+    "morph_roots": 45,
+    "nrl_bytes": 8453,
+    "ontology_edges": 78984,
+    "ontology_strings": 4851,
+    "phrases": 16,
+    "webster_entries": 2059
+  },
+  "files": {
+    "corrections.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "descriptions_top5k.jsonl": {
+      "bytes": 462796,
+      "sha256": "d9bdcbab8b612e150cd8b83e02eb1e5dbe9ae2730ce96cde84fd4a90a99ee8e2"
+    },
+    "frequency_top5k.txt": {
+      "bytes": 34641,
+      "sha256": "081163fd16a5fcaed132b60d290a9102fbc3cbd41691e811bd0c797fc85a3fdb"
+    },
+    "morph_roots.txt": {
+      "bytes": 231,
+      "sha256": "4c019f08cb652c53480fb701eba0be10abd816f7cc97f7e4f330d18ada213f24"
+    },
+    "nrl_rules.json": {
+      "bytes": 8453,
+      "sha256": "ed5f49ac53aa2ba75b02705a5cd7f22533189866440c59cea85b9a575f79ed08"
+    },
+    "ontology_edges.tsv": {
+      "bytes": 911118,
+      "sha256": "3cfcf34c7383fdb5f8e06e2de7112eff2b9306b887fd81203f228a9eb4b78e82"
+    },
+    "ontology_strings.txt": {
+      "bytes": 33644,
+      "sha256": "55d50424d2a34e2a863971a9ae0f8ea1feb1cf5ea073397be67cd90c16c015dc"
+    },
+    "phrasebook.jsonl": {
+      "bytes": 1026,
+      "sha256": "f10531146a877692736c318441ae3851c2e3c12bc68b00db45eb3e03046de760"
+    },
+    "webster_top5k.jsonl": {
+      "bytes": 450084,
+      "sha256": "21be3115f299607461ebaa54fbf289d2bc2370e212c7ac3a50b433160d4d873c"
+    }
+  },
+  "licenses": {
+    "conceptnet": "CC-BY-SA, ConceptNet 5.7",
+    "descriptions": "Wikipedia short descriptions, CC BY-SA",
+    "nrl_rules": "upstream p5-NRL-TextToPhoneme rules file, attributed",
+    "phrasebook": "written for this repository",
+    "webster": "Project Gutenberg public domain"
+  },
+  "sources": {
+    "conceptnet": {
+      "note": "ConceptNet 5.7.0 assertions, core four relations, both ends in top 5k, interned",
+      "url": "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz"
+    },
+    "descriptions": {
+      "note": "English Wikipedia short descriptions, descriptionsource as returned",
+      "url": "https://en.wikipedia.org/w/api.php"
+    },
+    "frequency": {
+      "note": "FrequencyWords 2018 en_full.txt, top 5000 wordforms",
+      "sha256": "7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506",
+      "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_full.txt"
+    },
+    "nrl": {
+      "note": "Elovitz 1976 rules via greg-kennedy eng_to_ipa.json",
+      "sha256": "ed5f49ac53aa2ba75b02705a5cd7f22533189866440c59cea85b9a575f79ed08",
+      "url": "https://raw.githubusercontent.com/greg-kennedy/p5-NRL-TextToPhoneme/master/rules/eng_to_ipa.json"
+    },
+    "phrasebook": {
+      "note": "Hand-listed exact phrases. Wikivoyage prose was not included; it was 6.5 MB."
+    },
+    "webster": {
+      "note": "PG 29765, defn-ish lines, top-5k headwords only",
+      "sha256": "86fb9c28c32008ea288ca4bcf34f4f0d3d11ccf9e0898294d98b73671497f1d3",
+      "url": "https://www.gutenberg.org/cache/epub/29765/pg29765.txt"
+    }
+  },
+  "stack_bytes": 1901993
+}

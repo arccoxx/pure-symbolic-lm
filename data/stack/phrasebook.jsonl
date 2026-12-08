@@ -1,0 +1,16 @@
+{"k": "good morning", "v": "a greeting used before noon"}
+{"k": "good night", "v": "a farewell used at night"}
+{"k": "thank you", "v": "an expression of gratitude"}
+{"k": "excuse me", "v": "a polite interruption or apology"}
+{"k": "where is the station", "v": "a request for the station location"}
+{"k": "how much does this cost", "v": "a request for a price"}
+{"k": "i need a doctor", "v": "a request for medical help"}
+{"k": "the bill please", "v": "a request for the check"}
+{"k": "what time is it", "v": "a request for the clock time"}
+{"k": "i do not understand", "v": "a statement that the utterance was not understood"}
+{"k": "can you help me", "v": "a request for assistance"}
+{"k": "where is the hotel", "v": "a request for the hotel location"}
+{"k": "a table for two", "v": "a reservation request for two people"}
+{"k": "i am lost", "v": "a statement that the speaker cannot find the way"}
+{"k": "call the police", "v": "a request to contact the police"}
+{"k": "good evening", "v": "a greeting used in the evening"}

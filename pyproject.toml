@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pslm"
+version = "0.1.0"
+description = "Pure symbolic language model with an optional neural layer and a benchmark harness."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+bench = ["numpy>=1.26"]
+
+[project.scripts]
+pslm-bench = "pslm.bench.run:main"
+
+[tool.setuptools.packages.find]
+include = ["pslm*"]

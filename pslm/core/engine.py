@@ -1,0 +1,115 @@
+"""Symbolic engine. Same input yields the same canonical result. No neural imports."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from pslm.core.encyclopedia import Encyclopedia
+from pslm.core.knowledge import AppendLog
+from pslm.core.letters import graphemes
+from pslm.core.morphology import Morphology
+from pslm.core.ontology import Ontology
+from pslm.core.phonemes import RuleSet
+from pslm.core.phrasebook import Phrasebook
+from pslm.core.trace import result
+
+TASKS = (
+    "spelling-to-sound",
+    "word-composition",
+    "phrasebook",
+    "ontology",
+    "define",
+    "describe",
+)
+
+
+def stack_dir() -> Path:
+    return Path(__file__).resolve().parents[2] / "data" / "stack"
+
+
+def stack_bytes(path: Path | None = None) -> int:
+    root = path or stack_dir()
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    return int(manifest["stack_bytes"])
+
+
+class Engine:
+    def __init__(self, root: Path | None = None):
+        self.root = Path(root) if root else stack_dir()
+        self.rules = RuleSet.load(self.root / "nrl_rules.json")
+        roots = {
+            line.strip()
+            for line in (self.root / "morph_roots.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        self.morphology = Morphology(roots)
+        phrases = {}
+        glosses = {}
+        descriptions = {}
+        for line in (self.root / "phrasebook.jsonl").read_text(encoding="utf-8").splitlines():
+            if line:
+                row = json.loads(line)
+                phrases[row["k"]] = row["v"]
+        for line in (self.root / "webster_top5k.jsonl").read_text(encoding="utf-8").splitlines():
+            if line:
+                row = json.loads(line)
+                glosses[row["w"]] = row["g"]
+        for line in (self.root / "descriptions_top5k.jsonl").read_text(encoding="utf-8").splitlines():
+            if line:
+                row = json.loads(line)
+                descriptions[row["w"]] = row["d"]
+        corrections = AppendLog(self.root / "corrections.jsonl")
+        for row in corrections.records():
+            kind = row.get("kind")
+            if kind == "phrase":
+                phrases[row["k"]] = row["v"]
+            elif kind == "define":
+                glosses[row["k"]] = row["v"]
+            elif kind == "describe":
+                descriptions[row["k"]] = row["v"]
+        self.phrasebook = Phrasebook(phrases)
+        self.encyclopedia = Encyclopedia(glosses, descriptions)
+        strings = [
+            line
+            for line in (self.root / "ontology_strings.txt").read_text(encoding="utf-8").splitlines()
+        ]
+        edges = []
+        for line in (self.root / "ontology_edges.tsv").read_text(encoding="utf-8").splitlines():
+            if not line:
+                continue
+            a, b, c = line.split("\t")
+            edges.append((int(a), int(b), int(c)))
+        self.ontology = Ontology(strings, edges)
+        self.symbolic_count = self._count(roots, phrases, glosses, descriptions, edges)
+
+    def _count(self, roots, phrases, glosses, descriptions, edges) -> dict:
+        return {
+            "rules": len(self.rules.rules),
+            "morph_roots": len(roots),
+            "phrases": len(phrases),
+            "definitions": len(glosses),
+            "descriptions": len(descriptions),
+            "edges": len(edges),
+            "learned_parameters": 0,
+            "stack_bytes": stack_bytes(self.root),
+        }
+
+    def answer(self, task: str, text: str) -> dict:
+        letters = graphemes(text)
+        if task == "spelling-to-sound":
+            output, status, traces = self.rules.translate(text)
+        elif task == "word-composition":
+            output, status, traces = self.morphology.compose(text)
+        elif task == "phrasebook":
+            output, status, traces = self.phrasebook.lookup(text)
+        elif task == "ontology":
+            output, status, traces = self.ontology.traverse(text)
+        elif task == "define":
+            output, status, traces = self.encyclopedia.define(text)
+        elif task == "describe":
+            output, status, traces = self.encyclopedia.describe(text)
+        else:
+            output, status = "unknown", "unknown"
+            traces = [{"detail": task, "id": "task:unknown", "layer": "engine"}]
+        return result(task, text, output, status, letters + traces)
