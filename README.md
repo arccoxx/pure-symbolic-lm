@@ -76,6 +76,10 @@ The forward mode is an integer echo-state reservoir: a fixed random dynamical su
 
 Benchmark mode `cybernetic` is an alias of `cybernetic_reservoir`. Mode `cybernetic_v1` is the explicit table. Rows labelled `cybernetic` at or before 2026-12-08T20:43:43Z are that explicit table and were not relabelled.
 
+## Hybridization matrix
+
+`pslm/hybrid_matrix.py` scores every shipped mode through one interface: symbolic, the historical MLP, the tiny transformer, `cybernetic_v1`, `cybernetic_reservoir`, self-supervised, time neurons, continuum, hyperfields, the tie router, and retrieval. Where more than one combination is reasonable, abstain, confidence, defer, and replace are separate modes. The meta-router is one more scored mode. Its table is fit on `data/train` only. `Settings.hybrid_matrix_enabled` defaults to false. With the flag off, `answer` does not import the matrix and the bytes match the frozen core. See [docs/HYBRID_USAGE.md](docs/HYBRID_USAGE.md).
+
 The historical fitter reads only `data/train/cybernetic_train.jsonl`. Its manifest records the sha256 and the provenance: it is `train_v2.jsonl` with any key that also appears in held-out v1, held-out v2, or the stress set removed. The fitter predicts from the self-model, runs the live table, and keeps a rule change only when the integer token-edit residual against gold on that training split strictly falls. The audit is append-only (`data/cybernetic/tables.jsonl`). Search stops at a fixed point (an epoch with no accepted change, and the self-model matches the live table on the training probe) or with status `budget_exhausted`.
 
 ## Math layer
