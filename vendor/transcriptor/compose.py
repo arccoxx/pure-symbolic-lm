@@ -3,7 +3,7 @@
 ``compose(outer, inner)`` is the single finite transducer for outer ∘ inner.
 On every input string its output equals running ``inner`` and then ``outer``.
 Regular transductions are closed under composition, so the result is another
-total Mealy table, not a higher Chomsky tier.
+finite Mealy table, not a higher Chomsky tier.
 """
 
 from __future__ import annotations
@@ -20,9 +20,16 @@ def pair_state(left: str, right: str) -> str:
 
 
 def compose(outer: MealyTransducer, inner: MealyTransducer) -> MealyTransducer:
-    """Return one transducer for ``outer`` applied to the output of ``inner``."""
+    """Return one transducer for ``outer`` applied to the output of ``inner``.
+
+    Rows that the factors do not define are omitted. The composite stays a
+    finite Mealy table. A factor that is not a function is refused, because
+    building a row would choose one of the disagreeing outputs.
+    """
     if not isinstance(outer, MealyTransducer) or not isinstance(inner, MealyTransducer):
         raise TypeError("compose expects two Mealy transducers")
+    if inner._conflicts or outer._conflicts:
+        raise ValueError("cannot compose a table that has a conflict")
     inner_out = {sym.name for sym in inner.output_alphabet.symbols}
     outer_in = {sym.name for sym in outer.input_alphabet.symbols}
     missing = sorted(inner_out - outer_in, key=utf8_key)
@@ -34,16 +41,42 @@ def compose(outer: MealyTransducer, inner: MealyTransducer) -> MealyTransducer:
         for right in outer.states:
             source = pair_state(left, right)
             for sym in inner.input_alphabet.sorted_symbols():
-                next_left, emitted = inner.step(left, sym.name)
+                cell = inner._cell(left, sym.name)
+                if cell is None:
+                    continue
+                next_left, emitted = cell
                 right_state = right
                 pieces: list[str] = []
+                blocked = False
                 for symbol in emitted:
-                    right_state, piece = outer.step(right_state, symbol)
+                    step = outer._cell(right_state, symbol)
+                    if step is None:
+                        blocked = True
+                        break
+                    right_state, piece = step
                     pieces.extend(piece)
+                if blocked:
+                    continue
                 transitions.append((source, sym.name, pair_state(next_left, right_state), tuple(pieces)))
     return MealyTransducer(
         input_alphabet=inner.input_alphabet,
         output_alphabet=outer.output_alphabet,
         start=pair_state(inner.start, outer.start),
         transitions=transitions,
+        name=f"({outer.name})o({inner.name})",
+        version=1,
+    )
+
+
+def compose_pushdown(*_args, **_kwargs):
+    """Refuse a pushdown composite.
+
+    Pushdown transductions are not closed under composition in general.
+    Inventing the composite would leave the tier without saying so. The
+    regular core is the tier that composes.
+    """
+
+    raise NotImplementedError(
+        "pushdown transductions are not closed under composition; "
+        "refusing to invent a composite. The regular core is the tier that composes."
     )

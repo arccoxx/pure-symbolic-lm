@@ -14,10 +14,13 @@ from .table import MealyTransducer
 
 _CONTEXT_SENSITIVE = (
     "Chomsky tier context-sensitive (type-1) is declared and not implemented. "
+    "The transcriptor architecture does not run a linear-bounded tier. "
     "Refusing to fake a linear-bounded automaton."
 )
 _RECURSIVELY_ENUMERABLE = (
     "Chomsky tier recursively-enumerable (type-0) is declared and not implemented. "
+    "In the transcriptor architecture this is the unrestricted Diophantine tier (MRDP); "
+    "it is not run, and a bounded search is not faked here. "
     "Refusing to fake a Turing machine."
 )
 
@@ -55,6 +58,10 @@ TIER_REGISTRY = {
         "message": _RECURSIVELY_ENUMERABLE,
     },
 }
+
+
+# The architecture's name for the unrestricted tier. Same refusal as type-0.
+DIOPHANTINE = Tier.RECURSIVELY_ENUMERABLE
 
 
 def instantiate(tier: Tier, *args, **kwargs):

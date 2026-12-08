@@ -1,22 +1,31 @@
 """Deterministic Mealy transducers and their canonical encoding.
 
-A table is a total function from (state, input symbol) to (next state, output
-string). Output strings are sequences of output-alphabet symbols and may be
-empty. The same table always encodes to the same bytes.
+A row is state × input symbol → next state × output string. The output string
+may be empty, so a fixed-size buffer can fill. The machine is unweighted.
 
-Byte layout, big-endian (the canonical form, magic ``TTR1``):
+A run that sees a symbol outside the alphabet, a missing row, or two rows that
+disagree abstains. The output is the string ``unknown``. The trace names the
+cause: ``symbol-outside-alphabet``, ``no-transition``, or ``conflict``. The
+circuit does not substitute a nearby symbol.
+
+Byte layout, big-endian (canonical form, magic ``TTR1``):
 
 - 4 bytes magic ``TTR1``
 - u16 format version, currently 1
-- u32 state count, then each state as u32 byte-length plus UTF-8, sorted by UTF-8
-- u32 index of the start state in that list
-- u32 input-symbol count, then each symbol the same way, sorted by UTF-8
-- u32 output-symbol count, then each symbol the same way, sorted by UTF-8
-- u32 transition count, which is ``|states| * |input|``
-- for each pair in state-major, input-minor order: u32 state index, u32 input
-  index, u32 next-state index, u32 output length, then that many output indices
+- u32 map version
+- map name as u32 byte-length plus UTF-8 (the name may be empty)
+- u32 state count, then each state the same way, sorted by UTF-8
+- u32 index of the start state
+- u32 input-symbol count, then each symbol, sorted by UTF-8
+- u32 output-symbol count, then each symbol, sorted by UTF-8
+- u32 accepting-state count, then those state indices in order. Zero means
+  the map does not restrict the final state
+- u32 transition count, then each defined row in state-major, input-minor
+  order: u32 state, u32 input, u32 next, u32 output length, output indices
 
-``to_bits`` expands those bytes most-significant bit first.
+Missing rows are omitted. They are not filled in. ``to_bits`` expands the
+bytes most-significant bit first. A table with a conflict has no canonical
+bytes, because writing one would choose a row.
 """
 
 from __future__ import annotations
@@ -24,14 +33,26 @@ from __future__ import annotations
 import struct
 from collections.abc import Sequence
 
-from .alphabet import Alphabet, normalize_output, require_name, utf8_key
+from .alphabet import Alphabet, coerce_input, normalize_output, require_name, utf8_key
 
 MAGIC = b"TTR1"
 VERSION = 1
+_UNKNOWN = "unknown"
+
+
+class Run:
+    """One transduction: an output, a status, and the steps that fired."""
+
+    __slots__ = ("output", "status", "trace")
+
+    def __init__(self, output: tuple[str, ...] | str, trace: Sequence[dict]) -> None:
+        self.output = output
+        self.status = "unknown" if output == _UNKNOWN else "ok"
+        self.trace = tuple(trace)
 
 
 class MealyTransducer:
-    """Total deterministic Mealy transducer. One row per state and input symbol."""
+    """Deterministic Mealy transducer. Output is written on the transition."""
 
     def __init__(
         self,
@@ -39,12 +60,22 @@ class MealyTransducer:
         output_alphabet: Alphabet,
         start: str,
         transitions: Sequence[tuple],
+        *,
+        name: str = "",
+        version: int = 1,
+        states: Sequence[str] | None = None,
+        accepting: Sequence[str] | None = None,
     ) -> None:
         if not isinstance(input_alphabet, Alphabet) or not isinstance(output_alphabet, Alphabet):
             raise TypeError("alphabets must be Alphabet instances")
+        if not isinstance(name, str):
+            raise TypeError("map name must be a str")
+        if isinstance(version, bool) or not isinstance(version, int) or not 0 <= version <= 0xFFFFFFFF:
+            raise ValueError("map version must be an integer in 0..2**32-1")
         start_name = require_name(start, "start state")
         table: dict[tuple[str, str], tuple[str, tuple[str, ...]]] = {}
-        states = {start_name}
+        conflicts: set[tuple[str, str]] = set()
+        found_states = {start_name}
         for row in transitions:
             if not isinstance(row, tuple) or len(row) != 4:
                 raise ValueError("transition must be (state, input, next, output)")
@@ -55,51 +86,127 @@ class MealyTransducer:
                 raise ValueError(f"input symbol {symbol!r} is not in the input alphabet")
             produced = normalize_output(output, output_alphabet)
             key = (state_name, symbol)
-            if key in table:
-                raise ValueError(
-                    f"deterministic table already has a transition for state {state_name!r} on {symbol!r}"
-                )
+            found_states.add(state_name)
+            found_states.add(next_name)
+            if key in conflicts:
+                continue
+            if key in table and table[key] != (next_name, produced):
+                del table[key]
+                conflicts.add(key)
+                continue
             table[key] = (next_name, produced)
-            states.add(state_name)
-            states.add(next_name)
-        ordered_states = tuple(sorted(states, key=utf8_key))
-        for state_name in ordered_states:
-            for sym in input_alphabet.sorted_symbols():
-                if (state_name, sym.name) not in table:
-                    raise ValueError(
-                        f"missing transition for state {state_name!r} on {sym.name!r}; a Mealy table is total"
-                    )
+        if states is not None:
+            for extra in states:
+                found_states.add(require_name(extra, "state"))
+        ordered = tuple(sorted(found_states, key=utf8_key))
+        if accepting:
+            accept = frozenset(require_name(item, "accepting state") for item in accepting)
+            missing = accept - set(ordered)
+            if missing:
+                raise ValueError(f"accepting state {sorted(missing)[0]!r} is not in the map")
+        else:
+            accept = frozenset()
+        ids: dict[tuple[str, str], str] = {}
+        for number, key in enumerate(sorted(table, key=lambda item: (utf8_key(item[0]), utf8_key(item[1])))):
+            ids[key] = f"t{number}"
         self.input_alphabet = input_alphabet
         self.output_alphabet = output_alphabet
         self.start = start_name
+        self.name = name
+        self.version = version
+        self.accepting = accept
         self._table = table
-        self._states = ordered_states
+        self._conflicts = conflicts
+        self._states = ordered
+        self._ids = ids
 
     @property
     def states(self) -> tuple[str, ...]:
         return self._states
 
-    def step(self, state: str, symbol: str) -> tuple[str, tuple[str, ...]]:
-        try:
-            return self._table[(state, symbol)]
-        except KeyError:
-            raise LookupError(f"no transition for state {state!r} on {symbol!r}") from None
+    @property
+    def map_label(self) -> str:
+        return f"{self.name}@{self.version}"
 
-    def transduce(self, symbols: Sequence[str]) -> tuple[str, ...]:
-        if isinstance(symbols, str):
-            raise TypeError("pass a sequence of symbol names, not a str")
+    def _cell(self, state: str, symbol: str):
+        key = (state, symbol)
+        if key in self._conflicts:
+            return "conflict"
+        return self._table.get(key)
+
+    def run(self, symbols: Sequence[str] | str) -> Run:
+        symbols = coerce_input(symbols, self.input_alphabet)
         state = self.start
-        output: list[str] = []
+        emitted: list[str] = []
+        trace: list[dict] = []
         for symbol in symbols:
-            if not isinstance(symbol, str):
-                raise TypeError("symbol name must be a str")
             if symbol not in self.input_alphabet:
-                raise ValueError(f"symbol {symbol!r} is not in the input alphabet")
-            state, piece = self._table[(state, symbol)]
-            output.extend(piece)
-        return tuple(output)
+                trace.append(self._step(state, symbol, _UNKNOWN, "symbol-outside-alphabet", state))
+                return Run(_UNKNOWN, trace)
+            cell = self._cell(state, symbol)
+            if cell == "conflict":
+                trace.append(self._step(state, symbol, _UNKNOWN, "conflict", state))
+                return Run(_UNKNOWN, trace)
+            if cell is None:
+                trace.append(self._step(state, symbol, _UNKNOWN, "no-transition", state))
+                return Run(_UNKNOWN, trace)
+            nxt, produced = cell
+            trace.append(self._step(state, symbol, produced, self._ids[(state, symbol)], nxt))
+            emitted.extend(produced)
+            state = nxt
+        return Run(tuple(emitted), trace)
+
+    def transduce(self, symbols: Sequence[str] | str) -> tuple[str, ...] | str:
+        return self.run(symbols).output
+
+    def _step(self, state: str, symbol: str, output: tuple[str, ...] | str, rule_id: str, nxt: str) -> dict:
+        return {
+            "id": rule_id,
+            "input": symbol,
+            "map": self.map_label,
+            "next": nxt,
+            "output": output,
+            "state": state,
+        }
+
+    def inverse(self) -> MealyTransducer:
+        """Letter-to-letter inverse. Refuse when the map is not a bijection.
+
+        An erasing map, a partial map, and a map that sends two inputs to the
+        same output do not get an invented inverse.
+        """
+
+        if self._conflicts:
+            raise ValueError("no inverse is defined for this map")
+        rows: list[tuple] = []
+        for state in self._states:
+            seen_out: dict[str, str] = {}
+            for sym in self.input_alphabet.sorted_symbols():
+                cell = self._table.get((state, sym.name))
+                if cell is None or len(cell[1]) != 1:
+                    raise ValueError("no inverse is defined for this map")
+                nxt, produced = cell
+                out = produced[0]
+                if out in seen_out:
+                    raise ValueError("no inverse is defined for this map")
+                seen_out[out] = sym.name
+                rows.append((state, out, nxt, sym.name))
+            if set(seen_out) != {sym.name for sym in self.output_alphabet.symbols}:
+                raise ValueError("no inverse is defined for this map")
+        return MealyTransducer(
+            input_alphabet=self.output_alphabet,
+            output_alphabet=self.input_alphabet,
+            start=self.start,
+            transitions=rows,
+            name=f"inverse({self.name})",
+            version=self.version,
+            states=self._states,
+            accepting=tuple(sorted(self.accepting, key=utf8_key)),
+        )
 
     def to_bytes(self) -> bytes:
+        if self._conflicts:
+            raise ValueError("table has a conflict and has no canonical encoding")
         states = self._states
         inputs = tuple(sym.name for sym in self.input_alphabet.sorted_symbols())
         outputs = tuple(sym.name for sym in self.output_alphabet.sorted_symbols())
@@ -107,18 +214,18 @@ class MealyTransducer:
         input_index = {name: index for index, name in enumerate(inputs)}
         output_index = {name: index for index, name in enumerate(outputs)}
         rows: list[tuple[int, int, int, tuple[int, ...]]] = []
-        for state_name in states:
-            for symbol in inputs:
-                nxt, produced = self._table[(state_name, symbol)]
-                rows.append(
-                    (
-                        state_index[state_name],
-                        input_index[symbol],
-                        state_index[nxt],
-                        tuple(output_index[item] for item in produced),
-                    )
+        for state_name, symbol in sorted(self._table, key=lambda item: (utf8_key(item[0]), utf8_key(item[1]))):
+            nxt, produced = self._table[(state_name, symbol)]
+            rows.append(
+                (
+                    state_index[state_name],
+                    input_index[symbol],
+                    state_index[nxt],
+                    tuple(output_index[item] for item in produced),
                 )
-        parts = [MAGIC, struct.pack(">H", VERSION), struct.pack(">I", len(states))]
+            )
+        parts = [MAGIC, struct.pack(">H", VERSION), struct.pack(">I", self.version), _pack_str(self.name)]
+        parts.append(struct.pack(">I", len(states)))
         for name in states:
             parts.append(_pack_str(name))
         parts.append(struct.pack(">I", state_index[self.start]))
@@ -128,6 +235,10 @@ class MealyTransducer:
         parts.append(struct.pack(">I", len(outputs)))
         for name in outputs:
             parts.append(_pack_str(name))
+        accept_indices = sorted(state_index[name] for name in self.accepting)
+        parts.append(struct.pack(">I", len(accept_indices)))
+        for index in accept_indices:
+            parts.append(struct.pack(">I", index))
         parts.append(struct.pack(">I", len(rows)))
         for state_i, input_i, next_i, produced in rows:
             parts.append(struct.pack(">I", state_i))
@@ -147,12 +258,13 @@ class MealyTransducer:
         if not isinstance(data, (bytes, bytearray)):
             raise TypeError("encoding must be bytes")
         cursor = _Cursor(bytes(data))
-        magic = cursor.raw(4)
-        if magic != MAGIC:
+        if cursor.raw(4) != MAGIC:
             raise ValueError("not a TTR1 transcriptor encoding")
-        version = cursor.u16()
-        if version != VERSION:
-            raise ValueError(f"unsupported transcriptor version {version}")
+        format_version = cursor.u16()
+        if format_version != VERSION:
+            raise ValueError(f"unsupported transcriptor version {format_version}")
+        map_version = cursor.u32()
+        name = cursor.string(allow_empty=True)
         states = _read_sorted_names(cursor, "state")
         if not states:
             raise ValueError("a transducer needs a start state")
@@ -161,38 +273,51 @@ class MealyTransducer:
             raise ValueError("start index out of range")
         inputs = _read_sorted_names(cursor, "input symbol")
         outputs = _read_sorted_names(cursor, "output symbol")
+        n_accept = cursor.u32()
+        if n_accept > len(states) or n_accept > len(cursor.data) - cursor.i:
+            raise ValueError("truncated transcriptor encoding")
+        accept: list[str] = []
+        previous = -1
+        for _ in range(n_accept):
+            index = cursor.u32()
+            if index >= len(states) or index <= previous:
+                raise ValueError("accepting states are not in canonical order")
+            previous = index
+            accept.append(states[index])
         n_trans = cursor.u32()
-        expected = len(states) * len(inputs)
-        if n_trans != expected:
-            raise ValueError("transition count is not |states| * |input alphabet|")
         if n_trans > len(cursor.data) - cursor.i:
             raise ValueError("truncated transcriptor encoding")
         transitions: list[tuple] = []
-        for state_i in range(len(states)):
-            for input_i in range(len(inputs)):
-                got_state = cursor.u32()
-                got_input = cursor.u32()
-                next_i = cursor.u32()
-                n_out = cursor.u32()
-                if (got_state, got_input) != (state_i, input_i):
-                    raise ValueError("transitions are not in canonical order")
-                if next_i >= len(states):
-                    raise ValueError("next-state index out of range")
-                if n_out > len(cursor.data) - cursor.i:
-                    raise ValueError("truncated transcriptor encoding")
-                produced = []
-                for _ in range(n_out):
-                    out_i = cursor.u32()
-                    if out_i >= len(outputs):
-                        raise ValueError("output index out of range")
-                    produced.append(outputs[out_i])
-                transitions.append((states[state_i], inputs[input_i], states[next_i], tuple(produced)))
+        previous_pair = (-1, -1)
+        for _ in range(n_trans):
+            state_i = cursor.u32()
+            input_i = cursor.u32()
+            next_i = cursor.u32()
+            n_out = cursor.u32()
+            if state_i >= len(states) or input_i >= len(inputs) or next_i >= len(states):
+                raise ValueError("transition index out of range")
+            if (state_i, input_i) <= previous_pair:
+                raise ValueError("transitions are not in canonical order")
+            previous_pair = (state_i, input_i)
+            if n_out > len(cursor.data) - cursor.i:
+                raise ValueError("truncated transcriptor encoding")
+            produced = []
+            for _ in range(n_out):
+                out_i = cursor.u32()
+                if out_i >= len(outputs):
+                    raise ValueError("output index out of range")
+                produced.append(outputs[out_i])
+            transitions.append((states[state_i], inputs[input_i], states[next_i], tuple(produced)))
         cursor.finish()
         return cls(
             input_alphabet=Alphabet(inputs),
             output_alphabet=Alphabet(outputs),
             start=states[start_index],
             transitions=transitions,
+            name=name,
+            version=map_version,
+            states=states,
+            accepting=tuple(accept),
         )
 
     @classmethod
@@ -238,7 +363,7 @@ class _Cursor:
     def u32(self) -> int:
         return struct.unpack(">I", self.raw(4))[0]
 
-    def string(self) -> str:
+    def string(self, allow_empty: bool = False) -> str:
         n = self.u32()
         if n > len(self.data) - self.i:
             raise ValueError("truncated transcriptor encoding")
@@ -247,7 +372,7 @@ class _Cursor:
             text = raw.decode("utf-8")
         except UnicodeDecodeError as exc:
             raise ValueError("name is not utf-8") from exc
-        if text == "":
+        if text == "" and not allow_empty:
             raise ValueError("empty name in encoding")
         return text
 

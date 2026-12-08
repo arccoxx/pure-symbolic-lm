@@ -11,7 +11,8 @@ from __future__ import annotations
 import sys
 from collections.abc import Sequence
 
-from .alphabet import Alphabet, normalize_output, require_name
+from .alphabet import Alphabet, coerce_input, normalize_output, require_name, utf8_key
+from .table import Run
 
 
 class Stack:
@@ -56,11 +57,16 @@ class PushdownTransducer:
         stack_alphabet: Alphabet,
         start: str,
         transitions: Sequence[tuple],
+        *,
+        name: str = "",
     ) -> None:
         if not all(isinstance(alphabet, Alphabet) for alphabet in (input_alphabet, output_alphabet, stack_alphabet)):
             raise TypeError("alphabets must be Alphabet instances")
+        if not isinstance(name, str):
+            raise TypeError("map name must be a str")
         start_name = require_name(start, "start state")
         table: dict[tuple[str, str, str | None], tuple] = {}
+        conflicts: set[tuple[str, str, str | None]] = set()
         for row in transitions:
             if not isinstance(row, tuple) or len(row) != 6:
                 raise ValueError("pushdown transition must have 6 fields")
@@ -75,42 +81,70 @@ class PushdownTransducer:
                 raise ValueError("pop requires a stack top")
             produced = normalize_output(output, output_alphabet)
             key = (state_name, symbol, top_name)
-            if key in table:
-                raise ValueError(
-                    f"deterministic pushdown table already has a transition for {state_name!r} on {symbol!r} with top {top_name!r}"
-                )
-            table[key] = (next_name, parsed, produced)
+            stored = (next_name, parsed, produced)
+            if key in conflicts:
+                continue
+            if key in table and table[key] != stored:
+                del table[key]
+                conflicts.add(key)
+                continue
+            table[key] = stored
+        order = sorted(table, key=lambda item: (utf8_key(item[0]), utf8_key(item[1]), item[2] or ""))
         self.input_alphabet = input_alphabet
         self.output_alphabet = output_alphabet
         self.stack_alphabet = stack_alphabet
         self.start = start_name
+        self.name = name
+        self.version = 1
         self._table = table
+        self._conflicts = conflicts
+        self._ids = {key: f"t{number}" for number, key in enumerate(order)}
 
-    def transduce(self, symbols: Sequence[str]) -> tuple[str, ...]:
-        if isinstance(symbols, str):
-            raise TypeError("pass a sequence of symbol names, not a str")
+    @property
+    def map_label(self) -> str:
+        return f"{self.name}@{self.version}"
+
+    def run(self, symbols: Sequence[str] | str) -> Run:
+        symbols = coerce_input(symbols, self.input_alphabet)
         stack = Stack()
         state = self.start
-        output: list[str] = []
+        emitted: list[str] = []
+        trace: list[dict] = []
         for symbol in symbols:
-            if not isinstance(symbol, str):
-                raise TypeError("symbol name must be a str")
             if symbol not in self.input_alphabet:
-                raise ValueError(f"symbol {symbol!r} is not in the input alphabet")
+                trace.append(self._step(state, symbol, "unknown", "symbol-outside-alphabet", state))
+                return Run("unknown", trace)
             top = stack.peek()
-            try:
-                nxt, op, produced = self._table[(state, symbol, top)]
-            except KeyError:
-                raise LookupError(
-                    f"no pushdown transition for state {state!r} on {symbol!r} with top {top!r}"
-                ) from None
+            key = (state, symbol, top)
+            if key in self._conflicts:
+                trace.append(self._step(state, symbol, "unknown", "conflict", state))
+                return Run("unknown", trace)
+            cell = self._table.get(key)
+            if cell is None:
+                trace.append(self._step(state, symbol, "unknown", "no-transition", state))
+                return Run("unknown", trace)
+            nxt, op, produced = cell
             if op[0] == "push":
                 stack.push(op[1])
             elif op[0] == "pop":
                 stack.pop()
+            trace.append(self._step(state, symbol, produced, self._ids[key], nxt))
+            emitted.extend(produced)
             state = nxt
-            output.extend(produced)
-        return tuple(output)
+        return Run(tuple(emitted), trace)
+
+    def transduce(self, symbols: Sequence[str] | str) -> tuple[str, ...] | str:
+        return self.run(symbols).output
+
+    def _step(self, state: str, symbol: str, output: tuple[str, ...] | str, rule_id: str, nxt: str) -> dict:
+        return {
+            "id": rule_id,
+            "input": symbol,
+            "map": self.map_label,
+            "next": nxt,
+            "output": output,
+            "state": state,
+        }
 
 
 def _parse_top(top: object, stack_alphabet: Alphabet) -> str | None:

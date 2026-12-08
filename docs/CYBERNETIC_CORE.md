@@ -27,7 +27,7 @@ Smith's 3-Lisp (Smith 1982, 1984) makes the tower explicit. A reflective procedu
 
 For this design, the reified table is not an extra sort of magic state. It is `T.to_bytes()` from the vendored encoder, carried on the input like any other string. The transition function has become a value. The machine that reads it is still a transducer, until and unless a later tier is actually built. Context-sensitive and recursively enumerable tiers in the vendored registry raise `NotImplementedError` on purpose. A meta-state does not silently promote the device into those tiers.
 
-What the meta-state buys, at this stage, is the right to write a row whose input is "the current table" and whose output is a sentence about that table. Section 4 is the concrete shape of that sentence.
+What the meta-state buys, at this stage, is the right to write a row whose input is "the current table" and whose output is a sentence about that table. Section 4 is the concrete shape of that sentence. The vendored registry already refuses the two tiers that would pretend otherwise: context-sensitive, which the upstream architecture does not run, and recursively enumerable, which that architecture names as the unrestricted Diophantine tier. Both raise `NotImplementedError`.
 
 ## 2. Is stack depth the same as logical order?
 

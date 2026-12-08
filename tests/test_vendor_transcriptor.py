@@ -105,38 +105,62 @@ class TableTests(unittest.TestCase):
         self.assertEqual(machine.transduce(["b"]), ())
         self.assertEqual(machine.transduce([]), ())
 
-    def test_string_input_is_not_split_into_characters(self):
+    def test_character_string_is_a_sequence_of_symbols(self):
         machine = self._machine()
+        self.assertEqual(machine.transduce("ab"), machine.transduce(["a", "b"]))
+
+    def test_multi_character_alphabet_rejects_a_bare_string(self):
+        machine = TX.MealyTransducer(
+            input_alphabet=TX.Alphabet(["aa", "b"]),
+            output_alphabet=TX.Alphabet(["z"]),
+            start="s",
+            transitions=[("s", "aa", "s", "z"), ("s", "b", "s", "z")],
+        )
         with self.assertRaises(TypeError):
-            machine.transduce("ab")
+            machine.transduce("aab")
 
-    def test_table_is_deterministic(self):
-        with self.assertRaises(ValueError) as caught:
-            TX.MealyTransducer(
-                input_alphabet=TX.Alphabet(["a"]),
-                output_alphabet=TX.Alphabet(["x"]),
-                start="q0",
-                transitions=[
-                    ("q0", "a", "q0", "x"),
-                    ("q0", "a", "q0", "x"),
-                ],
-            )
-        self.assertIn("deterministic", str(caught.exception).lower())
-
-    def test_table_is_total(self):
-        with self.assertRaises(ValueError) as caught:
-            TX.MealyTransducer(
-                input_alphabet=TX.Alphabet(["a", "b"]),
-                output_alphabet=TX.Alphabet(["x"]),
-                start="q0",
-                transitions=[("q0", "a", "q0", "x")],
-            )
-        self.assertIn("missing", str(caught.exception).lower())
-
-    def test_unknown_symbol_is_rejected(self):
-        machine = self._machine()
+    def test_disagreement_abstains_instead_of_picking_a_row(self):
+        machine = TX.MealyTransducer(
+            input_alphabet=TX.Alphabet(["a"]),
+            output_alphabet=TX.Alphabet(["x", "y"]),
+            start="q0",
+            transitions=[
+                ("q0", "a", "q0", "x"),
+                ("q0", "a", "q0", "y"),
+            ],
+        )
+        report = machine.run(["a"])
+        self.assertEqual(report.output, "unknown")
+        self.assertEqual(report.trace[-1]["id"], "conflict")
+        self.assertNotIn(report.output, {("x",), ("y",)})
         with self.assertRaises(ValueError):
-            machine.transduce(["nope"])
+            machine.to_bytes()
+        agreed = TX.MealyTransducer(
+            input_alphabet=TX.Alphabet(["a"]),
+            output_alphabet=TX.Alphabet(["x"]),
+            start="q0",
+            transitions=[("q0", "a", "q0", "x"), ("q0", "a", "q0", "x")],
+        )
+        self.assertEqual(agreed.transduce(["a"]), ("x",))
+
+    def test_missing_transition_is_unknown(self):
+        machine = TX.MealyTransducer(
+            input_alphabet=TX.Alphabet(["a", "b"]),
+            output_alphabet=TX.Alphabet(["x"]),
+            start="q0",
+            transitions=[("q0", "a", "q0", "x")],
+        )
+        report = machine.run(["b"])
+        self.assertEqual(report.output, "unknown")
+        self.assertEqual(report.trace[-1]["id"], "no-transition")
+        self.assertEqual(machine.transduce(["a"]), ("x",))
+
+    def test_symbol_outside_the_alphabet_is_unknown(self):
+        machine = self._machine()
+        report = machine.run(["a", "nope"])
+        self.assertEqual(report.output, "unknown")
+        self.assertEqual(report.trace[-1]["id"], "symbol-outside-alphabet")
+        self.assertNotEqual(report.output, ("x",))
 
     def test_canonical_bytes_ignore_insertion_order(self):
         forward = self._machine("forward")
@@ -174,12 +198,15 @@ class TableTests(unittest.TestCase):
                 b"TTR1",
                 struct.pack(">H", 1),
                 struct.pack(">I", 1),
+                struct.pack(">I", 0),
+                struct.pack(">I", 1),
                 _pack_str("q0"),
                 struct.pack(">I", 0),
                 struct.pack(">I", 1),
                 _pack_str("a"),
                 struct.pack(">I", 1),
                 _pack_str("b"),
+                struct.pack(">I", 0),
                 struct.pack(">I", 1),
                 struct.pack(">I", 0),
                 struct.pack(">I", 0),
@@ -318,22 +345,23 @@ class StackTests(unittest.TestCase):
         self.assertEqual(machine.transduce(["a", "a", "b", "b"]), ("c", "c"))
         self.assertEqual(machine.transduce(["a", "b"]), ("c",))
         self.assertEqual(machine.transduce([]), ())
-        with self.assertRaises(LookupError):
-            machine.transduce(["a", "b", "b"])
+        self.assertEqual(machine.transduce(["a", "b", "b"]), "unknown")
+        self.assertEqual(machine.run(["a", "b", "b"]).trace[-1]["id"], "no-transition")
 
-    def test_pushdown_duplicate_rule_is_rejected(self):
-        with self.assertRaises(ValueError) as caught:
-            TX.PushdownTransducer(
-                input_alphabet=TX.Alphabet(["a"]),
-                output_alphabet=TX.Alphabet(["c"]),
-                stack_alphabet=TX.Alphabet(["X"]),
-                start="q0",
-                transitions=[
-                    ("q0", "a", None, "q0", ("push", "X"), "c"),
-                    ("q0", "a", None, "q0", ("noop",), ""),
-                ],
-            )
-        self.assertIn("deterministic", str(caught.exception).lower())
+    def test_pushdown_disagreement_abstains(self):
+        machine = TX.PushdownTransducer(
+            input_alphabet=TX.Alphabet(["a"]),
+            output_alphabet=TX.Alphabet(["c"]),
+            stack_alphabet=TX.Alphabet(["X"]),
+            start="q0",
+            transitions=[
+                ("q0", "a", None, "q0", ("push", "X"), "c"),
+                ("q0", "a", None, "q0", ("noop",), ""),
+            ],
+        )
+        report = machine.run(["a"])
+        self.assertEqual(report.output, "unknown")
+        self.assertEqual(report.trace[-1]["id"], "conflict")
 
 
 class TierTests(unittest.TestCase):
@@ -390,6 +418,75 @@ class TierTests(unittest.TestCase):
     def test_unknown_tier_is_rejected(self):
         with self.assertRaises(TypeError):
             TX.instantiate("regular")  # type: ignore[arg-type]
+
+    def test_diophantine_name_is_the_refused_enumerable_tier(self):
+        self.assertIs(TX.DIOPHANTINE, TX.Tier.RECURSIVELY_ENUMERABLE)
+        with self.assertRaises(NotImplementedError) as caught:
+            TX.instantiate(TX.DIOPHANTINE)
+        message = str(caught.exception).lower()
+        self.assertIn("diophantine", message)
+        self.assertIn("not implemented", message)
+
+    def test_pushdown_composition_is_not_invented(self):
+        with self.assertRaises(NotImplementedError) as caught:
+            TX.compose_pushdown()
+        self.assertIn("composition", str(caught.exception).lower())
+
+
+class AcceptanceTests(unittest.TestCase):
+    def test_caesar_direct_map_and_wrap(self):
+        plus3 = TX.caesar(3)
+        plus1 = TX.caesar(1)
+        minus2 = TX.caesar(-2)
+        self.assertEqual(plus3.transduce("HELLO"), tuple("KHOOR"))
+        self.assertEqual(minus2.transduce("KHOOR"), tuple("IFMMP"))
+        self.assertEqual(plus1.transduce("HELLO"), tuple("IFMMP"))
+        self.assertEqual(TX.compose(minus2, plus3).transduce("HELLO"), plus1.transduce("HELLO"))
+        self.assertEqual(plus3.transduce("Y"), ("B",))
+        self.assertEqual(minus2.transduce("B"), ("Z",))
+        self.assertEqual(plus1.transduce("Y"), ("Z",))
+        self.assertEqual(TX.compose(plus1, plus3.inverse()).transduce("HELLO"), minus2.transduce("HELLO"))
+        self.assertEqual(minus2.inverse().transduce("IFMMP"), tuple("KHOOR"))
+        refused = minus2.run("KHOOR!")
+        self.assertEqual(refused.output, "unknown")
+        self.assertEqual(refused.trace[-1]["id"], "symbol-outside-alphabet")
+        self.assertEqual(set(refused.trace[0]), {"id", "input", "map", "next", "output", "state"})
+        self.assertEqual(refused.trace[0]["output"], ("I",))
+        self.assertTrue(refused.trace[0]["id"].startswith("t"))
+
+    def test_hex_shift(self):
+        self.assertEqual(TX.hex_shift(1).transduce("4B"), tuple("5C"))
+
+    def test_bounded_caesar_polynomial_matches_the_table(self):
+        for shift in (-2, 1, 3):
+            pairs = TX.bounded_caesar_pairs(shift)
+            self.assertEqual(len(pairs), 26)
+            machine = TX.caesar(shift)
+            for x, y in pairs:
+                letter = chr(ord("A") + x)
+                self.assertEqual(machine.transduce(letter), (chr(ord("A") + y),))
+        with self.assertRaises(ValueError):
+            TX.bounded_caesar_pairs(26)
+
+    def test_brackets_past_a_fixed_depth_are_refused(self):
+        regular = TX.depth_bounded_brackets(1)
+        stacked = TX.nested_brackets()
+        self.assertEqual(regular.transduce("()"), ("x",))
+        self.assertEqual(regular.transduce("(())"), "unknown")
+        self.assertEqual(regular.run("(())").trace[-1]["id"], "no-transition")
+        self.assertEqual(stacked.transduce("(())"), ("x", "x"))
+        self.assertEqual(stacked.transduce("((()))"), ("x", "x", "x"))
+
+    def test_erasing_map_has_no_invented_inverse(self):
+        machine = TX.MealyTransducer(
+            input_alphabet=TX.Alphabet(["a"]),
+            output_alphabet=TX.Alphabet(["x"]),
+            start="q0",
+            transitions=[("q0", "a", "q0", "")],
+        )
+        with self.assertRaises(ValueError) as caught:
+            machine.inverse()
+        self.assertIn("no inverse", str(caught.exception).lower())
 
 
 class IsolationTests(unittest.TestCase):

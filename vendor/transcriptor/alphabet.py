@@ -7,7 +7,7 @@ maximum. Two constructions of the same name return the same Symbol object.
 from __future__ import annotations
 
 import sys
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 
 class Symbol:
@@ -114,3 +114,26 @@ def normalize_output(output: object, alphabet: Alphabet) -> tuple[str, ...]:
 
 def utf8_key(name: str) -> bytes:
     return name.encode("utf-8")
+
+
+def coerce_input(symbols: object, alphabet: Alphabet) -> tuple[str, ...]:
+    """Turn a caller value into a tuple of symbol names.
+
+    A str is a sequence of characters when every alphabet symbol is one
+    character long. That is the Caesar and hex case. A str is rejected when
+    any symbol is longer than one character, because splitting it would guess
+    a segmentation. A list or tuple is always a sequence of whole names.
+    """
+
+    if isinstance(symbols, str):
+        if any(len(sym.name) != 1 for sym in alphabet.symbols):
+            raise TypeError("pass a sequence of symbol names, not a str")
+        return tuple(symbols)
+    if isinstance(symbols, (bytes, bytearray)) or not isinstance(symbols, Sequence):
+        raise TypeError("pass a sequence of symbol names")
+    names: list[str] = []
+    for symbol in symbols:
+        if not isinstance(symbol, str):
+            raise TypeError("symbol name must be a str")
+        names.append(symbol)
+    return tuple(names)
