@@ -109,6 +109,81 @@ Math-layer tier accuracy 1.000 (13/13 labeled sentences). Latency p50 0.046 ms, 
 Stress cybernetic passed 21/24. First failure level 3 (silent: `honest` -> `HH W AH N S T`).
 Tasks in the held-out table: spelling-to-sound, word-composition, phrasebook, ontology.
 
+## 2026-12-08T23:17:53Z cybernetic core and math layer
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. No GPU was used. ARM CI (`ubuntu-24.04-arm`, device tag `arm-cpu`) has not produced a row in this log. Those numbers were not run. This machine is not a Raspberry Pi.
+
+The cybernetic core is the comparison mode reported beside symbolic. It has 0 learned float parameters. Fitted table 52694 bytes, 3 accepted adjustments, halt `budget_exhausted`. Training residual 476 -> 454. The MLP baseline stays runnable (`pslm/baselines/mlp.py`); its earlier rows stay in the log as frozen history.
+
+Symbolic exact 0.852 partial 0.950. Cybernetic minus symbolic exact -0.019 partial -0.005. Cybernetic does not beat 0.852 exact / 0.950 partial. This run measured exact 0.833 and partial 0.945.
+
+Held-out v2 exact accuracy by task:
+
+| mode | spelling-to-sound | word-composition | phrasebook | ontology |
+| --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.667 | 1.000 | 1.000 | 1.000 |
+| cybernetic | 0.625 | 1.000 | 1.000 | 1.000 |
+| symbolic+time_neurons | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+continuum | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+hyperfields | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+transformer | 0.667 | 1.000 | 1.000 | 1.000 |
+| mlp | 0.042 | 0.000 | 0.375 | 0.100 |
+| tiny_transformer |  |  |  |  |
+| retrieval | 0.042 | 0.000 | 1.000 | 1.000 |
+| self_supervised | 0.000 | 0.000 | 0.500 | 0.400 |
+| cybernetic_reservoir | 0.000 | 1.000 | 0.750 | 1.000 |
+
+| utc | mode | exact | partial | g2p sim | vs symbolic exact | vs cybernetic | learned | fitted bytes | adjustments | halt | p50 ms | p95 ms | tok/s | peak RSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 2026-12-08T23:17:53Z | torch_runtime |  |  |  |  |  | 0 |  |  |  |  |  |  | 18132992 |
+| 2026-12-08T23:17:53Z | symbolic | 0.852 | 0.950 | 0.887 | 0.000 | 0.019 | 0 |  |  |  | 0.007 | 1.172 | 6441.2 | 39124992 |
+| 2026-12-08T23:17:53Z | cybernetic | 0.833 | 0.945 | 0.876 | -0.019 | 0.000 | 0 | 52694 | 3 | budget_exhausted | 0.008 | 0.355 | 22596.2 | 41512960 |
+| 2026-12-08T23:17:53Z | symbolic+time_neurons | 0.778 | 0.911 | 0.799 | -0.074 | -0.056 | 20 |  |  |  | 0.175 | 1.416 | 4498.9 | 49242112 |
+| 2026-12-08T23:17:53Z | symbolic+continuum | 0.778 | 0.911 | 0.799 | -0.074 | -0.056 | 25 |  |  |  | 0.226 | 1.448 | 4087.6 | 48914432 |
+| 2026-12-08T23:17:53Z | symbolic+hyperfields | 0.778 | 0.911 | 0.799 | -0.074 | -0.056 | 72 |  |  |  | 0.218 | 1.420 | 4275.8 | 48939008 |
+| 2026-12-08T23:17:53Z | symbolic+transformer | 0.852 | 0.950 | 0.887 | 0.000 | 0.019 | 1328 |  |  |  | 0.056 | 1.887 | 4431.0 | 49156096 |
+| 2026-12-08T23:17:53Z | mlp | 0.093 | 0.300 | 0.472 | -0.759 | -0.741 | 7605 |  |  |  | 0.344 | 2.486 | 4479.6 | 39297024 |
+| 2026-12-08T23:17:53Z | tiny_transformer |  |  |  |  |  | 0 |  |  |  |  |  |  | 39313408 |
+| 2026-12-08T23:17:53Z | retrieval | 0.352 | 0.543 | 0.472 | -0.500 | -0.481 | 5853 |  |  |  | 0.338 | 2.510 | 4677.5 | 39358464 |
+| 2026-12-08T23:17:53Z | math | 1.000 |  |  |  |  | 0 |  |  |  | 0.054 | 445.686 | 15.5 | 28192768 |
+| 2026-12-08T23:17:53Z | self_supervised | 0.148 | 0.190 | 0.094 | -0.704 | -0.685 | 0 | 141516 |  |  | 0.001 | 0.002 | 103.7 | 53530624 |
+| 2026-12-08T23:17:53Z | cybernetic_reservoir | 0.519 | 0.548 | 0.066 | -0.333 | -0.315 | 7961 | 231918 | 7961 | fixed_point | 0.075 | 1.436 | 3581.3 | 82120704 |
+
+Math-layer tier accuracy 1.000 (13/13 labeled sentences). Latency p50 0.054 ms, p95 445.686 ms.
+Stress cybernetic passed 21/24. First failure level 3 (silent: `honest` -> `HH W AH N S T`).
+Tasks in the held-out table: spelling-to-sound, word-composition, phrasebook, ontology.
+
+## 2026-12-08T23:17:53Z reservoir core
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. The reservoir is an integer echo-state map: fixed random weights, saturation, and a rational spectral-radius scale. Only the readout is trained, by the residual loop in `pslm.selfsup`.
+
+Mode `cybernetic` is the v1 discrete core. Alias `cybernetic_v1` (`CyberneticV1` is `CyberneticCore`, and `--mode cybernetic_v1` runs that scorer). Old rows keep the label `cybernetic`. This section prints that row as `cybernetic_v1`. The new mode is `cybernetic_reservoir`. MLP implementation: NumPy fallback. Tiny transformer: skipped (torch not installed (ModuleNotFoundError)).
+
+The reservoir loses to symbolic on exact accuracy (0.519 vs 0.852). Partial credit is lower (0.548 vs 0.950). The readout committed on 26 of 54 held-out items. Abstention keeps the symbolic answer.
+
+Held-out v2, headline reservoir (size 32, density 1/5, spectral radius 4/5, seed 1). Reservoir sha256 `52e530d98673c795684b0974d4c748194dc0a1fcf3fb39965de9ed475568d890`. Fixed reservoir 3251 bytes, 320 frozen edges. Learned readout parameters 7961 (231918 bytes). Halt `fixed_point`. Train next-symbol accuracy 0.378, witness next-symbol accuracy 0.256, gap 0.122. Witness rotation 2, count 300.
+
+Stress passed 14/24. First failure: level 1 typo `happyness` -> `happy+ness` (ok).
+
+| mode | exact | partial | g2p sim | spelling-to-sound | word-composition | phrasebook | ontology | learned | reservoir units | table bytes | reservoir bytes | halt | witness acc | train acc | gap | stress | p50 ms | p95 ms | tok/s | peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.852 | 0.950 | 0.887 | 0.667 | 1.000 | 1.000 | 1.000 | 0 |  |  |  |  |  |  |  |  | 0.007 | 1.172 | 6441.2 | 39124992 |
+| cybernetic_v1 | 0.833 | 0.945 | 0.876 | 0.625 | 1.000 | 1.000 | 1.000 | 0 |  | 52694 |  | budget_exhausted |  |  |  |  | 0.008 | 0.355 | 22596.2 | 41512960 |
+| cybernetic_reservoir | 0.519 | 0.548 | 0.066 | 0.000 | 1.000 | 0.750 | 1.000 | 7961 | 32 | 231918 | 3251 | fixed_point | 0.256 | 0.378 | 0.122 | 14/24 | 0.075 | 1.436 | 3581.3 | 82120704 |
+| self_supervised | 0.148 | 0.190 | 0.094 | 0.000 | 0.000 | 0.500 | 0.400 | 0 |  | 141516 |  | fixed_point | 0.318 | 0.397 | 0.079 | level 1 homograph `homograph-1-lead` | 0.001 | 0.002 | 103.7 | 53530624 |
+| mlp | 0.093 | 0.300 | 0.472 | 0.042 | 0.000 | 0.375 | 0.100 | 7605 |  |  |  |  |  |  |  |  | 0.344 | 2.486 | 4479.6 | 39297024 |
+| tiny_transformer |  |  |  |  |  |  |  | 0 |  |  |  |  |  |  |  |  |  |  |  | 39313408 |
+
+Self-supervised learned parameters on this run: 0. Cybernetic v1 fitted table 52694 bytes, halt `budget_exhausted`.
+
+Sweep rows were fixed before the run. The headline is sweep 0. A higher sweep score is reported and is not promoted.
+
+| sweep | size | density | radius | seed | exact | partial | g2p sim | learned | units | halt | witness acc | train acc | gap | stress | reservoir sha256 |
+| ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | --- | --- |
+| 0 | 32 | 1/5 | 4/5 | 1 | 0.519 | 0.548 | 0.066 | 7961 | 32 | fixed_point | 0.256 | 0.378 | 0.122 | 14/24 | `52e530d98673c795684b0974d4c748194dc0a1fcf3fb39965de9ed475568d890` |
+| 1 | 16 | 1/5 | 4/5 | 1 | 0.481 | 0.506 | 0.056 | 3791 | 16 | fixed_point | 0.260 | 0.317 | 0.057 | 12/24 | `b3299b1c29bb6ec68e9305b289d52cc5bae46986676fac76e371450bd2e5916a` |
+| 2 | 32 | 1/5 | 4/5 | 2 | 0.519 | 0.568 | 0.112 | 7842 | 32 | fixed_point | 0.264 | 0.380 | 0.116 | 14/24 | `3d853633560a1917b1d1ece432fc18b9ba4a5828a66d6c23c49fd00ed9733eee` |
+
 ## 2026-12-08T23:18:37Z reservoir cybernetic core and math layer
 
 CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. No GPU was used. ARM CI (`ubuntu-24.04-arm`, device tag `arm-cpu`) has not produced a row in this log. Those numbers were not run. This machine is not a Raspberry Pi.

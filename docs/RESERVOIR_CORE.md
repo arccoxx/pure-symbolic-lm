@@ -67,3 +67,7 @@ Modes: `cybernetic_reservoir` (size 48, seed 0), `cybernetic_reservoir_n32_s0`, 
 ## What this does not claim
 
 The reservoir is not a hypercomputer and it is not a Gödel machine. Agreement with a finite probe is agreement with that probe. The modular bound is the clip, not an oracle. If the held-out score loses to the symbolic core, the benchmark section says that in those words.
+
+## 2026-12-08 merge with the earlier reservoir
+
+PR #10 merged another integer reservoir first (commit `9aa64eb`, annotated tag `pre-merge-2026-12-08-reservoir` at `678830d`). That tag was not moved. Its benchmark block is `2026-12-08T23:17:53Z` and stays in `benchmarks/results.jsonl` ahead of this branch's `2026-12-08T23:18:37Z` block. In the earlier block, mode `cybernetic` is the explicit table (exact 0.833), and `cybernetic_reservoir` is that other readout (exact 0.519 on the headline row). Those lines were not rewritten. From this merge, `cybernetic` aliases the reservoir in this document.

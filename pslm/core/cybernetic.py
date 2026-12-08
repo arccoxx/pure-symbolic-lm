@@ -679,3 +679,7 @@ def apply_cybernetic(core_result: dict, task: str, text: str, engine) -> dict:
     if fitted is None:
         return core_result
     return fitted.answer(engine, task, text)
+
+
+# Historical explicit rule table. Benchmark mode cybernetic_v1 runs this class.
+CyberneticV1 = CyberneticCore
