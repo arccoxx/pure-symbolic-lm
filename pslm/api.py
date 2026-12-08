@@ -26,6 +26,7 @@ def answer(task: str, text: str, settings: Settings | None = None) -> dict:
         and not current.math_layer_enabled
         and not current.neural_layer_enabled
         and not current.self_supervised_enabled
+        and not current.hybrid_matrix_enabled
     ):
         return core
     result = core
@@ -49,4 +50,8 @@ def answer(task: str, text: str, settings: Settings | None = None) -> dict:
         from pslm.selfsup.runtime import attach
 
         result = attach(result, core)
+    if current.hybrid_matrix_enabled:
+        from pslm.hybrid_matrix import shell
+
+        result = shell(result, core)
     return result

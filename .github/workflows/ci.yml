@@ -29,6 +29,8 @@ jobs:
           python-version: "3.12"
       - name: Install benchmark extras
         run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd xz-utils
           python -m pip install --upgrade pip
           python -m pip install -e ".[bench]"
           python -m pip install torch || echo "torch wheel unavailable on this runner; tiny transformer will be marked skipped"

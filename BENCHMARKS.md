@@ -267,3 +267,37 @@ Held-out v2 exact accuracy by task:
 
 Sweep seeds and sizes were fixed in `pslm/reservoir/spec.py` before this measurement. Every sweep row is listed.
 Tasks: spelling-to-sound, word-composition, phrasebook, ontology.
+
+## 2026-12-08T23:49:57Z hybridization matrix
+
+Run command: `python3 -m pslm.hybrid_matrix --append --repeats 2 --device-tag x86-cpu`. Code commit `d701c450c00a86a9b71081da1fe42e423c6f8abf`. UTC `2026-12-08T23:49:57Z`.
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. Torch 2.15.0+cpu is installed. Neural matmul backend `torch` on CPU. The NumPy fallback was not used. The tiny transformer ran (45873 parameters) and scored exact 0.000.
+One process scored every matrix mode after a single fit, so `peak RSS` is the process high-water mark and is monotonic. `VmRSS` is the resident set after that mode's timed pass.
+Held-out v2 exact match and token partial credit. Stress is the frozen stress file, scored with the correction fixture.
+The reservoir core loses to the symbolic core on exact accuracy (0.574 vs 0.852). Partial credit is 0.606 vs 0.950. The meta-router does not beat 0.852 exact. This run measured exact 0.833 and partial 0.945.
+Naive field baselines, still runnable: `mlp`, `tiny_transformer`, `cybernetic_v1`. MLP exact 0.093, tiny transformer exact 0.000, cybernetic_v1 exact 0.833.
+
+Router choices on held-out v2: cybernetic_v1 24, symbolic 30
+
+| mode | exact | partial | spelling | composition | phrasebook | ontology | stress | p50 ms | p95 ms | tok/s | learned | table bytes | peak RSS | VmRSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| symbolic | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.010 | 1.410 | 5365.6 | 0 | 0 | 441577472 | 439361536 |
+| mlp | 0.093 | 0.300 | 0.042 | 0.000 | 0.375 | 0.100 | 4/24 first homograph-1-lead L1 homograph `lead` -> `L EH AA D` | 0.389 | 3.649 | 2567.4 | 7605 | 0 | 441577472 | 439361536 |
+| symbolic+mlp:abstain | 0.778 | 0.876 | 0.667 | 1.000 | 0.875 | 0.700 | 18/24 first typo-1-happyness L1 typo `happyness` -> `ness+ness+ness+ness+ness+ness` | 0.078 | 1.313 | 5790.0 | 7605 | 0 | 441577472 | 439361536 |
+| symbolic+mlp:confidence | 0.778 | 0.876 | 0.667 | 1.000 | 0.875 | 0.700 | 18/24 first typo-1-happyness L1 typo `happyness` -> `ness+ness+ness+ness+ness+ness` | 0.082 | 3.272 | 3565.1 | 7605 | 0 | 441577472 | 439361536 |
+| tiny_transformer | 0.000 | 0.026 | 0.000 | 0.000 | 0.000 | 0.000 | 2/24 first homograph-1-lead L1 homograph `lead` -> `M` | 0.230 | 1.551 | 2367.1 | 45873 | 0 | 441577472 | 439361536 |
+| symbolic+tiny_transformer:abstain | 0.704 | 0.802 | 0.667 | 1.000 | 0.500 | 0.600 | 16/24 first typo-1-happyness L1 typo `happyness` -> `re` | 0.221 | 1.295 | 5927.1 | 45873 | 0 | 441577472 | 439361536 |
+| symbolic+tiny_transformer:confidence | 0.704 | 0.802 | 0.667 | 1.000 | 0.500 | 0.600 | 16/24 first typo-1-happyness L1 typo `happyness` -> `re` | 0.222 | 2.215 | 4371.5 | 45873 | 0 | 441577472 | 439361536 |
+| cybernetic_v1 | 0.833 | 0.945 | 0.625 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.014 | 1.616 | 4594.0 | 0 | 52694 | 441577472 | 439361536 |
+| symbolic+cybernetic_v1:defer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.012 | 1.258 | 5835.6 | 0 | 52694 | 441577472 | 439361536 |
+| cybernetic_reservoir | 0.574 | 0.606 | 0.042 | 1.000 | 1.000 | 1.000 | 17/24 first ough-2-through L2 ough `through` -> `P` | 4.207 | 13.904 | 240.4 | 24392 | 767137 | 441577472 | 439361536 |
+| symbolic+cybernetic_reservoir:replace | 0.574 | 0.606 | 0.042 | 1.000 | 1.000 | 1.000 | 17/24 first ough-2-through L2 ough `through` -> `P` | 4.063 | 9.270 | 277.1 | 24392 | 767137 | 441577472 | 439373824 |
+| symbolic+cybernetic_reservoir:defer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.012 | 1.259 | 6011.0 | 24392 | 767137 | 441577472 | 439373824 |
+| self_supervised | 0.148 | 0.190 | 0.000 | 0.000 | 0.500 | 0.400 | 6/24 first homograph-1-lead L1 homograph `lead` -> `S T` | 0.010 | 1.260 | 3503.6 | 0 | 141516 | 441577472 | 439373824 |
+| symbolic+time_neurons | 0.778 | 0.911 | 0.500 | 1.000 | 1.000 | 1.000 | 20/24 first ough-2-tough L2 ough `tough` -> `T AW` | 0.142 | 1.402 | 4810.9 | 20 | 0 | 441577472 | 439373824 |
+| symbolic+continuum | 0.778 | 0.911 | 0.500 | 1.000 | 1.000 | 1.000 | 20/24 first ough-2-tough L2 ough `tough` -> `T AW` | 0.173 | 1.356 | 4323.9 | 25 | 0 | 441577472 | 439373824 |
+| symbolic+hyperfields | 0.778 | 0.911 | 0.500 | 1.000 | 1.000 | 1.000 | 20/24 first ough-2-tough L2 ough `tough` -> `T AW` | 0.201 | 1.349 | 4551.2 | 72 | 0 | 441577472 | 439373824 |
+| symbolic+transformer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.014 | 1.897 | 4609.6 | 1328 | 0 | 441577472 | 439373824 |
+| retrieval | 0.352 | 0.543 | 0.042 | 0.000 | 1.000 | 1.000 | 6/24 first homograph-1-lead L1 homograph `lead` -> `L EH AA D` | 0.340 | 3.216 | 2984.3 | 5853 | 0 | 441577472 | 439373824 |
+| meta_router | 0.833 | 0.945 | 0.625 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.019 | 3.326 | 2468.7 | 85174 | 962352 | 441577472 | 439373824 |
