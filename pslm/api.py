@@ -18,8 +18,15 @@ def engine() -> Engine:
 def answer(task: str, text: str, settings: Settings | None = None) -> dict:
     current = settings or Settings()
     core = engine().answer(task, text)
-    if not current.neural_layer_enabled:
+    if not current.neural_layer_enabled and not current.self_supervised_enabled:
         return core
-    from pslm.neural.layer import apply_neural
+    result = core
+    if current.neural_layer_enabled:
+        from pslm.neural.layer import apply_neural
 
-    return apply_neural(core, current.substrate, current.device)
+        result = apply_neural(core, current.substrate, current.device)
+    if current.self_supervised_enabled:
+        from pslm.selfsup.runtime import attach
+
+        result = attach(result, core)
+    return result

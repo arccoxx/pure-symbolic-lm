@@ -10,6 +10,9 @@ from dataclasses import dataclass
 class Settings:
     # Default off. The core never reads this flag.
     neural_layer_enabled: bool = False
+    # Default off. The core never reads this flag. Self-supervised fitting
+    # lives in pslm.selfsup and is not a neural substrate.
+    self_supervised_enabled: bool = False
     substrate: str = "time_neurons"
     device: str = "auto"
 

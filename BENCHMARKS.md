@@ -42,6 +42,7 @@ DistilGPT2 is not downloaded.
 | 2026-12-08T19:27:14Z | v2 | mlp | 0.093 | 0.300 | 0.472 | +0.000 | 7605 | 0.309 | 4681.4 | 258445312 | 21389312 |  |
 | 2026-12-08T19:27:14Z | v2 | tiny_transformer | 0.000 | 0.026 | 0.017 | -0.093 | 45873 | 0.161 | 9001.8 | 397451264 | 160395264 |  |
 | 2026-12-08T19:27:14Z | v2 | retrieval | 0.352 | 0.543 | 0.472 | +0.259 | 5853 | 0.389 | 4572.6 | 258584576 | 21528576 |  |
+| 2026-12-08T20:29:44Z | v2 | self_supervised | 0.148 | 0.190 | 0.094 | +0.056 | 0 | 0.001 | 109.7 | 53379072 |  |  |
 
 ## Superseded runs
 
@@ -51,4 +52,10 @@ DistilGPT2 is not downloaded.
 
 | device tag | machine | modes | best symbolic tok/s | MLP tok/s |
 | --- | --- | --- | ---: | ---: |
-| x86-cpu | x86_64 | 28 | 51585.96426604027 | 57859.684729697525 |
+| x86-cpu | x86_64 | 29 | 51585.96426604027 | 57859.684729697525 |
+
+## Self-supervised runs
+
+### 2026-12-08T20:29:44Z
+
+Self-supervised mode on held-out v2. The frozen symbolic rows above are unchanged. Halt `fixed_point`. Accepted adjustments 5412. Learned float parameters 0. Fitted table 141516 bytes. Witness next-symbol accuracy 0.32475598935226263. Train next-symbol accuracy 0.3971334819217434. Train-witness residual gap 0.07237749256948078. Stress first failure: {'family': 'homograph', 'id': 'homograph-1-lead', 'level': 1}. CPU Intel(R) Xeon(R) Processor.
