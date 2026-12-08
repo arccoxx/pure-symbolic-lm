@@ -2,6 +2,8 @@
 
 A pure symbolic language model. The core has no learned parameters. Letters, phoneme rules, morphology, a phrasebook, definitions, short descriptions, and a ConceptNet-style graph are explicit data. The same input produces the same canonical JSON, and every answer carries the rule, entry, or edge that fired. If nothing fires, the output is the string `unknown`.
 
+The finite-state transducer layer is [transcriptor](https://github.com/arccoxx/transcriptor); this repository only consumes it ([docs/TRANSCRIPTOR.md](docs/TRANSCRIPTOR.md)).
+
 ## One command
 
 ```bash
