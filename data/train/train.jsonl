@@ -1,0 +1,52 @@
+{"gold":"M AE P","id":"g2p-map","input":"map","task":"spelling-to-sound"}
+{"gold":"K AH P","id":"g2p-cup","input":"cup","task":"spelling-to-sound"}
+{"gold":"B ER D","id":"g2p-bird","input":"bird","task":"spelling-to-sound"}
+{"gold":"T R EY N","id":"g2p-train","input":"train","task":"spelling-to-sound"}
+{"gold":"G AA R D EH N","id":"g2p-garden","input":"garden","task":"spelling-to-sound"}
+{"gold":"L EH T T ER","id":"g2p-letter","input":"letter","task":"spelling-to-sound"}
+{"gold":"W IH N D AW","id":"g2p-window","input":"window","task":"spelling-to-sound"}
+{"gold":"M AA R K EH T","id":"g2p-market","input":"market","task":"spelling-to-sound"}
+{"gold":"S IH L V ER","id":"g2p-silver","input":"silver","task":"spelling-to-sound"}
+{"gold":"Y EH L OW","id":"g2p-yellow","input":"yellow","task":"spelling-to-sound"}
+{"gold":"P ER P AX L","id":"g2p-purple","input":"purple","task":"spelling-to-sound"}
+{"gold":"AO R EY N JH","id":"g2p-orange","input":"orange","task":"spelling-to-sound"}
+{"gold":"S ER K AX L","id":"g2p-circle","input":"circle","task":"spelling-to-sound"}
+{"gold":"S K W AO R","id":"g2p-square","input":"square","task":"spelling-to-sound"}
+{"gold":"B R IH D JH","id":"g2p-bridge","input":"bridge","task":"spelling-to-sound"}
+{"gold":"K AE S T AX L","id":"g2p-castle","input":"castle","task":"spelling-to-sound"}
+{"gold":"F AA R M ER","id":"g2p-farmer","input":"farmer","task":"spelling-to-sound"}
+{"gold":"W IH N T ER","id":"g2p-winter","input":"winter","task":"spelling-to-sound"}
+{"gold":"S AH M M ER","id":"g2p-summer","input":"summer","task":"spelling-to-sound"}
+{"gold":"S P R IH N G","id":"g2p-spring","input":"spring","task":"spelling-to-sound"}
+{"gold":"M AH DH ER","id":"g2p-mother","input":"mother","task":"spelling-to-sound"}
+{"gold":"F AE DH ER","id":"g2p-father","input":"father","task":"spelling-to-sound"}
+{"gold":"S IH S T ER","id":"g2p-sister","input":"sister","task":"spelling-to-sound"}
+{"gold":"B R AH DH ER","id":"g2p-brother","input":"brother","task":"spelling-to-sound"}
+{"gold":"un+clean","id":"morph-unclean","input":"unclean","task":"word-composition"}
+{"gold":"clean+ing","id":"morph-cleaning","input":"cleaning","task":"word-composition"}
+{"gold":"clean+ness","id":"morph-cleanness","input":"cleanness","task":"word-composition"}
+{"gold":"re+clean","id":"morph-reclean","input":"reclean","task":"word-composition"}
+{"gold":"un+clear","id":"morph-unclear","input":"unclear","task":"word-composition"}
+{"gold":"clear+ing","id":"morph-clearing","input":"clearing","task":"word-composition"}
+{"gold":"clear+ness","id":"morph-clearness","input":"clearness","task":"word-composition"}
+{"gold":"re+clear","id":"morph-reclear","input":"reclear","task":"word-composition"}
+{"gold":"un+close","id":"morph-unclose","input":"unclose","task":"word-composition"}
+{"gold":"close+ing","id":"morph-closeing","input":"closeing","task":"word-composition"}
+{"gold":"close+ness","id":"morph-closeness","input":"closeness","task":"word-composition"}
+{"gold":"re+close","id":"morph-reclose","input":"reclose","task":"word-composition"}
+{"gold":"un+cold","id":"morph-uncold","input":"uncold","task":"word-composition"}
+{"gold":"cold+ing","id":"morph-colding","input":"colding","task":"word-composition"}
+{"gold":"cold+ness","id":"morph-coldness","input":"coldness","task":"word-composition"}
+{"gold":"re+cold","id":"morph-recold","input":"recold","task":"word-composition"}
+{"gold":"a farewell used at night","id":"phr-good night","input":"good night","task":"phrasebook"}
+{"gold":"a polite interruption or apology","id":"phr-excuse me","input":"excuse me","task":"phrasebook"}
+{"gold":"a request for a price","id":"phr-how much does this cost","input":"how much does this cost","task":"phrasebook"}
+{"gold":"a request for the check","id":"phr-the bill please","input":"the bill please","task":"phrasebook"}
+{"gold":"leader|thieves","id":"onto-aaron RelatedTo","input":"aaron RelatedTo","task":"ontology"}
+{"gold":"desert|exercise|follow|freedom|interest|right|surrender|title","id":"onto-abandon RelatedTo","input":"abandon RelatedTo","task":"ontology"}
+{"gold":"abandon|extremely|vice","id":"onto-abandoned RelatedTo","input":"abandoned RelatedTo","task":"ontology"}
+{"gold":"quality","id":"onto-ability IsA","input":"ability IsA","task":"ontology"}
+{"gold":"able|address|can|capable|condition|do|function|skill|special","id":"onto-ability RelatedTo","input":"ability RelatedTo","task":"ontology"}
+{"gold":"ability|being|can|cannot|capable|do|doing|done|good|healthy|intelligence|knowledge|legal|name|permit|prevent|ready|rich|say|skill|willing|worthy","id":"onto-able RelatedTo","input":"able RelatedTo","task":"ontology"}
+{"gold":"almost|around|concern|concerned|description|immediate|mary|movie|near|nearly|neighborhood|planning|regarding|round|something|sort|subject","id":"onto-about RelatedTo","input":"about RelatedTo","task":"ontology"}
+{"gold":"section","id":"onto-above IsA","input":"above IsA","task":"ontology"}

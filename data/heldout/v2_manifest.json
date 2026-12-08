@@ -1,0 +1,7 @@
+{
+  "cmudict_sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+  "heldout_g2p": 24,
+  "heldout_sha256": "1d4003fe0ce6a1308bb52237ed39daae7d049fd8637958d85cfb14d1aeceb275",
+  "mapping": "data/phoneme_map.json",
+  "train_rows": 360
+}

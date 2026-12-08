@@ -1,0 +1,19 @@
+{
+  "independent_source": "CMU Pronouncing Dictionary, cmudict.dict primary entries",
+  "source_url": "https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict",
+  "target_alphabet": "NRL / Elovitz 1976 symbols used by pslm.core.phonemes",
+  "rules": [
+    "Ignore WORD(2) alternate lines. The first entry is the only gold.",
+    "Strip a trailing stress digit 0, 1, or 2. Example: AE1 -> AE.",
+    "AH0 (unstressed schwa) -> AX. AH1 and AH2 stay AH.",
+    "NG -> NX, because the NRL table writes the velar nasal as NX.",
+    "All other ARPABET bases are copied unchanged."
+  ],
+  "examples": {
+    "AE1": "AE",
+    "AH0": "AX",
+    "AH1": "AH",
+    "NG": "NX",
+    "F OW1 N": "F OW N"
+  }
+}

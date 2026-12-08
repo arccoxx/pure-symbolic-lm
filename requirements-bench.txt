@@ -1,0 +1,3 @@
+numpy>=1.26
+# torch is optional and platform-specific. CI installs the CPU wheel separately.
+# transformers is optional. The default bench skips distilgpt2 when it is absent.

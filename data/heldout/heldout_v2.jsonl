@@ -1,0 +1,54 @@
+{"gold":"K AE T","id":"g2p-cat","input":"cat","task":"spelling-to-sound"}
+{"gold":"D AO G","id":"g2p-dog","input":"dog","task":"spelling-to-sound"}
+{"gold":"F IH SH","id":"g2p-fish","input":"fish","task":"spelling-to-sound"}
+{"gold":"SH IH P","id":"g2p-ship","input":"ship","task":"spelling-to-sound"}
+{"gold":"F OW N","id":"g2p-phone","input":"phone","task":"spelling-to-sound"}
+{"gold":"L AY T","id":"g2p-light","input":"light","task":"spelling-to-sound"}
+{"gold":"HH AW S","id":"g2p-house","input":"house","task":"spelling-to-sound"}
+{"gold":"W AO T ER","id":"g2p-water","input":"water","task":"spelling-to-sound"}
+{"gold":"G R IY N","id":"g2p-green","input":"green","task":"spelling-to-sound"}
+{"gold":"B L AE K","id":"g2p-black","input":"black","task":"spelling-to-sound"}
+{"gold":"S M AO L","id":"g2p-small","input":"small","task":"spelling-to-sound"}
+{"gold":"K W IH K","id":"g2p-quick","input":"quick","task":"spelling-to-sound"}
+{"gold":"B R AW N","id":"g2p-brown","input":"brown","task":"spelling-to-sound"}
+{"gold":"T R IY","id":"g2p-tree","input":"tree","task":"spelling-to-sound"}
+{"gold":"B UH K","id":"g2p-book","input":"book","task":"spelling-to-sound"}
+{"gold":"HH AE P IY","id":"g2p-happy","input":"happy","task":"spelling-to-sound"}
+{"gold":"M Y UW Z IH K","id":"g2p-music","input":"music","task":"spelling-to-sound"}
+{"gold":"R IH V ER","id":"g2p-river","input":"river","task":"spelling-to-sound"}
+{"gold":"B R EH D","id":"g2p-bread","input":"bread","task":"spelling-to-sound"}
+{"gold":"CH EH R","id":"g2p-chair","input":"chair","task":"spelling-to-sound"}
+{"gold":"HH AO R S","id":"g2p-horse","input":"horse","task":"spelling-to-sound"}
+{"gold":"K L AW D","id":"g2p-cloud","input":"cloud","task":"spelling-to-sound"}
+{"gold":"S T OW N","id":"g2p-stone","input":"stone","task":"spelling-to-sound"}
+{"gold":"S K UW L","id":"g2p-school","input":"school","task":"spelling-to-sound"}
+{"gold":"un+big","id":"morph-unbig","input":"unbig","task":"word-composition"}
+{"gold":"big+ing","id":"morph-biging","input":"biging","task":"word-composition"}
+{"gold":"big+ness","id":"morph-bigness","input":"bigness","task":"word-composition"}
+{"gold":"re+big","id":"morph-rebig","input":"rebig","task":"word-composition"}
+{"gold":"un+call","id":"morph-uncall","input":"uncall","task":"word-composition"}
+{"gold":"call+ing","id":"morph-calling","input":"calling","task":"word-composition"}
+{"gold":"call+ness","id":"morph-callness","input":"callness","task":"word-composition"}
+{"gold":"re+call","id":"morph-recall","input":"recall","task":"word-composition"}
+{"gold":"un+care","id":"morph-uncare","input":"uncare","task":"word-composition"}
+{"gold":"care+ing","id":"morph-careing","input":"careing","task":"word-composition"}
+{"gold":"care+ness","id":"morph-careness","input":"careness","task":"word-composition"}
+{"gold":"re+care","id":"morph-recare","input":"recare","task":"word-composition"}
+{"gold":"a greeting used before noon","id":"phr-good morning","input":"good morning","task":"phrasebook"}
+{"gold":"an expression of gratitude","id":"phr-thank you","input":"thank you","task":"phrasebook"}
+{"gold":"a request for the station location","id":"phr-where is the station","input":"where is the station","task":"phrasebook"}
+{"gold":"a request for medical help","id":"phr-i need a doctor","input":"i need a doctor","task":"phrasebook"}
+{"gold":"unknown","id":"phr-xyzzy plugh","input":"xyzzy plugh","task":"phrasebook"}
+{"gold":"unknown","id":"phr-qwerty asdf","input":"qwerty asdf","task":"phrasebook"}
+{"gold":"unknown","id":"phr-blorp fnord","input":"blorp fnord","task":"phrasebook"}
+{"gold":"unknown","id":"phr-zzzz qq qq","input":"zzzz qq qq","task":"phrasebook"}
+{"gold":"letter|or|ship","id":"onto-a IsA","input":"a IsA","task":"ontology"}
+{"gold":"about|absolute|academy|accepted|account|acid|act|acting|active|activity|address|admiral|admit|adult|after|afternoon|age|ah|air|aircraft|also|ambassador|america|american|and|anna|anonymous|answer|any|application|april|are|area|army|article|asked|assault|association|at|atmosphere|attack|august|aunt|available|b|bee|before|best|class|er|every|first|four|frame|grade|hail|have|he|i|in|letter|lines|not|o|oi|on|oxygen|rat|result|scale|search|superior|to|toward|year","id":"onto-a RelatedTo","input":"a RelatedTo","task":"ontology"}
+{"gold":"fear|joy|pleasure|surprise","id":"onto-aah RelatedTo","input":"aah RelatedTo","task":"ontology"}
+{"gold":"band|saint","id":"onto-aaron IsA","input":"aaron IsA","task":"ontology"}
+{"gold":"leader|thieves","id":"onto-aaron RelatedTo","input":"aaron RelatedTo","task":"ontology"}
+{"gold":"desert|exercise|follow|freedom|interest|right|surrender|title","id":"onto-abandon RelatedTo","input":"abandon RelatedTo","task":"ontology"}
+{"gold":"unknown","id":"onto-zzzz IsA","input":"zzzz IsA","task":"ontology"}
+{"gold":"unknown","id":"onto-qqqq PartOf","input":"qqqq PartOf","task":"ontology"}
+{"gold":"unknown","id":"onto-blorp UsedFor","input":"blorp UsedFor","task":"ontology"}
+{"gold":"unknown","id":"onto-fnord RelatedTo","input":"fnord RelatedTo","task":"ontology"}
