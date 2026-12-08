@@ -23,10 +23,15 @@ def answer(task: str, text: str, settings: Settings | None = None) -> dict:
         and not current.math_layer_enabled
         and not current.neural_layer_enabled
         and not current.self_supervised_enabled
+        and not current.reservoir_enabled
     ):
         return core
     result = core
-    if current.cybernetic_enabled:
+    if current.reservoir_enabled:
+        from pslm.reservoir.combine import apply_reservoir
+
+        result = apply_reservoir(result, task, text, engine())
+    elif current.cybernetic_enabled:
         from pslm.core.cybernetic import apply_cybernetic
 
         result = apply_cybernetic(result, task, text, engine())
