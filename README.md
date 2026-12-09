@@ -48,6 +48,10 @@ Each line is one rule: the letters it consumed, the sounds it produced, its id, 
 
 `pslm/order` puts a scrambled phrase back in order with one counted table of which word follows which, and an exact search. On 1,423 held-out phrases of 3 to 8 words it recovers 26.0% exactly (95% interval 23.8% to 28.3%); chance is 5.2%. See [docs/ORDER_V1.md](docs/ORDER_V1.md), or run `python3 -m pslm.bench.order_v1` from a checkout.
 
+## Reference sources
+
+`pslm.refs` reads any number of dictionaries, thesauri, example sets, idiom lists and phrase books through one registry (`data/refs/registry.json`). With Webster 1913, Open English WordNet, the Moby Thesaurus and the MAGPIE idiom list added, word-order recovery goes from 26.0% to 42.9% on the same held-out phrases. Two dictionaries beat either one, the thesaurus adds a small real gain, and the idiom list changes nothing on this test. See [docs/REFS.md](docs/REFS.md).
+
 ## Layout
 
 | path | role |

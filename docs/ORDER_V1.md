@@ -72,3 +72,7 @@ It takes under a second. `tests/test_order_v1.py` checks the split, the counts, 
 1. More training text. Idiom and phrase books fit directly: each phrase is one more row.
 2. Word classes. Score "article then noun" as a pattern, so a pair of words never seen together can still be ordered.
 3. Three-word windows, once there is enough text to count them.
+
+## Update, 2026-12-09
+
+Item 1 was tried with reference sources (two dictionaries, usage examples, idioms) and a thesaurus. Exact recovery on this same held-out set rose from 0.260 to 0.429. See `docs/REFS.md`.
