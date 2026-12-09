@@ -1,0 +1,48 @@
+{
+  "about": "Reference sources. Add an entry and the file, and every loader and benchmark picks it up. kind is one of: dictionary, thesaurus, examples, idioms, phrasebook. Remote sources are not in git: scripts/fetch_refs.py downloads each one, checks its sha256, and writes a normalised file under data/refs/cache/. Local sources are small files kept in git under data/refs/local/.",
+  "sources": [
+    {
+      "name": "webster1913",
+      "kinds": ["dictionary"],
+      "licence": "Public domain (Project Gutenberg text of Webster's Unabridged Dictionary, 1913)",
+      "url": "https://raw.githubusercontent.com/matthewreagan/WebstersEnglishDictionary/master/dictionary.json",
+      "sha256": "05f8e3cfe24a22f0e1d512389d21fde91b65149cc6f53b90bde42c2672665e97",
+      "parser": "webster_json",
+      "note": "102,217 headwords. One entry text per headword, split here into numbered senses."
+    },
+    {
+      "name": "oewn2024",
+      "kinds": ["dictionary", "thesaurus", "examples"],
+      "licence": "CC BY 4.0 (Open English WordNet 2024)",
+      "url": "https://github.com/globalwordnet/english-wordnet/releases/download/2024-edition/english-wordnet-2024.xml.gz",
+      "sha256": "e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875",
+      "parser": "wn_lmf_xml_gz",
+      "note": "Definitions per word across all its senses, synonyms from shared synsets, and usage examples."
+    },
+    {
+      "name": "moby",
+      "kinds": ["thesaurus"],
+      "licence": "Public domain (Moby Thesaurus II, Grady Ward)",
+      "url": "https://raw.githubusercontent.com/words/moby/master/words.txt",
+      "sha256": "63fcdcec2efe34414825945c7837f4381c7df7344ae34fdf1e8368eda19d59f3",
+      "parser": "moby_txt",
+      "note": "30,259 root words. Its lists are long and loose: related words, not strict synonyms."
+    },
+    {
+      "name": "magpie",
+      "kinds": ["idioms"],
+      "licence": "CC BY 4.0 (MAGPIE corpus, Haagsma, Bos and Nissim 2020). Only the list of idiom types is used. The corpus sentences come from the British National Corpus and are not used or stored.",
+      "url": "https://raw.githubusercontent.com/hslh/magpie-corpus/master/MAGPIE_unfiltered.jsonl",
+      "sha256": "541ee535e93d71eff85351351665115e2a9f22ad736423881da5774a93bc880e",
+      "parser": "magpie_idiom_types",
+      "note": "1,756 idiom types such as 'bear fruit'."
+    },
+    {
+      "name": "repo_phrasebook",
+      "kinds": ["phrasebook"],
+      "licence": "Written for this repository",
+      "local": "data/refs/local/repo_phrasebook.phrasebook.jsonl",
+      "note": "The 16 phrases from data/stack/phrasebook.jsonl. A placeholder that shows where a typed-in phrase book or idiom book goes."
+    }
+  ]
+}
