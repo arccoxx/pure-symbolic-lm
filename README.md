@@ -30,6 +30,9 @@ The device tag is stored on every result row together with `platform.machine()`,
 | `data/stack/` | Pruned knowledge under 10 MB, with `manifest.json` checksums. |
 | `data/heldout/` | v1 questions (NRL gold, kept) and v2 (CMUdict gold). Each has a sha256 checked by a test. |
 | `benchmarks/results.jsonl` | Append-only benchmark log. |
+| `data/heldout/g2p_v3.jsonl` | 5,000-word spelling-to-sound set (CMUdict gold). The headline benchmark. |
+| `benchmarks/g2p_v3_results.jsonl` | Append-only log for that set. |
+| `pslm/baselines/aligned_backoff.py` | Learned table-lookup baseline for spelling-to-sound. |
 | `benchmarks/size_measurements.jsonl` | The size-check log. Do not edit existing lines. |
 
 ## Core layers
@@ -93,6 +96,8 @@ Ordinals below epsilon_0 live in `pslm/math/ordinals.py`. The Cantor normal form
 These substrates rank the core's alternative rule candidates. They cannot emit a string that is not in that list. On the v2 spelling set the ranker is slightly worse than taking the first matching rule.
 
 ## Benchmarks
+
+**Headline spelling-to-sound number: 0.299 exact on 5,000 CMUdict words** (95% interval 0.286 to 0.311; 0.390 on common words, 0.207 on the rest). A lookup table counted from the rest of CMUdict gets 0.680 on the same words. The set, the scoring, and the full table are in [docs/G2P_V3.md](docs/G2P_V3.md); run it with `python3 -m pslm.bench.g2p_v3`. The 0.852 figure below is from the 54-item held-out v2, where 30 items are lookups and the 24 spelling words are short and common. Do not quote it as accuracy.
 
 Held-out v1 (sha256 `7c5e5ceabe2aa215d84f094bddf65134a9c81a9452cfa444561f5e9d857843d2`) used NRL's own pronunciation as gold. Those benchmark rows are superseded by a new log record and are not edited. Held-out v2 (sha256 `1d4003fe0ce6a1308bb52237ed39daae7d049fd8637958d85cfb14d1aeceb275`) uses CMUdict, mapped in `data/phoneme_map.json`. The adversarial set is `data/stress/stress.jsonl` (sha256 `f6d9e2edffb29d955fd4db116b9c851649df38fcdfad6ead23d946545374b26c`); see [STRESS_TEST.md](STRESS_TEST.md).
 
