@@ -105,7 +105,7 @@ Each result row stores UTC time, commit, hardware, backend (`cpu`, `cuda`, or `r
 
 `benchmarks/results.jsonl` only grows. `python3 -m pslm.bench --check-prefix` fails if the file no longer starts with the `HEAD` version, and it fails if `size_measurements.jsonl` differs from `HEAD`.
 
-CI (`.github/workflows/ci.yml`) runs the tests and the benchmark on `ubuntu-latest` and `ubuntu-24.04-arm`. It uploads the appended log as an artifact. It does not push onto the pull-request branch, because that would retrigger the workflow. A push to `main` also appends a run onto the `benchmark-log` branch.
+CI (`.github/workflows/ci.yml`) runs the tests and the benchmark on `ubuntu-latest` and `ubuntu-24.04-arm`. It uploads the appended log as an artifact. CI never commits or pushes. Results reach `main` by a deliberate commit. The `benchmark-log` branch is an archive from an earlier CI step that pushed there; that step was removed because its push was rejected on every run after the first, and the branch is no longer updated.
 
 The tiny transformer is trained for 8 steps from seed 0 when torch is installed. DistilGPT2 is not downloaded; the row records that the pretrained baseline was skipped unless you install `transformers` and opt in. The MLP always runs.
 

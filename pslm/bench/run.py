@@ -393,7 +393,7 @@ def render_markdown(rows: list[dict]) -> str:
         "",
         "Append-only. Each run adds lines to `benchmarks/results.jsonl` and this file is regenerated from that log.",
         "CI runs the suite on every push. It does not commit back onto the pull-request branch (that would retrigger itself).",
-        "The appended CI line is pushed to the `benchmark-log` branch. Local runs append on the working branch.",
+        "CI uploads the appended log as an artifact and does not commit it. Results reach `main` by a deliberate commit. The `benchmark-log` branch is an archive from an earlier CI step and is no longer updated. Local runs append on the working branch.",
         "A Raspberry Pi is `scripts/bench_platform.sh raspberry-pi`. The device tag is recorded; this sandbox is not a Pi.",
         "",
         "Symbolic parameters are rules, roots, phrases, definitions, descriptions, and edges. Learned parameters are MLP weights, transformer weights, or the small neural readout. The core's learned count is 0.",
