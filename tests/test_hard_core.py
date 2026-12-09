@@ -60,7 +60,7 @@ class HardCoreTests(unittest.TestCase):
 
     def test_core_never_imports_neural_code(self):
         banned_roots = {"torch", "numpy", "np"}
-        banned_modules = {"pslm.neural", "pslm.hal", "pslm.baselines", "pslm.settings", "pslm.reservoir"}
+        banned_modules = {"pslm.neural", "pslm.hal", "pslm.baselines", "pslm.settings", "pslm.reservoir", "pslm.field"}
         for path in (ROOT / "pslm" / "core").rglob("*.py"):
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("cuda", text.lower())

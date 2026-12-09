@@ -44,6 +44,9 @@ MODES = (
     "retrieval",
     "math",
     "self_supervised",
+    "field_reservoir",
+    "field_continuum",
+    "field_gated",
 )
 
 
@@ -234,6 +237,34 @@ def score_math(repeats: int) -> dict:
     return row
 
 
+def score_field(mode: str, heldout: list[dict], repeats: int) -> dict:
+    """Score one field mode. The guarantee path does not import torch."""
+    from pslm.field.benchmode import evaluate
+    from pslm.hal.backend import Backend
+
+    backend = Backend("none", "cpu", None, "pure-python")
+    engine = Engine()
+    report = evaluate(mode, repo_root(), heldout, repeats)
+    row = _row(
+        mode,
+        backend,
+        engine.symbolic_count,
+        report["learned_parameters"],
+        report["per_task"],
+        report["latencies"],
+        report["tokens"],
+        False,
+        "",
+        "field",
+    )
+    row["elapsed_s"] = report["elapsed_s"]
+    if report["elapsed_s"] > 0:
+        row["tokens_per_second"] = report["tokens"] / report["elapsed_s"]
+    row["learned_parameters"] = report["learned_parameters"]
+    row.update(report["extra"])
+    return row
+
+
 def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) -> dict:
     if mode == "torch_runtime":
         return score_torch_runtime()
@@ -241,6 +272,8 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
         return score_math(repeats)
     if mode == "self_supervised":
         return score_self_supervised(heldout, repeats)
+    if mode in {"field_reservoir", "field_continuum", "field_gated"}:
+        return score_field(mode, heldout, repeats)
     if mode == "cybernetic" or mode.startswith("cybernetic_reservoir"):
         return score_reservoir(mode, heldout, repeats)
     # The symbolic process must not import torch. Neural and baseline modes detect a device.
@@ -295,7 +328,13 @@ def score_mode(mode: str, heldout: list[dict], train: list[dict], repeats: int) 
     latencies = []
     tokens = 0
     if skipped:
-        return _row(mode, backend, symbolic_count, learned, per_task, latencies, tokens, skipped, reason, substrate)
+        row = _row(mode, backend, symbolic_count, learned, per_task, latencies, tokens, skipped, reason, substrate)
+        row["blocker"] = {
+            "error": reason,
+            "reason": f"{mode} did not execute",
+            "workaround": "pip install torch --index-url https://download.pytorch.org/whl/cpu",
+        }
+        return row
     # Accuracy pass.
     for item in heldout:
         output = _predict(mode, item, engine, predictor)
@@ -940,6 +979,104 @@ def render_reservoir_section(produced: list[dict], hw: dict, utc: str) -> str:
     return "\n".join(lines)
 
 
+def render_field_section(produced: list[dict], hw: dict, utc: str) -> str:
+    """Append-only field block. It does not rewrite earlier benchmark sections."""
+    by_mode = {row["mode"]: row for row in produced}
+    names = ("field_reservoir", "field_continuum", "field_gated")
+    if not any(name in by_mode for name in names):
+        return ""
+    symbolic = by_mode.get("symbolic") or {}
+    sym_exact = symbolic.get("accuracy")
+    lines = [
+        "",
+        f"## {utc} field generator",
+        "",
+        (
+            f"CPU `{hw.get('cpu_model', '')}` on `{hw.get('machine', '')}` ({hw.get('device_tag', '')}). "
+            "CPU only. No GPU was used."
+        ),
+        "",
+        (
+            "Modes `field_reservoir`, `field_continuum`, and `field_gated` on held-out v2. "
+            f"Symbolic exact {_num(sym_exact)} partial {_num(symbolic.get('partial_credit'))}. "
+            "The reference symbolic score on this set is 0.852 exact / 0.950 partial. "
+            "Numbers below are this run. A lower score is the measurement, not a rounded success."
+        ),
+        "",
+        (
+            "`field_reservoir` is the discrete readout field. Its strings were checked against "
+            "`ReadoutModel.answer` in the same process. "
+            "`field_continuum` and `field_gated` call the discontinuous argmax on heat-kernel score "
+            "enclosures only when the symbolic status is ok and at least two candidates exist. "
+            "One candidate keeps the symbolic string. A certified margin at or below 2^{-8} abstains. "
+            "`field_gated` abstains when the decision is not the symbolic output. "
+            "Peak count, a real extension of the hypervector hash, and a real extension of a reservoir "
+            "code bit are refused. They are not given a modulus and they are not scored."
+        ),
+        "",
+        "| mode | exact | partial | g2p sim | vs symbolic | learned | modulus checks | multi-candidate | abstained | switched | tok/s | peak RSS |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for name in ("symbolic",) + names:
+        row = by_mode.get(name)
+        if row is None:
+            continue
+        acc = row.get("accuracy")
+        delta = None if acc is None or sym_exact is None or name == "symbolic" else acc - sym_exact
+        checks = ""
+        if row.get("modulus_checks_total"):
+            checks = f"{row.get('modulus_checks_passed')}/{row.get('modulus_checks_total')}"
+        lines.append(
+            "| {mode} | {acc} | {partial} | {g2p} | {delta} | {learned} | {checks} | {multi} | {abstain} | {switched} | {tps} | {rss} |".format(
+                mode=name,
+                acc=_num(acc),
+                partial=_num(row.get("partial_credit")),
+                g2p=_num(row.get("g2p_phoneme_similarity")),
+                delta=_num(delta),
+                learned=row.get("learned_parameters", ""),
+                checks=checks,
+                multi=row.get("gate_multi_candidate", ""),
+                abstain=row.get("gate_abstained", ""),
+                switched=row.get("gate_switched", ""),
+                tps=_num(row.get("tokens_per_second"), 1),
+                rss=row.get("peak_rss_bytes", ""),
+            )
+        )
+    lines.append("")
+    for name in names:
+        row = by_mode.get(name)
+        if row is None or row.get("accuracy") is None:
+            lines.append(f"`{name}` produced no exact accuracy on this run.")
+            continue
+        acc = row["accuracy"]
+        partial = row.get("partial_credit")
+        same = sym_exact is not None and acc == sym_exact
+        relation = "equals" if same else "differs from"
+        above = acc > 0.852 and partial is not None and partial > 0.950
+        claim = (
+            "This measurement is above 0.852 exact and 0.950 partial."
+            if above
+            else "This measurement is not above 0.852 exact and 0.950 partial."
+        )
+        lines.append(
+            f"`{name}` exact {_num(acc)} partial {_num(partial)} "
+            f"tok/s {_num(row.get('tokens_per_second'), 1)} "
+            f"peak RSS {row.get('peak_rss_bytes')}. "
+            f"It {relation} this run's symbolic exact. {claim} "
+            f"Modulus checks {row.get('modulus_checks_passed')}/{row.get('modulus_checks_total')}."
+        )
+    reservoir = by_mode.get("field_reservoir") or {}
+    if reservoir.get("bit_identical_to_readout") is True:
+        lines.append(
+            "`field_reservoir` matched the existing readout string on every held-out item in this process."
+        )
+    refused = (by_mode.get("field_continuum") or reservoir).get("refused_noncontinuous") or []
+    if refused:
+        lines.append("Refused as non-continuous: " + ", ".join(refused) + ".")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]:
     root = repo_root()
     held_path, train_path = dataset_paths(version)
@@ -1022,6 +1159,7 @@ def run_append(device_tag: str, repeats: int, version: str = "v2") -> list[dict]
     prior = load_jsonl(results)
     append_dated_section(root / "BENCHMARKS.md", render_run_section(produced, stress, hw, utc, prior))
     append_dated_section(root / "BENCHMARKS.md", render_reservoir_section(produced, hw, utc))
+    append_dated_section(root / "BENCHMARKS.md", render_field_section(produced, hw, utc))
     append_dated_section(root / "STRESS_TEST.md", render_stress_section(stress, utc))
     return produced
 
