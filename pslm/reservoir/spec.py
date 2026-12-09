@@ -50,3 +50,26 @@ def mode_spec(mode: str) -> ReservoirSpec | None:
         if name == target:
             return make_spec(size, seed)
     return None
+
+
+# Version 2 (pslm/reservoir/substrate_v2.py): saturating, contracting, with a numeric input.
+# These settings were chosen on 2026-12-09 on development seeds 100, 101 and 102 of the
+# continuum-synth waveform task, from a grid of 54 settings, before any reported seed (0..4)
+# or the v3 spelling set was scored with them. degree 4 * gain 7 = 28 < 32, so the
+# contraction bound holds.
+COMMON_V2 = {
+    "density_millis": 100,
+    "gain_num": 7,
+    "gain_shift": 5,
+    "rate_num": 1,
+    "rate_den": 5,
+    "input_amp": 8192,
+    "bias_amp": 4096,
+    "code_bits": 10,
+}
+
+
+def make_spec_v2(size: int = 48, seed: int = 0):
+    from pslm.reservoir.substrate_v2 import ReservoirSpecV2
+
+    return ReservoirSpecV2(size=size, seed=seed, **COMMON_V2)

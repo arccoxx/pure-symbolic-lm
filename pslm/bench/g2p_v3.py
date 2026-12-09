@@ -26,7 +26,7 @@ from pathlib import Path
 from pslm.bench.scoring import similarity
 
 ABSTAIN = {"unknown", "contradiction"}
-NO_LEXICON_MODES = ("symbolic", "cybernetic_v1", "cybernetic_reservoir", "mlp")
+NO_LEXICON_MODES = ("symbolic", "cybernetic_v1", "cybernetic_reservoir", "cybernetic_reservoir_v2", "mlp")
 LEXICON_MODES = ("aligned_backoff",)
 LENGTH_BUCKETS = (("2-4", 2, 4), ("5-6", 5, 6), ("7-8", 7, 8), ("9+", 9, 10**6))
 
@@ -85,16 +85,20 @@ def score_predictions(rows: list[dict], outputs: list[str]) -> dict:
     return report
 
 
-def _fit_reservoir(root: Path, rows: list[dict], engine):
+def _fit_reservoir(root: Path, rows: list[dict], engine, version: int = 1):
     from pslm.reservoir import benchmode as bm
-    from pslm.reservoir.spec import mode_spec
+    from pslm.reservoir.spec import make_spec_v2, mode_spec
+    from pslm.reservoir.substrate_v2 import ReservoirV2
 
     banned = bm.load_excluded(root) | bm.exclusion_shas(rows)
     samples = [s for s in bm.build_samples(root, banned) if s.input_sha not in banned]
     training, reserve = bm.split_reserve(samples)
     corpus = bm.Corpus(training, reserve, bm.read_ledger(root / "data" / "self_supervised" / "witness_ledger.jsonl"))
     corpus.bind_exclusions(banned)
-    reservoir = bm.Reservoir.generate(mode_spec("cybernetic_reservoir"))
+    if version == 2:
+        reservoir = ReservoirV2.generate(make_spec_v2(48, 0))
+    else:
+        reservoir = bm.Reservoir.generate(mode_spec("cybernetic_reservoir"))
     model = bm.fit_readout(corpus, reservoir)
     return model, len(model.readout_bytes())
 
@@ -121,6 +125,13 @@ def build_predictor(mode: str, rows: list[dict], cmudict: Path | None):
         info["fitted_on"] = "stack sequences, v3 inputs excluded"
         info["learned_parameters"] = model.learned_parameters()
         info["fitted_table_bytes"] = size
+        return (lambda word: model.answer(engine, "spelling-to-sound", word)["output"]), info
+    if mode == "cybernetic_reservoir_v2":
+        model, size = _fit_reservoir(root, rows, engine, version=2)
+        info["fitted_on"] = "stack sequences, v3 inputs excluded; substrate_v2 (fading memory)"
+        info["fitted_table_bytes"] = size
+        info["learned_parameters"] = model.learned_parameters()
+        info["reservoir_sha256"] = model.reservoir.sha256()
         return (lambda word: model.answer(engine, "spelling-to-sound", word)["output"]), info
     if mode == "mlp":
         from pslm.baselines.mlp import MLPBaseline
