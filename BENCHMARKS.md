@@ -417,3 +417,24 @@ Router choices on held-out v2: cybernetic_v1 24, symbolic 30
 | symbolic+transformer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.021 | 2.425 | 3563.5 | 1328 | 0 | 441384960 | 438886400 |
 | retrieval | 0.352 | 0.543 | 0.042 | 0.000 | 1.000 | 1.000 | 6/24 first homograph-1-lead L1 homograph `lead` -> `L EH AA D` | 0.451 | 4.207 | 2207.7 | 5853 | 0 | 441384960 | 438886400 |
 | meta_router | 0.833 | 0.945 | 0.625 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.026 | 4.076 | 1943.8 | 85174 | 962352 | 441384960 | 438886400 |
+
+## 2026-12-09T00:22:39Z field generator
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. No GPU was used.
+
+Modes `field_reservoir`, `field_continuum`, and `field_gated` on held-out v2. Symbolic exact 0.852 partial 0.950. The reference symbolic score on this set is 0.852 exact / 0.950 partial. Numbers below are this run. A lower score is the measurement, not a rounded success.
+
+`field_reservoir` is the discrete readout field. Its strings were checked against `ReadoutModel.answer` in the same process. `field_continuum` and `field_gated` call the discontinuous argmax on heat-kernel score enclosures only when the symbolic status is ok and at least two candidates exist. One candidate keeps the symbolic string. A certified margin at or below 2^{-8} abstains. `field_gated` abstains when the decision is not the symbolic output. Peak count, a real extension of the hypervector hash, and a real extension of a reservoir code bit are refused. They are not given a modulus and they are not scored.
+
+| mode | exact | partial | g2p sim | vs symbolic | learned | modulus checks | multi-candidate | abstained | switched | tok/s | peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| symbolic | 0.852 | 0.950 | 0.887 |  | 0 |  |  |  |  | 5870.4 | 39194624 |
+| field_reservoir | 0.574 | 0.606 | 0.115 | -0.278 | 24392 | 100/100 | 0 | 0 | 0 | 244.2 | 80302080 |
+| field_continuum | 0.574 | 0.586 | 0.069 | -0.278 | 0 | 84/84 | 22 | 22 | 0 | 284.6 | 53170176 |
+| field_gated | 0.574 | 0.586 | 0.069 | -0.278 | 0 | 84/84 | 22 | 22 | 0 | 290.8 | 53583872 |
+
+`field_reservoir` exact 0.574 partial 0.606 tok/s 244.2 peak RSS 80302080. It differs from this run's symbolic exact. This measurement is not above 0.852 exact and 0.950 partial. Modulus checks 100/100.
+`field_continuum` exact 0.574 partial 0.586 tok/s 284.6 peak RSS 53170176. It differs from this run's symbolic exact. This measurement is not above 0.852 exact and 0.950 partial. Modulus checks 84/84.
+`field_gated` exact 0.574 partial 0.586 tok/s 290.8 peak RSS 53583872. It differs from this run's symbolic exact. This measurement is not above 0.852 exact and 0.950 partial. Modulus checks 84/84.
+`field_reservoir` matched the existing readout string on every held-out item in this process.
+Refused as non-continuous: time_neurons.peak_count, hyperfields.real_extension, reservoir.code_bit.
