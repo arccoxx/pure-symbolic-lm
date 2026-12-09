@@ -33,8 +33,6 @@ jobs:
           sudo apt-get install -y zstd xz-utils
           python -m pip install --upgrade pip
           python -m pip install -e ".[bench]"
-          sudo apt-get update
-          sudo apt-get install -y zstd xz-utils
           if ! python -m pip install torch --index-url https://download.pytorch.org/whl/cpu; then
             echo "CPU torch index failed on this runner; trying PyPI"
             if ! python -m pip install torch; then
