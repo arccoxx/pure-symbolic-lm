@@ -39,7 +39,12 @@ def _load_homographs(path: Path) -> dict[str, list[str]]:
 
 
 def stack_dir() -> Path:
-    return Path(__file__).resolve().parents[2] / "data" / "stack"
+    # A checkout keeps the stack in data/stack. An installed wheel carries the same files as
+    # pslm/_stack (see pyproject.toml), so `pip install` gives a working engine.
+    checkout = Path(__file__).resolve().parents[2] / "data" / "stack"
+    if checkout.is_dir():
+        return checkout
+    return Path(__file__).resolve().parents[1] / "_stack"
 
 
 def stack_bytes(path: Path | None = None) -> int:
