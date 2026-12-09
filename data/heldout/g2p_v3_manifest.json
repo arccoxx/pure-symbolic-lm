@@ -1,0 +1,12 @@
+{
+  "cmudict_sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+  "cmudict_words": 117493,
+  "common_pool": 4869,
+  "excluded_earlier_inputs": 469,
+  "g2p_v3_sha256": "fc4ae73dac29c8079207203a28987f880b75c9da66c3074d001ce27a68a71ce2",
+  "mapping": "data/phoneme_map.json",
+  "per_stratum": 2500,
+  "random_pool": 112205,
+  "rows": 5000,
+  "seed": 20261209
+}

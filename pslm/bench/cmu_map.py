@@ -47,3 +47,30 @@ def load_cmudict(path) -> dict[str, str]:
             if key.isalpha() and key not in lexicon:
                 lexicon[key] = map_pronunciation(pron)
     return lexicon
+
+
+def load_cmudict_all(path) -> dict[str, list[str]]:
+    """Every pronunciation CMUdict lists for a word, primary first.
+
+    Unlike ``load_cmudict`` this strips the trailing ``# comment`` that some
+    ``cmudict.dict`` lines carry (for example ``# place, danish``) and keeps
+    the ``WORD(2)`` alternates. ``load_cmudict`` is left as it was, because
+    the frozen v2 files were built with it.
+    """
+    lexicon: dict[str, list[str]] = {}
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if not line.strip() or line.startswith(";;;"):
+                continue
+            body = line.split("#", 1)[0].strip()
+            word, _, pron = body.partition(" ")
+            if not pron:
+                continue
+            key = word.split("(", 1)[0].lower()
+            if not (key.isascii() and key.isalpha()):
+                continue
+            mapped = map_pronunciation(pron)
+            bucket = lexicon.setdefault(key, [])
+            if mapped and mapped not in bucket:
+                bucket.append(mapped)
+    return lexicon
