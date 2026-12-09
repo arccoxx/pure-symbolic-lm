@@ -44,6 +44,10 @@ read  ->  unknown
 
 Each line is one rule: the letters it consumed, the sounds it produced, its id, and its text. `phone` is wrong, and the trace shows why: the whole-word rule for `one` fired inside it. The core is right on about 30% of dictionary words ([docs/G2P_V3.md](docs/G2P_V3.md)); this command is for seeing the mistakes, not hiding them. From a checkout, `python3 -m pslm.say WORD` does the same. `--json` prints one object per word.
 
+## Word order
+
+`pslm/order` puts a scrambled phrase back in order with one counted table of which word follows which, and an exact search. On 1,423 held-out phrases of 3 to 8 words it recovers 26.0% exactly (95% interval 23.8% to 28.3%); chance is 5.2%. See [docs/ORDER_V1.md](docs/ORDER_V1.md), or run `python3 -m pslm.bench.order_v1` from a checkout.
+
 ## Layout
 
 | path | role |
