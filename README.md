@@ -16,6 +16,34 @@ scripts/bench_platform.sh raspberry-pi
 
 The device tag is stored on every result row together with `platform.machine()`, the CPU model, and peak RSS. This repository's CI rows use `x86-cpu` and `arm-cpu`. CUDA and ROCm run only via `workflow_dispatch` on self-hosted runners labeled `cuda` and `rocm`; push and pull-request jobs record that those devices were skipped.
 
+## Try it: pronounce a word and see the rules
+
+```bash
+pip install "pslm @ git+https://github.com/arccoxx/pure-symbolic-lm"
+pslm-say phone make read
+```
+
+```
+phone  ->  F W AH N
+  ph   ->  F        nrl:P:0    [PH]=/F/
+  one  ->  W AH N   nrl:O:5    [ONE]=/W AH N/
+  Other readings the rules allow: P HH W AH N
+
+make  ->  M EY K
+  m  ->  M          nrl:M:1    [M]=/M/
+  a  ->  EY         nrl:A:14   :[A]^+ =/EY/
+  k  ->  K          nrl:K:1    [K]=/K/
+  e  ->  (silent)   nrl:E:0    #:[E] =/ /
+  Other readings the rules allow: M AE K
+
+read  ->  unknown
+  This spelling has more than one listed pronunciation, so the core does not choose:
+    R EH D
+    R IY D
+```
+
+Each line is one rule: the letters it consumed, the sounds it produced, its id, and its text. `phone` is wrong, and the trace shows why: the whole-word rule for `one` fired inside it. The core is right on about 30% of dictionary words ([docs/G2P_V3.md](docs/G2P_V3.md)); this command is for seeing the mistakes, not hiding them. From a checkout, `python3 -m pslm.say WORD` does the same. `--json` prints one object per word.
+
 ## Layout
 
 | path | role |
