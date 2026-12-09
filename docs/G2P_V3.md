@@ -36,6 +36,14 @@ Commit `af5d0fd`, x86 CPU, 2026-12-09. The log is `benchmarks/g2p_v3_results.jso
 | mlp (fit on 320 words) | 0.017 | 0.014 to 0.021 | 0.027 | 0.006 | 0.396 | 5000/5000 | 0.017 |
 | aligned_backoff (fit on CMUdict minus v3) | 0.680 | 0.667 to 0.693 | 0.763 | 0.597 | 0.921 | 5000/5000 | 0.680 |
 
+Added later on 2026-12-09, commit `67527e7`:
+
+| mode | exact | 95% interval | common | random | partial | answered | when answered |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| cybernetic_reservoir_v2 | 0.003 | 0.002 to 0.005 | 0.005 | 0.001 | 0.092 | 4495/5000 | 0.003 |
+
+This is the reservoir with fading memory (`docs/RESERVOIR_CORE.md`, last section). It is worse on spelling than version 1, because the spelling mode reads the reservoir through a 10-bit code and an exact-match table. The same substrate scores 0.912 on a signal task with a linear readout.
+
 Symbolic exact by word length:
 
 | letters | correct | words | exact |

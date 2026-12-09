@@ -71,3 +71,29 @@ The reservoir is not a hypercomputer and it is not a Gödel machine. Agreement w
 ## 2026-12-08 merge with the earlier reservoir
 
 PR #10 merged another integer reservoir first (commit `9aa64eb`, annotated tag `pre-merge-2026-12-08-reservoir` at `678830d`). That tag was not moved. Its benchmark block is `2026-12-08T23:17:53Z` and stays in `benchmarks/results.jsonl` ahead of this branch's `2026-12-08T23:18:37Z` block. In the earlier block, mode `cybernetic` is the explicit table (exact 0.833), and `cybernetic_reservoir` is that other readout (exact 0.519 on the headline row). Those lines were not rewritten. From this merge, `cybernetic` aliases the reservoir in this document.
+
+## Version 2 substrate (2026-12-09)
+
+`pslm/reservoir/substrate_v2.py` is a second substrate. Version 1 above is unchanged, and its logged rows still reproduce.
+
+Why it exists: version 1 never forgets its starting state. Two runs from different states, fed the same input, still differ in 47 of 48 units after 1,000 steps. Version 1 wraps a unit back into range modulo 255, which keeps differences at full size, and it hashes every input symbol to unrelated weights, so a signal level has no numeric meaning.
+
+What version 2 changes:
+
+- A unit is clamped to `[-4096, 4096]`. The recurrent sum is scaled by `gain_num / 2**gain_shift` first, and a spec is refused unless `degree * gain_num < 2**gain_shift`. With the precommitted settings that is 28 < 32.
+- `step_value(state, value)` drives every unit in proportion to an integer in `[-4096, 4096]`. `step(state, symbol)` still hashes a symbol, which is right for letters.
+- Arithmetic is still integer only.
+
+Measured:
+
+| check | version 1 | version 2 |
+| --- | --- | --- |
+| two starts, same input, after 200 steps | 40 or more of 48 units differ | largest difference is 2 counts in 4096 or less |
+| waveform classification in `continuum-synth`, five seeds, chance 0.250 | 0.250 | 0.912 |
+| 5,000-word spelling (`docs/G2P_V3.md`) | 0.049 | 0.003 |
+
+The waveform test lives in `arccoxx/continuum-synth` (`docs/RESERVOIR_LINK.md`), which imports this package at a pinned commit. Version 2's settings (`COMMON_V2` in `pslm/reservoir/spec.py`) were chosen on development seeds 100 to 102 of that task from a grid of 54. The five reported seeds and the spelling set were not used.
+
+Version 2 is worse on spelling, and that is a result, not an oversight. The spelling mode does not read the state directly. It reads a 10-bit sign code of the state and looks that code up in an exact-match table. On 2,000 words version 1 produces 949 distinct codes and version 2 produces 177, so the table cannot tell word histories apart. Version 1's codes behave like a hash, which lets a table memorise. A state with fading memory needs a readout that uses the values, such as the linear readout the waveform test uses. That readout is the next thing to change for spelling.
+
+`tests/test_reservoir_v2.py` covers determinism, the contraction bound, range, convergence of two starts on symbols and on values, the contrast with version 1, and that nearby values give nearby states.

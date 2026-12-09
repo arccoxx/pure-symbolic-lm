@@ -77,6 +77,8 @@ The MLP cannot be selected as a substrate. A test checks that. It remains runnab
 
 The forward mode is an integer echo-state reservoir: a fixed random dynamical substrate, sha256-serialized, never updated, with only the readout trained. The readout is fit by the residual self-supervised loop on stack sequences. It is used for spelling-to-sound when it does not abstain. Homographs and contradictions stay `unknown` with their trace. Other tasks stay with the symbolic core. See [docs/RESERVOIR_CORE.md](docs/RESERVOIR_CORE.md).
 
+A second substrate, `pslm/reservoir/substrate_v2.py`, fixes two faults measured in the first: the first never forgets its starting state, and it has no numeric input. Version 2 scores 0.912 on a waveform task in `arccoxx/continuum-synth` where version 1 scores chance (0.250), and 0.003 on spelling where version 1 scores 0.049. Both numbers and the reason for the second are at the end of [docs/RESERVOIR_CORE.md](docs/RESERVOIR_CORE.md).
+
 Benchmark mode `cybernetic` is an alias of `cybernetic_reservoir`. Mode `cybernetic_v1` is the explicit table. Rows labelled `cybernetic` at or before 2026-12-08T20:43:43Z are that explicit table and were not relabelled.
 
 ## Hybridization matrix
