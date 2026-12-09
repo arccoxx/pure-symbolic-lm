@@ -2,7 +2,7 @@
 
 Every mode stays available. This page recommends a default from one held-out v2 run. It does not turn modes off.
 
-Run command: `python3 -m pslm.hybrid_matrix --append --repeats 2 --device-tag x86-cpu`. Commit `d701c450c00a86a9b71081da1fe42e423c6f8abf`. UTC `2026-12-08T23:49:57Z`. CPU only, Intel Xeon, device tag `x86-cpu`. Torch `2.15.0+cpu` was installed and used; the NumPy fallback was not. The tiny transformer trained (45873 parameters) and scored exact 0.000. That zero is a measurement, not a skipped install. The same rows are in `benchmarks/results.jsonl`. Unit tests before this run: `python3 -m unittest discover -s tests -v` (168 passed, 1 skipped). The skip is `test_measure_sizes.MeasureSizeTests.test_jsonl_accumulator_byte_count` because `zstd` and `xz` are not installed. That skip is a pre-existing size-log test, not a matrix mode.
+Run command: `python3 -m pslm.hybrid_matrix --append --repeats 2 --device-tag x86-cpu`. Commit `351549df357e815b97d1b3d8c4130450e5f058b4`. UTC `2026-12-09T00:04:29Z`. CPU only. Torch `2.15.0+cpu` ran; the NumPy fallback was not used. The tiny transformer trained (45873 parameters) and scored exact 0.000. That zero is a measurement, not a skipped install. The same rows are in `benchmarks/results.jsonl`.
 
 ## What the field ships
 
