@@ -301,3 +301,119 @@ Router choices on held-out v2: cybernetic_v1 24, symbolic 30
 | symbolic+transformer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.014 | 1.897 | 4609.6 | 1328 | 0 | 441577472 | 439373824 |
 | retrieval | 0.352 | 0.543 | 0.042 | 0.000 | 1.000 | 1.000 | 6/24 first homograph-1-lead L1 homograph `lead` -> `L EH AA D` | 0.340 | 3.216 | 2984.3 | 5853 | 0 | 441577472 | 439373824 |
 | meta_router | 0.833 | 0.945 | 0.625 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.019 | 3.326 | 2468.7 | 85174 | 962352 | 441577472 | 439373824 |
+
+## 2026-12-08T23:59:42Z reservoir cybernetic core and math layer
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. No GPU was used. ARM CI (`ubuntu-24.04-arm`, device tag `arm-cpu`) has not produced a row in this log. Those numbers were not run. This machine is not a Raspberry Pi.
+
+Mode `cybernetic` is an alias of `cybernetic_reservoir`. The substrate is a fixed random integer reservoir. Only the readout is trained. Readout cells 24392. Reservoir units 48 (fixed weights 672, not learned). Float parameters 0. Readout bytes 764937, accepted adjustments 24392, halt `fixed_point`. Training residual 64608 -> 29348. Rows labelled `cybernetic` at or before 2026-12-08T20:43:43Z are the explicit rule table and were not relabelled. This run scores that table as `cybernetic_v1` (exact 0.833, partial 0.945). The MLP baseline stays runnable (`pslm/baselines/mlp.py`); its earlier rows stay in the log as frozen history.
+
+Symbolic exact 0.852 partial 0.950. Cybernetic minus symbolic exact -0.278 partial -0.343. The reservoir core loses to the symbolic core. Exact 0.574 versus symbolic 0.852 (reference 0.852). Partial 0.606 versus symbolic 0.950 (reference 0.950).
+
+Held-out v2 exact accuracy by task:
+
+| mode | spelling-to-sound | word-composition | phrasebook | ontology |
+| --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.667 | 1.000 | 1.000 | 1.000 |
+| cybernetic_v1 | 0.625 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir_n32_s0 | 0.000 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir_n48_s1 | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir_n64_s2 | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic | 0.042 | 1.000 | 1.000 | 1.000 |
+| symbolic+time_neurons | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+continuum | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+hyperfields | 0.500 | 1.000 | 1.000 | 1.000 |
+| symbolic+transformer | 0.667 | 1.000 | 1.000 | 1.000 |
+| mlp | 0.042 | 0.000 | 0.375 | 0.100 |
+| tiny_transformer | 0.000 | 0.000 | 0.000 | 0.000 |
+| retrieval | 0.042 | 0.000 | 1.000 | 1.000 |
+| self_supervised | 0.000 | 0.000 | 0.500 | 0.400 |
+
+| utc | mode | exact | partial | g2p sim | vs symbolic exact | vs cybernetic | learned | fitted bytes | adjustments | halt | p50 ms | p95 ms | tok/s | peak RSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 2026-12-08T23:59:42Z | torch_runtime |  |  |  |  |  | 0 |  |  |  |  |  |  | 237240320 |
+| 2026-12-08T23:59:42Z | symbolic | 0.852 | 0.950 | 0.887 | 0.000 | 0.278 | 0 |  |  |  | 0.007 | 1.266 | 6088.4 | 39084032 |
+| 2026-12-08T23:59:42Z | cybernetic_v1 | 0.833 | 0.945 | 0.876 | -0.019 | 0.259 | 0 | 52694 | 3 | budget_exhausted | 0.006 | 0.327 | 24328.3 | 41521152 |
+| 2026-12-08T23:59:42Z | cybernetic_reservoir | 0.574 | 0.606 | 0.115 | -0.278 | 0.000 | 24392 | 764937 | 24392 | fixed_point | 3.572 | 6.849 | 340.5 | 84549632 |
+| 2026-12-08T23:59:42Z | cybernetic_reservoir_n32_s0 | 0.556 | 0.625 | 0.156 | -0.296 | -0.019 | 22323 | 702318 | 22323 | fixed_point | 3.244 | 6.444 | 318.8 | 82403328 |
+| 2026-12-08T23:59:42Z | cybernetic_reservoir_n48_s1 | 0.574 | 0.622 | 0.149 | -0.278 | 0.000 | 24932 | 778867 | 24932 | fixed_point | 3.561 | 6.923 | 332.7 | 84619264 |
+| 2026-12-08T23:59:42Z | cybernetic_reservoir_n64_s2 | 0.574 | 0.596 | 0.092 | -0.278 | 0.000 | 26503 | 826687 | 26503 | fixed_point | 4.000 | 7.696 | 300.2 | 86499328 |
+| 2026-12-08T23:59:42Z | cybernetic | 0.574 | 0.606 | 0.115 | -0.278 | 0.000 | 24392 | 764937 | 24392 | fixed_point | 3.572 | 6.849 | 340.5 | 84549632 |
+| 2026-12-08T23:59:42Z | symbolic+time_neurons | 0.778 | 0.911 | 0.799 | -0.074 | 0.204 | 20 |  |  |  | 0.139 | 1.357 | 4809.0 | 259170304 |
+| 2026-12-08T23:59:42Z | symbolic+continuum | 0.778 | 0.911 | 0.799 | -0.074 | 0.204 | 25 |  |  |  | 0.203 | 1.659 | 3658.2 | 259371008 |
+| 2026-12-08T23:59:42Z | symbolic+hyperfields | 0.778 | 0.911 | 0.799 | -0.074 | 0.204 | 72 |  |  |  | 0.214 | 1.384 | 4355.8 | 259223552 |
+| 2026-12-08T23:59:42Z | symbolic+transformer | 0.852 | 0.950 | 0.887 | 0.000 | 0.278 | 1328 |  |  |  | 0.017 | 2.211 | 4116.4 | 259735552 |
+| 2026-12-08T23:59:42Z | mlp | 0.093 | 0.300 | 0.472 | -0.759 | -0.481 | 7605 |  |  |  | 0.357 | 2.724 | 4235.9 | 258666496 |
+| 2026-12-08T23:59:42Z | tiny_transformer | 0.000 | 0.026 | 0.017 | -0.852 | -0.574 | 45873 |  |  |  | 0.166 | 0.210 | 9224.4 | 397451264 |
+| 2026-12-08T23:59:42Z | retrieval | 0.352 | 0.543 | 0.472 | -0.500 | -0.222 | 5853 |  |  |  | 0.347 | 2.577 | 3341.1 | 258707456 |
+| 2026-12-08T23:59:42Z | math | 1.000 |  |  |  |  | 0 |  |  |  | 0.054 | 468.496 | 14.7 | 28180480 |
+| 2026-12-08T23:59:42Z | self_supervised | 0.148 | 0.190 | 0.094 | -0.704 | -0.426 | 0 | 141516 |  |  | 0.001 | 0.002 | 93.9 | 55574528 |
+
+Math-layer tier accuracy 1.000 (13/13 labeled sentences). Latency p50 0.054 ms, p95 468.496 ms.
+Stress cybernetic_v1 passed 21/24. First failure level 3 (silent: `honest` -> `HH W AH N S T`). Reservoir stress passed 17/24. First failure level 2 (ough: `ough-2-through`).
+Tasks in the held-out table: spelling-to-sound, word-composition, phrasebook, ontology.
+
+## 2026-12-08T23:59:42Z reservoir readout
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. Held-out v2, 54 items. `cybernetic` is an alias of `cybernetic_reservoir`: the same fit, not a second measurement. Historical `cybernetic` rows at or before 2026-12-08T20:43:43Z stay labelled as the explicit rule table. This run's explicit table is `cybernetic_v1` (reference exact 0.833, partial 0.945). Symbolic reference exact 0.852, partial 0.950. Self-supervised reference exact 0.148, partial 0.190.
+
+The reservoir core loses to the symbolic core on exact accuracy (0.574 vs 0.852).
+
+Witness next-symbol accuracy . Train next-symbol accuracy 0.545753. Gap (train minus witness) . Residual gap (witness miss rate minus train miss rate) . Readout cells 24392. Reservoir units 48. Fixed reservoir weights 672. Readout bytes 764937. Reservoir bytes 2200. Halt `fixed_point`. Reservoir sha256 `5c45ffdd7b6b8b2fff7cd1de9e2c18f4135c8aa03635350f588bac022731f9e6`. Readout sha256 `174ef158c845db2bf5c9682514de49b037dcbf085bdd30fd9898331cd4526814`.
+
+Held-out v2 exact accuracy by task:
+
+| mode | spelling-to-sound | word-composition | phrasebook | ontology |
+| --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.667 | 1.000 | 1.000 | 1.000 |
+| cybernetic_v1 | 0.625 | 1.000 | 1.000 | 1.000 |
+| cybernetic_reservoir | 0.042 | 1.000 | 1.000 | 1.000 |
+| cybernetic | 0.042 | 1.000 | 1.000 | 1.000 |
+| self_supervised | 0.000 | 0.000 | 0.500 | 0.400 |
+
+| mode | exact | partial | g2p sim | learned readout | reservoir units | fixed weights | table bytes | halt | stress | p50 ms | p95 ms | tok/s | peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: |
+| symbolic | 0.852 | 0.950 | 0.887 | 0 |  |  |  |  |  | 0.007 | 1.266 | 6088.4 | 39084032 |
+| cybernetic_v1 | 0.833 | 0.945 | 0.876 | 0 |  |  | 52694 | budget_exhausted |  | 0.006 | 0.327 | 24328.3 | 41521152 |
+| cybernetic_reservoir | 0.574 | 0.606 | 0.115 | 24392 | 48 | 672 | 764937 | fixed_point | 17/24 first 2:ough-2-through | 3.572 | 6.849 | 340.5 | 84549632 |
+| cybernetic | 0.574 | 0.606 | 0.115 | 24392 | 48 | 672 | 764937 | fixed_point | 17/24 first 2:ough-2-through | 3.572 | 6.849 | 340.5 | 84549632 |
+| self_supervised | 0.148 | 0.190 | 0.094 | 0 |  |  | 141516 | fixed_point |  | 0.001 | 0.002 | 93.9 | 55574528 |
+| cybernetic_reservoir_n32_s0 | 0.556 | 0.625 | 0.156 | 22323 | 32 | 416 | 702318 | fixed_point | 16/24 first 2:ough-2-though | 3.244 | 6.444 | 318.8 | 82403328 |
+| cybernetic_reservoir_n48_s1 | 0.574 | 0.622 | 0.149 | 24932 | 48 | 672 | 778867 | fixed_point | 18/24 first 2:ough-2-though | 3.561 | 6.923 | 332.7 | 84619264 |
+| cybernetic_reservoir_n64_s2 | 0.574 | 0.596 | 0.092 | 26503 | 64 | 1024 | 826687 | fixed_point | 16/24 first 2:ough-2-though | 4.000 | 7.696 | 300.2 | 86499328 |
+
+Sweep seeds and sizes were fixed in `pslm/reservoir/spec.py` before this measurement. Every sweep row is listed.
+Tasks: spelling-to-sound, word-composition, phrasebook, ontology.
+
+## 2026-12-09T00:04:29Z hybridization matrix
+
+CPU `Intel(R) Xeon(R) Processor` on `x86_64` (x86-cpu). CPU only. Torch 2.15.0+cpu is installed. Neural matmul backend `torch` on CPU. The NumPy fallback was not used.
+One process scored every matrix mode after a single fit, so `peak RSS` is the process high-water mark and is monotonic. `VmRSS` is the resident set after that mode's timed pass.
+Held-out v2 exact match and token partial credit. Stress is the frozen stress file, scored with the correction fixture.
+The reservoir core loses to the symbolic core on exact accuracy (0.574 vs 0.852). Partial credit is 0.606 vs 0.950. The meta-router does not beat 0.852 exact. This run measured exact 0.833 and partial 0.945.
+Naive field baselines, still runnable: `mlp`, `tiny_transformer`, `cybernetic_v1`. MLP exact 0.093, tiny transformer exact 0.000, cybernetic_v1 exact 0.833.
+
+Router choices on held-out v2: cybernetic_v1 24, symbolic 30
+
+| mode | exact | partial | spelling | composition | phrasebook | ontology | stress | p50 ms | p95 ms | tok/s | learned | table bytes | peak RSS | VmRSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| symbolic | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.009 | 1.403 | 5358.6 | 0 | 0 | 441384960 | 438886400 |
+| mlp | 0.093 | 0.300 | 0.042 | 0.000 | 0.375 | 0.100 | 4/24 first homograph-1-lead L1 homograph `lead` -> `L EH AA D` | 0.389 | 3.847 | 2454.6 | 7605 | 0 | 441384960 | 438886400 |
+| symbolic+mlp:abstain | 0.778 | 0.876 | 0.667 | 1.000 | 0.875 | 0.700 | 18/24 first typo-1-happyness L1 typo `happyness` -> `ness+ness+ness+ness+ness+ness` | 0.081 | 1.370 | 5610.5 | 7605 | 0 | 441384960 | 438886400 |
+| symbolic+mlp:confidence | 0.778 | 0.876 | 0.667 | 1.000 | 0.875 | 0.700 | 18/24 first typo-1-happyness L1 typo `happyness` -> `ness+ness+ness+ness+ness+ness` | 0.083 | 3.271 | 3516.6 | 7605 | 0 | 441384960 | 438886400 |
+| tiny_transformer | 0.000 | 0.026 | 0.000 | 0.000 | 0.000 | 0.000 | 2/24 first homograph-1-lead L1 homograph `lead` -> `M` | 0.245 | 1.655 | 2271.9 | 45873 | 0 | 441384960 | 438886400 |
+| symbolic+tiny_transformer:abstain | 0.704 | 0.802 | 0.667 | 1.000 | 0.500 | 0.600 | 16/24 first typo-1-happyness L1 typo `happyness` -> `re` | 0.209 | 1.344 | 5756.0 | 45873 | 0 | 441384960 | 438886400 |
+| symbolic+tiny_transformer:confidence | 0.704 | 0.802 | 0.667 | 1.000 | 0.500 | 0.600 | 16/24 first typo-1-happyness L1 typo `happyness` -> `re` | 0.213 | 2.327 | 4204.6 | 45873 | 0 | 441384960 | 438886400 |
+| cybernetic_v1 | 0.833 | 0.945 | 0.625 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.016 | 1.683 | 4389.5 | 0 | 52694 | 441384960 | 438886400 |
+| symbolic+cybernetic_v1:defer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.013 | 1.361 | 5638.9 | 0 | 52694 | 441384960 | 438886400 |
+| cybernetic_reservoir | 0.574 | 0.606 | 0.042 | 1.000 | 1.000 | 1.000 | 17/24 first ough-2-through L2 ough `through` -> `P` | 4.233 | 10.328 | 258.7 | 24392 | 767137 | 441384960 | 438886400 |
+| symbolic+cybernetic_reservoir:replace | 0.574 | 0.606 | 0.042 | 1.000 | 1.000 | 1.000 | 17/24 first ough-2-through L2 ough `through` -> `P` | 4.225 | 9.570 | 262.6 | 24392 | 767137 | 441384960 | 438886400 |
+| symbolic+cybernetic_reservoir:defer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.020 | 1.950 | 4410.2 | 24392 | 767137 | 441384960 | 438886400 |
+| self_supervised | 0.148 | 0.190 | 0.000 | 0.000 | 0.500 | 0.400 | 6/24 first homograph-1-lead L1 homograph `lead` -> `S T` | 0.021 | 1.678 | 2681.7 | 0 | 141516 | 441384960 | 438886400 |
+| symbolic+time_neurons | 0.778 | 0.911 | 0.500 | 1.000 | 1.000 | 1.000 | 20/24 first ough-2-tough L2 ough `tough` -> `T AW` | 0.168 | 1.816 | 3510.2 | 20 | 0 | 441384960 | 438886400 |
+| symbolic+continuum | 0.778 | 0.911 | 0.500 | 1.000 | 1.000 | 1.000 | 20/24 first ough-2-tough L2 ough `tough` -> `T AW` | 0.250 | 2.824 | 2831.5 | 25 | 0 | 441384960 | 438886400 |
+| symbolic+hyperfields | 0.778 | 0.911 | 0.500 | 1.000 | 1.000 | 1.000 | 20/24 first ough-2-tough L2 ough `tough` -> `T AW` | 0.222 | 2.526 | 2990.3 | 72 | 0 | 441384960 | 438886400 |
+| symbolic+transformer | 0.852 | 0.950 | 0.667 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.021 | 2.425 | 3563.5 | 1328 | 0 | 441384960 | 438886400 |
+| retrieval | 0.352 | 0.543 | 0.042 | 0.000 | 1.000 | 1.000 | 6/24 first homograph-1-lead L1 homograph `lead` -> `L EH AA D` | 0.451 | 4.207 | 2207.7 | 5853 | 0 | 441384960 | 438886400 |
+| meta_router | 0.833 | 0.945 | 0.625 | 1.000 | 1.000 | 1.000 | 21/24 first silent-3-honest L3 silent `honest` -> `HH W AH N S T` | 0.026 | 4.076 | 1943.8 | 85174 | 962352 | 441384960 | 438886400 |
