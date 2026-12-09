@@ -29,6 +29,7 @@ packages = [
     "pslm.hal",
     "pslm.math",
     "pslm.neural",
+    "pslm.order",
     "pslm.reservoir",
     "pslm.selfsup",
     "pslm.sources",
