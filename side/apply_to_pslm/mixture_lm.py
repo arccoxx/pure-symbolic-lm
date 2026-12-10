@@ -39,7 +39,7 @@ from pslm.refs import References  # noqa: E402
 ORDER = 4
 CAUTIONS = (1.0, 2.0, 4.0, 8.0)
 EXPERTS = [(1, 1.0)] + [(order, c) for order in (2, 3, 4) for c in CAUTIONS]
-ALPHAS = (0.0, 0.001, 0.003, 0.01, 0.03, 0.1)
+ALPHAS = (0.0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.2, 0.3, 0.5)     # 0.2 upward added after the first run chose the edge, 0.1
 CHOSEN = (4, 4.0)
 
 
