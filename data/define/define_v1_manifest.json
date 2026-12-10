@@ -1,0 +1,14 @@
+{
+  "candidates": 3015,
+  "dev": 744,
+  "dropped_contains_word": 160,
+  "dropped_verbatim_in_knowledge": 77,
+  "knowledge": [
+    "webster1913",
+    "wiktionary_en"
+  ],
+  "query_licence": "Open English WordNet 2024, CC BY 4.0",
+  "query_source": "oewn2024",
+  "sha256": "4af91f778b0a1e36db9e0283ce18667df5231ac231d0101c9447d69b7fbaff2c",
+  "test": 2271
+}
