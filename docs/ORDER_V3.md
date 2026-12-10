@@ -101,3 +101,37 @@ Updated standing:
 | + three-word Bayesian mixture | 0.464 |
 | + count-based neighbours | 0.476 |
 | ceiling for a three-word model | 0.947 |
+
+## Round five: word classes found by induction
+
+Commit `20079e0`, log `benchmarks/order_v5_results.jsonl`, runner `python3 -m pslm.bench.order_v5`.
+
+Nothing about the classes is written by hand. Each word is the vector of what precedes and follows it in the training text. The vectors are clustered (spherical k-means, fixed seed). The 150 most frequent words keep a class of their own. A class model counts three-class patterns, and the three-word mixture backs off to a blend of that and the two-word table. The number of classes (100 or 400) and the blend weight (0.3 or 0.6) were chosen on the development split: 100 classes, weight 0.6.
+
+| model | exact | 95% interval | 3 words | 5 words | 8 words |
+| --- | ---: | --- | ---: | ---: | ---: |
+| three-word mixture + related words (round four) | 0.476 | 0.450 to 0.502 | 0.674 | 0.452 | 0.234 |
+| the same + induced word classes | 0.505 | 0.479 to 0.530 | 0.686 | 0.485 | 0.258 |
+
+718 of 1,423 against 677: gains 109 phrases, loses 68 (exact sign test, p = 0.003). 24,610 words were clustered.
+
+Some of the classes it found, most frequent members first:
+
+- black, acid, green, hard, blue, dark, brown, edible
+- take, move, go, come, turn, hold, play, bring
+- side, substance, end, wood, instrument, ground, piece, iron
+- your, good, high, various, our, different, little, general
+
+The first is properties, the second is verbs of motion and handling, the third is concrete nouns. Nobody told it what an adjective or a verb is. The classes are not clean: the fourth mixes possessives with adjectives, because both come before a noun.
+
+Standing after five rounds:
+
+| step | exact |
+| --- | ---: |
+| one follow-table, 5,633 phrases | 0.260 |
+| + two dictionaries, examples, idioms | 0.409 |
+| + thesaurus | 0.429 |
+| + three-word Bayesian mixture | 0.464 |
+| + count-based neighbours | 0.476 |
+| + induced word classes | 0.505 |
+| ceiling for a three-word model | 0.947 |
