@@ -26,6 +26,7 @@ packages = [
     "pslm.bench",
     "pslm.core",
     "pslm.core.logic",
+    "pslm.g2p",
     "pslm.hal",
     "pslm.math",
     "pslm.neural",

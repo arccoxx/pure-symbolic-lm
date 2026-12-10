@@ -27,7 +27,7 @@ from pslm.bench.scoring import similarity
 
 ABSTAIN = {"unknown", "contradiction"}
 NO_LEXICON_MODES = ("symbolic", "cybernetic_v1", "cybernetic_reservoir", "cybernetic_reservoir_v2", "mlp")
-LEXICON_MODES = ("aligned_backoff",)
+LEXICON_MODES = ("aligned_backoff", "joint_transducer")
 LENGTH_BUCKETS = (("2-4", 2, 4), ("5-6", 5, 6), ("7-8", 7, 8), ("9+", 9, 10**6))
 
 
@@ -157,6 +157,25 @@ def build_predictor(mode: str, rows: list[dict], cmudict: Path | None):
         info["fitted_on"] = f"CMUdict primary entries minus the {len(held)} v3 words"
         info["train_words"] = model.trained_words
         info["train_words_unalignable"] = model.unalignable
+        info["cmudict_sha256"] = hashlib.sha256(Path(cmudict).read_bytes()).hexdigest()
+        return (lambda word: model.predict("spelling-to-sound", word)), info
+    if mode == "joint_transducer":
+        if cmudict is None:
+            raise SystemExit("joint_transducer needs --cmudict")
+        from pslm.bench.cmu_map import load_cmudict_all
+        from pslm.g2p.joint import JointTransducer
+
+        held = {row["input"] for row in rows}
+        lexicon = {word: prons[0] for word, prons in load_cmudict_all(cmudict).items() if word not in held}
+        model = JointTransducer()
+        model.fit(lexicon)
+        info["learned_parameters"] = model.parameter_count()
+        info["fitted_on"] = f"CMUdict primary entries minus the {len(held)} v3 words"
+        info["train_words"] = model.trained_words
+        info["train_words_unalignable"] = model.unalignable
+        info["order"] = model.order
+        info["beam"] = model.beam
+        info["arc_labels"] = len(model.labels)
         info["cmudict_sha256"] = hashlib.sha256(Path(cmudict).read_bytes()).hexdigest()
         return (lambda word: model.predict("spelling-to-sound", word)), info
     raise SystemExit(f"unknown mode {mode}")
