@@ -42,8 +42,8 @@ NEIGHBOURS = 20
 THESAURI = ("moby", "oewn2024", "conceptnet_top5k")
 
 
-def neighbours(table, wanted) -> dict[str, list[str]]:
-    """Count-based nearest words for each word in ``wanted``. Vectors: left and right neighbours, PPMI."""
+def context_vectors(table):
+    """``(words, index, unit)``: one unit-length PPMI vector per word seen at least ``MIN_COUNT`` times."""
     freq = {w: table.first.get(w, 0) + table.unigram.get(w, 0) for w in set(table.first) | set(table.unigram)}
     contexts = [w for w, _ in sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[:CONTEXT_WORDS]]
     column = {w: i for i, w in enumerate(contexts)}
@@ -65,7 +65,13 @@ def neighbours(table, wanted) -> dict[str, list[str]]:
     ppmi = sparse.csr_matrix((pmi[keep], (coo.row[keep], coo.col[keep])), shape=matrix.shape)
     norm = np.sqrt(np.asarray(ppmi.multiply(ppmi).sum(axis=1)).ravel())
     norm[norm == 0] = 1.0
-    unit = sparse.diags(1.0 / norm) @ ppmi
+    unit = sparse.csr_matrix(sparse.diags(1.0 / norm) @ ppmi)
+    return rows, index, unit
+
+
+def neighbours(table, wanted) -> dict[str, list[str]]:
+    """Count-based nearest words for each word in ``wanted``. Vectors: left and right neighbours, PPMI."""
+    rows, index, unit = context_vectors(table)
     asked = sorted(w for w in wanted if w in index)
     out: dict[str, list[str]] = {}
     for start in range(0, len(asked), 500):
