@@ -50,14 +50,17 @@ class Estimate(unittest.TestCase):
         self.assertLess(odd[1]["history_used"], 2)
 
     def test_caution_leans_toward_the_shorter_history(self):
-        plain, careful = WordModel(3), WordModel(3, caution=50.0)
-        plain.fit(TEXT)
-        careful.fit(TEXT)
-        two = WordModel(2)
-        two.fit(TEXT)
-        history, word = plain.ids("the cat".split()), plain.index["sat"]
-        short = two.prob(history[-1:], word)[0]
-        self.assertLess(abs(careful.prob(history, word)[0] - short), abs(plain.prob(history, word)[0] - short))
+        # Each three-word model is compared with the two-word model of the same caution,
+        # because that is exactly the estimate it backs off to.
+        gaps = {}
+        for caution in (1.0, 50.0):
+            three, two = WordModel(3, caution=caution), WordModel(2, caution=caution)
+            three.fit(TEXT)
+            two.fit(TEXT)
+            history, word = three.ids("the cat".split()), three.index["sat"]
+            gaps[caution] = abs(three.prob(history, word)[0] - two.prob(history[-1:], word)[0])
+        self.assertGreater(gaps[1.0], 0.01)
+        self.assertLess(gaps[50.0], gaps[1.0] / 3)
         with self.assertRaises(ValueError):
             WordModel(3, caution=0)
         with self.assertRaises(ValueError):
