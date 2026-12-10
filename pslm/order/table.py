@@ -66,12 +66,17 @@ class BigramTable:
     def count(self, left: str, right: str) -> int:
         return self.pair.get((left, right), 0)
 
+    def share(self, word: str) -> float:
+        """How common ``word`` is among all training words, never zero."""
+        return (self.unigram.get(word, 0) + 1) / (self.total + len(self.unigram) + 1)
+
+    def prob(self, left: str, right: str) -> float:
+        """Estimated chance that ``right`` follows ``left``. Unseen pairs fall back to ``share``."""
+        return (self.pair.get((left, right), 0) + 0.5 * self.share(right)) / (self.first.get(left, 0) + 0.5)
+
     def score(self, left: str, right: str) -> int:
         """Millibits. Higher is better. Always finite."""
-        vocab = len(self.unigram) + 1
-        share = (self.unigram.get(right, 0) + 1) / (self.total + vocab)
-        value = (self.pair.get((left, right), 0) + 0.5 * share) / (self.first.get(left, 0) + 0.5)
-        return int(round(1000.0 * math.log2(value)))
+        return int(round(1000.0 * math.log2(self.prob(left, right))))
 
 
 def unscramble(table: BigramTable, words) -> list[str]:

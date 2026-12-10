@@ -106,10 +106,14 @@ class SynonymTable(BigramTable):
     def score(self, left: str, right: str) -> int:
         key = (left, right)
         cached = self._cache.get(key)
-        if cached is not None:
-            return cached
-        vocab = len(self.unigram) + 1
-        share = (self.unigram.get(right, 0) + 1) / (self.total + vocab)
+        if cached is None:
+            cached = int(round(1000.0 * math.log2(self.prob(left, right))))
+            self._cache[key] = cached
+        return cached
+
+    def prob(self, left: str, right: str) -> float:
+        key = (left, right)
+        share = self.share(right)
         top = self.pair.get(key, 0) + 0.5 * share
         bottom = self.first.get(left, 0) + 0.5
         if self.weight:
@@ -126,9 +130,7 @@ class SynonymTable(BigramTable):
                     follows = sum(self.pair.get((left, w), 0) for w in like_right) + self.pair.get(key, 0)
                     top += self.weight * (follows / seen_left) * (self.unigram.get(right, 0) + 1) / (group + 1)
                     bottom += self.weight
-        value = int(round(1000.0 * math.log2(top / bottom)))
-        self._cache[key] = value
-        return value
+        return top / bottom
 
 
 def answers(table: BigramTable, rows: list[dict]) -> list[list[str]]:
