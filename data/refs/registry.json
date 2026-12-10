@@ -64,6 +64,20 @@
       "licence": "CC BY-SA 4.0 (ConceptNet 5.7)",
       "local": "data/refs/local/conceptnet_top5k.thesaurus.jsonl",
       "note": "Related words from the ConceptNet edges already in data/stack (RelatedTo and IsA, both directions, both ends in the top 5,000 words). Rebuilt by scripts/build_conceptnet_ref.py."
+    },
+    {
+      "name": "wiktionary_en",
+      "kinds": [
+        "dictionary",
+        "thesaurus",
+        "examples",
+        "idioms"
+      ],
+      "licence": "CC BY-SA 4.0 and GFDL (English Wiktionary, extracted by wiktextract; Tatu Ylonen, kaikki.org)",
+      "url": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl",
+      "sha256": "ce2b80e5ad1132f14cedd2f531a606e1f0c6aeab422d50515e88db13a16a59a7",
+      "parser": "wiktextract_jsonl",
+      "note": "3.4 GB, snapshot last modified 2026-10-30. kaikki.org replaces this file whenever Wiktionary is re-extracted; the sha256 check then fails, and the pin must be updated. Quotations from published works are not read."
     }
   ]
 }

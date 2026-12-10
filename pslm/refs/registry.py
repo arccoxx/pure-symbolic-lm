@@ -166,7 +166,72 @@ def parse_magpie_idiom_types(raw: bytes) -> dict:
     return {"idioms": [{"p": p} for p in sorted(idioms) if p]}
 
 
+_SKIP_POS = {"name", "character", "symbol", "punct"}
+_SKIP_SENSE = {"form-of", "alt-of", "abbreviation", "initialism", "misspelling", "acronym"}
+_IDIOM_POS = {"phrase", "proverb", "prep_phrase"}
+
+
+def parse_wiktextract_jsonl(path) -> dict:
+    """English Wiktionary as extracted by wiktextract (kaikki.org). Reads the file line by line.
+
+    Kept: definitions and parts of speech per word, synonyms, made-up usage examples, and
+    multi-word entries marked idiomatic or filed as phrases and proverbs. Dropped: proper
+    names, inflected-form and alternative-spelling senses, abbreviations, and quotations
+    from published works.
+    """
+    words: dict[str, dict] = {}
+    synonyms: dict[str, list[str]] = {}
+    examples: set[str] = set()
+    idioms: set[str] = set()
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            entry = json.loads(line)
+            pos = entry.get("pos") or ""
+            word = " ".join(str(entry.get("word") or "").lower().split())
+            if not word or pos in _SKIP_POS or not _WORDISH.fullmatch(word):
+                continue
+            defs, idiomatic = [], pos in _IDIOM_POS
+            related = [item.get("word") for item in entry.get("synonyms", [])]
+            for sense in entry.get("senses", []):
+                tags = set(sense.get("tags", []))
+                if tags & _SKIP_SENSE or not sense.get("glosses"):
+                    continue
+                gloss = " ".join(str(sense["glosses"][-1]).split())
+                if gloss and gloss not in defs:
+                    defs.append(gloss)
+                idiomatic = idiomatic or "idiomatic" in tags
+                related.extend(item.get("word") for item in sense.get("synonyms", []))
+                for example in sense.get("examples", []):
+                    if example.get("type") == "example" and example.get("text"):
+                        examples.add(" ".join(str(example["text"]).split()))
+            if not defs:
+                continue
+            row = words.setdefault(word, {"defs": [], "pos": []})
+            row["defs"].extend(d for d in defs if d not in row["defs"])
+            if pos and pos not in row["pos"]:
+                row["pos"].append(pos)
+            if idiomatic and " " in word:
+                idioms.add(word)
+            bucket = synonyms.setdefault(word, [])
+            for other in related:
+                other = " ".join(str(other or "").lower().split())
+                if other and other != word and other not in bucket and _WORDISH.fullmatch(other):
+                    bucket.append(other)
+    return {
+        "dictionary": [{"w": w, "defs": words[w]["defs"], "pos": words[w]["pos"]} for w in sorted(words)],
+        "thesaurus": [{"w": w, "syn": synonyms[w]} for w in sorted(synonyms) if synonyms[w]],
+        "examples": [{"p": p} for p in sorted(examples)],
+        "idioms": [{"p": p} for p in sorted(idioms)],
+    }
+
+
+# Parsers that take a file path, for sources too large to hold in memory as one string.
+STREAM_PARSERS = {"wiktextract_jsonl": parse_wiktextract_jsonl}
+
 PARSERS = {
+    "wiktextract_jsonl": parse_wiktextract_jsonl,
     "webster_json": parse_webster_json,
     "wn_lmf_xml_gz": parse_wn_lmf_xml_gz,
     "moby_txt": parse_moby_txt,
@@ -178,15 +243,31 @@ def fetch(source: Source, root: Path | None = None, raw_from: Path | None = None
     """Download (or read ``raw_from``), check sha256, normalise. Returns row counts per kind."""
     if source.is_local:
         raise ValueError(f"{source.name} is local; nothing to fetch")
-    if raw_from is not None:
-        raw = Path(raw_from).read_bytes()
+    if source.parser in STREAM_PARSERS:
+        path = Path(raw_from) if raw_from is not None else cache_dir(root) / "raw" / source.name
+        if raw_from is None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with urllib.request.urlopen(source.url, timeout=600) as response, path.open("wb") as out:  # noqa: S310
+                while chunk := response.read(1 << 20):
+                    out.write(chunk)
+        hasher = hashlib.sha256()
+        with path.open("rb") as handle:
+            while chunk := handle.read(1 << 20):
+                hasher.update(chunk)
+        digest = hasher.hexdigest()
+        if digest != source.sha256:
+            raise ValueError(f"{source.name}: sha256 {digest} does not match the registry ({source.sha256})")
+        parsed = STREAM_PARSERS[source.parser](path)
     else:
-        with urllib.request.urlopen(source.url, timeout=600) as response:  # noqa: S310 - pinned by sha256
-            raw = response.read()
-    digest = hashlib.sha256(raw).hexdigest()
-    if digest != source.sha256:
-        raise ValueError(f"{source.name}: sha256 {digest} does not match the registry ({source.sha256})")
-    parsed = PARSERS[source.parser](raw)
+        if raw_from is not None:
+            raw = Path(raw_from).read_bytes()
+        else:
+            with urllib.request.urlopen(source.url, timeout=600) as response:  # noqa: S310 - pinned by sha256
+                raw = response.read()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != source.sha256:
+            raise ValueError(f"{source.name}: sha256 {digest} does not match the registry ({source.sha256})")
+        parsed = PARSERS[source.parser](raw)
     counts = {}
     for kind in source.kinds:
         path = normalised_path(source, kind, root)
