@@ -56,6 +56,10 @@ Each line is one rule: the letters it consumed, the sounds it produced, its id, 
 
 A three-word model with Bayesian back-off (`pslm/order/trigram.py`) lifts word-order recovery to 46.4%, count-based word neighbours take it to 47.6%, and word classes found by clustering those counts take it to 50.5%. Adding English Wiktionary gives 51.7%, which is not a clear gain overall. An oracle that has seen the answers shows a two-word table cannot pass 67.7% on this test, and a three-word model can reach 94.7%, so the remaining gap is generalisation, not capacity. See [docs/ORDER_V3.md](docs/ORDER_V3.md).
 
+## Definition to word
+
+Given a WordNet definition it has never read, the model names the right word first about 26% of the time out of 3,015 candidates, and has it in the top ten 59% of the time. It knows each word only from Webster 1913 and Wiktionary, and it only counts shared words. Two dictionaries beat either one. See [docs/DEFINE_V1.md](docs/DEFINE_V1.md).
+
 ## Layout
 
 | path | role |
