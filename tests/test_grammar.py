@@ -84,3 +84,27 @@ class Trees(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GrammarLog(unittest.TestCase):
+    def test_logged_run_is_consistent(self):
+        import json
+
+        log = Path(__file__).resolve().parents[1] / "benchmarks" / "grammar_v1_results.jsonl"
+        if not log.exists():
+            self.skipTest("no grammar_v1 results logged yet")
+        report = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+        tags = {row["method"]: row for row in report["tags"]}
+        brackets = {row["method"]: row for row in report["brackets"]}
+        chosen_tags = [row for row in report["tags"] if row.get("chosen_on_dev")]
+        chosen_tree = [row for row in report["brackets"] if row.get("chosen_on_dev")]
+        self.assertEqual((len(chosen_tags), len(chosen_tree)), (1, 1))
+        self.assertTrue(chosen_tags[0]["method"].startswith("induced"))
+        self.assertTrue(chosen_tree[0]["induced"])
+        deal = tags[chosen_tags[0]["method"].replace("induced", "same sizes, words dealt at random")]
+        self.assertGreater(chosen_tags[0]["accuracy"], deal["accuracy"])
+        for row in report["brackets"]:
+            if "matched" in row:
+                self.assertAlmostEqual(row["precision"], row["matched"] / row["predicted_spans"])
+                self.assertAlmostEqual(row["recall"], row["matched"] / row["gold_spans"])
+        self.assertGreater(chosen_tree[0]["f1"], brackets["random trees (mean of 5)"]["f1"])

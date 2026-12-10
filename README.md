@@ -60,6 +60,14 @@ A three-word model with Bayesian back-off (`pslm/order/trigram.py`) lifts word-o
 
 Given a WordNet definition it has never read, the model names the right word first about 26% of the time out of 3,015 candidates, and has it in the top ten 59% of the time. It knows each word only from Webster 1913 and Wiktionary, and it only counts shared words. Two dictionaries beat either one. See [docs/DEFINE_V1.md](docs/DEFINE_V1.md).
 
+## Writing text
+
+`pslm/lm` is a counted next-word model that scores and generates text. On held-out text it is choosing between about 150 equally likely words for definitions and about 410 for ordinary sentences (word frequency alone: 543 and 1,459). It writes plausible short dictionary definitions and drifts on long ones; 42% of its samples are a training clause copied whole. See [docs/LM_V1.md](docs/LM_V1.md).
+
+## Grammar by induction
+
+With no rule written by hand, word clusters found from context counts match the treebank's parts of speech for 74.8% of words (a supervised word-by-word lookup gets 79.7%). A rule-free bracketing parser beats random trees (F1 0.226 against 0.173) and loses to always grouping from the right (0.324). See [docs/GRAMMAR_V1.md](docs/GRAMMAR_V1.md).
+
 ## Layout
 
 | path | role |
