@@ -1,0 +1,71 @@
+# Word order, round three: the ceiling, and a Bayesian mixture
+
+Two questions on the same held-out set as `docs/ORDER_V1.md` and `docs/REFS.md` (1,423 phrases, chance 5.2%).
+
+1. How high can a table of this kind go at all?
+2. Does a Bayesian mixture of a three-word and a two-word model get closer, with no neural network?
+
+Commit `5e376b4`, 2026-12-09. Log: `benchmarks/order_v3_results.jsonl`.
+
+## Result
+
+| model | exact | 95% interval | 3 words | 5 words | 8 words |
+| --- | ---: | --- | ---: | ---: | ---: |
+| two-word table + thesaurus (best of round two) | 0.429 | 0.404 to 0.455 | 0.695 | 0.378 | 0.129 |
+| three-word mixture | 0.448 | 0.422 to 0.474 | 0.639 | 0.415 | 0.226 |
+| three-word mixture + thesaurus | 0.464 | 0.438 to 0.490 | 0.663 | 0.441 | 0.210 |
+| ceiling: two-word table that has seen the answers | 0.677 | 0.652 to 0.701 | 0.900 | 0.674 | 0.306 |
+| ceiling: three-word mixture that has seen the answers | 0.947 | 0.934 to 0.958 | 0.965 | 0.941 | 0.935 |
+
+The last two rows are not results. They are oracles.
+
+## The ceilings
+
+An oracle is the same model trained on the same text plus the held-out phrases themselves. It has seen every answer. Its score is the most a model of that shape can reach on this test.
+
+- A two-word table tops out at 67.7%. Even when every held-out pair is in the table, 460 of the 1,423 phrases still come back in the wrong order, because another ordering of the same words scores higher pair by pair. No amount of text lifts a two-word table above that. On 8-word phrases its ceiling is 31%.
+- A three-word model tops out at 94.7%. So a count-based model with no network can represent 90% on this test. What it lacks is not capacity. It lacks having seen the right three-word patterns.
+
+The distance from 46.4% to 94.7% is therefore a generalisation gap: the real model has to order phrases it has not seen, and the oracle only has to remember.
+
+## The mixture
+
+`pslm/order/trigram.py`. The estimate is the posterior mean under a hierarchical Dirichlet prior:
+
+    P(c | a, b) = ( count(a, b, c) + strength * P(c | b) ) / ( count(a, b) + strength )
+
+It is a Bayesian mixture of a three-word model and the two-word table. When the pair `a b` was never seen, it is exactly the two-word estimate. When the pair was seen often, the three-word count takes over. `strength` is how many observations the prior is worth. The search over orderings is exact, as before.
+
+`strength` was chosen on the development split (633 training phrases): 0.25, 1, 4, 16, 64, 256, 1024 gave 0.455, 0.457, 0.469, 0.480, 0.493, 0.490, 0.483. The first run stopped at 16, the best value was at that edge, so the grid was extended and the run repeated. The choice used the development split both times. 64 is a strong prior: trust the two-word table until a three-word pattern has been seen many times.
+
+Against the two-word table with thesaurus, on the held-out set:
+
+- Three-word mixture with thesaurus: 660 correct against 611. It gains 128 phrases and loses 79 (exact sign test, p = 0.0008).
+- Three-word mixture without thesaurus: 637 against 611, gains 126 and loses 100 (p = 0.10). Not clearly different.
+- It helps long phrases and hurts short ones. 8-word phrases go from 12.9% to 21.0%. 3-word phrases go from 69.5% to 66.3%.
+
+## Where the whole thing stands
+
+| step | exact |
+| --- | ---: |
+| one follow-table, 5,633 phrases | 0.260 |
+| + two dictionaries, examples, idioms | 0.409 |
+| + thesaurus | 0.429 |
+| + three-word Bayesian mixture | 0.464 |
+| ceiling for a three-word model | 0.947 |
+
+## What would close the gap
+
+Ranked by how directly the measurements point at them:
+
+1. Word classes. The oracle shows three-word patterns are enough. The real model has seen too few of them. "Article, adjective, noun" is one pattern that stands for millions of word triples. Parts of speech are in the dictionaries already loaded.
+2. Text that looks like the test. The Wikipedia-style phrases are at 30%; nearly all the training text is dictionary definitions.
+3. A proper mixture over more than two models (context-tree weighting is the standard Bayesian one).
+
+None of these is a neural network.
+
+## Limits
+
+- 90% on unseen phrases may still be out of reach: some bags of words have more than one good order, and exact match counts only the original. The oracle does not measure that.
+- One task. Word order only.
+- The prior strength was chosen on 633 phrases; neighbouring values differ by less than the noise.

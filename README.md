@@ -52,6 +52,10 @@ Each line is one rule: the letters it consumed, the sounds it produced, its id, 
 
 `pslm.refs` reads any number of dictionaries, thesauri, example sets, idiom lists and phrase books through one registry (`data/refs/registry.json`). With Webster 1913, Open English WordNet, the Moby Thesaurus and the MAGPIE idiom list added, word-order recovery goes from 26.0% to 42.9% on the same held-out phrases. Two dictionaries beat either one, the thesaurus adds a small real gain, and the idiom list changes nothing on this test. See [docs/REFS.md](docs/REFS.md).
 
+## Word order: ceiling and Bayesian mixture
+
+A three-word model with Bayesian back-off (`pslm/order/trigram.py`) lifts word-order recovery to 46.4%. An oracle that has seen the answers shows a two-word table cannot pass 67.7% on this test, and a three-word model can reach 94.7%, so the remaining gap is generalisation, not capacity. See [docs/ORDER_V3.md](docs/ORDER_V3.md).
+
 ## Layout
 
 | path | role |
