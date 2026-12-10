@@ -88,3 +88,48 @@ python3 -m pslm.bench.g2p_v3 --cmudict /path/cmudict.dict --append
 
 - `load_cmudict` in `pslm/bench/cmu_map.py` does not strip the `# comment` that some CMUdict lines carry. Eight entries in `data/stack/homographs.jsonl` contain such a comment as part of a pronunciation (for example `aalborg`). The v2 train and held-out files are not affected. `load_cmudict_all` strips comments; the frozen files were left alone.
 - The core answers `unknown` for all 505 v3 words that have a second listed pronunciation, including words like `government` where the two differ only slightly. That is by design. Those words are 10.1% of the set, so `exact` cannot go above 0.899 while the core abstains on all of them.
+
+## The weighted transducer (added 2026-12-09)
+
+Commit `393c2e8`. Same 5,000 words, same scoring, same training data as the back-off table (CMUdict primary entries minus the v3 words).
+
+| mode | exact | 95% interval | common | random | partial | entries |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| symbolic (NRL 1976 rules) | 0.299 | 0.286 to 0.311 | 0.390 | 0.207 | 0.720 | hand-written |
+| aligned_backoff | 0.680 | 0.667 to 0.693 | 0.763 | 0.597 | 0.921 | 1,491,597 |
+| joint_transducer | 0.790 | 0.778 to 0.801 | 0.876 | 0.704 | 0.943 | 469,145 |
+
+By word length:
+
+| letters | back-off table | transducer | words |
+| --- | ---: | ---: | ---: |
+| 2 to 4 | 0.706 | 0.819 | 796 |
+| 5 to 6 | 0.702 | 0.801 | 1,669 |
+| 7 to 8 | 0.659 | 0.776 | 1,506 |
+| 9 or more | 0.653 | 0.770 | 1,029 |
+
+`pslm/g2p/joint.py` is the classical joint-sequence method. It has no network.
+
+1. Align each training word so every letter emits 0, 1 or 2 phonemes. This reuses the alignment in `aligned_backoff`.
+2. Treat a letter together with its phonemes as one arc label, such as `c|K`, `x|K S`, or `e|` for a silent e. There are 357 of them.
+3. Count which label follows which history of up to four labels. The estimate is Witten-Bell interpolation, which has nothing to tune.
+4. For a new word, find the cheapest path: one arc per letter, each arc costing minus the log of its probability, searched with a beam that merges paths ending in the same history.
+
+That is a weighted finite-state transducer. Its states are label histories, and each arc reads a letter and writes phonemes.
+
+Why it beats the table by 11 points with a third of the entries: the table decides each letter from the letters around it. The transducer decides each letter from the sounds it has already chosen, and scores the whole word at once. So it cannot give a word two stressed-looking vowels that never occur together, and one doubtful letter can be settled by the letters after it.
+
+The history length was chosen on 3,520 development words cut from the training dictionary: 3, 4, 5, 6 and 8 labels gave 0.589, 0.681, 0.691, 0.688 and 0.675. The v3 set was scored once.
+
+What it still gets wrong, from the 1,050 misses:
+
+- Reduced vowels: `ability` comes out with `IH` where the dictionary has `AX`. Many of these are close calls that speakers also vary on.
+- Names: `giacobbe`, `mccarren`. The random stratum is full of them.
+
+`JointTransducer.explain(word)` returns one row per letter: the sounds, the cost in bits, and how long a history was found in training. For `phone`: `p` gives `F` (8.6 bits, because `p` usually says `P`), `h` is silent (0 bits, forced once `p` said `F`), `o` gives `OW`, `n` gives `N`, `e` is silent.
+
+How this relates to `vendor/transcriptor`: that code is a deterministic, unweighted Mealy machine. It cannot do this task as it stands, because spelling needs several candidate arcs per letter and a way to choose between them. The transducer here is the weighted, non-deterministic kind. It lives in `pslm/g2p` and the vendored copy is unchanged.
+
+For scale: published joint-sequence systems report roughly three quarters of whole words right on CMUdict. Those figures use different test words and usually score stress marks too, so they are not directly comparable with 0.790 here, where stress is not scored and any listed pronunciation counts.
+
+It is slower than the table: about 6 ms per word against 0.02 ms, in pure Python.

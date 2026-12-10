@@ -139,7 +139,7 @@ These substrates rank the core's alternative rule candidates. They cannot emit a
 
 ## Benchmarks
 
-**Headline spelling-to-sound number: 0.299 exact on 5,000 CMUdict words** (95% interval 0.286 to 0.311; 0.390 on common words, 0.207 on the rest). A lookup table counted from the rest of CMUdict gets 0.680 on the same words. The set, the scoring, and the full table are in [docs/G2P_V3.md](docs/G2P_V3.md); run it with `python3 -m pslm.bench.g2p_v3`. The 0.852 figure below is from the 54-item held-out v2, where 30 items are lookups and the 24 spelling words are short and common. Do not quote it as accuracy.
+**Spelling-to-sound on 5,000 CMUdict words: 0.790 exact** for the weighted transducer learned by counting (`pslm/g2p/joint.py`; 95% interval 0.778 to 0.801; 0.876 on common words). The hand-written 1976 rules in the frozen core get 0.299, and a back-off lookup table gets 0.680, on the same words. None of the three is a neural network. The set, the scoring, and the full table are in [docs/G2P_V3.md](docs/G2P_V3.md); run it with `python3 -m pslm.bench.g2p_v3`. The 0.852 figure below is from the 54-item held-out v2, where 30 items are lookups and the 24 spelling words are short and common. Do not quote it as accuracy.
 
 Held-out v1 (sha256 `7c5e5ceabe2aa215d84f094bddf65134a9c81a9452cfa444561f5e9d857843d2`) used NRL's own pronunciation as gold. Those benchmark rows are superseded by a new log record and are not edited. Held-out v2 (sha256 `1d4003fe0ce6a1308bb52237ed39daae7d049fd8637958d85cfb14d1aeceb275`) uses CMUdict, mapped in `data/phoneme_map.json`. The adversarial set is `data/stress/stress.jsonl` (sha256 `f6d9e2edffb29d955fd4db116b9c851649df38fcdfad6ead23d946545374b26c`); see [STRESS_TEST.md](STRESS_TEST.md).
 
