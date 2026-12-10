@@ -3,7 +3,9 @@
   "sources": [
     {
       "name": "webster1913",
-      "kinds": ["dictionary"],
+      "kinds": [
+        "dictionary"
+      ],
       "licence": "Public domain (Project Gutenberg text of Webster's Unabridged Dictionary, 1913)",
       "url": "https://raw.githubusercontent.com/matthewreagan/WebstersEnglishDictionary/master/dictionary.json",
       "sha256": "05f8e3cfe24a22f0e1d512389d21fde91b65149cc6f53b90bde42c2672665e97",
@@ -12,7 +14,11 @@
     },
     {
       "name": "oewn2024",
-      "kinds": ["dictionary", "thesaurus", "examples"],
+      "kinds": [
+        "dictionary",
+        "thesaurus",
+        "examples"
+      ],
       "licence": "CC BY 4.0 (Open English WordNet 2024)",
       "url": "https://github.com/globalwordnet/english-wordnet/releases/download/2024-edition/english-wordnet-2024.xml.gz",
       "sha256": "e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875",
@@ -21,7 +27,9 @@
     },
     {
       "name": "moby",
-      "kinds": ["thesaurus"],
+      "kinds": [
+        "thesaurus"
+      ],
       "licence": "Public domain (Moby Thesaurus II, Grady Ward)",
       "url": "https://raw.githubusercontent.com/words/moby/master/words.txt",
       "sha256": "63fcdcec2efe34414825945c7837f4381c7df7344ae34fdf1e8368eda19d59f3",
@@ -30,7 +38,9 @@
     },
     {
       "name": "magpie",
-      "kinds": ["idioms"],
+      "kinds": [
+        "idioms"
+      ],
       "licence": "CC BY 4.0 (MAGPIE corpus, Haagsma, Bos and Nissim 2020). Only the list of idiom types is used. The corpus sentences come from the British National Corpus and are not used or stored.",
       "url": "https://raw.githubusercontent.com/hslh/magpie-corpus/master/MAGPIE_unfiltered.jsonl",
       "sha256": "541ee535e93d71eff85351351665115e2a9f22ad736423881da5774a93bc880e",
@@ -39,10 +49,21 @@
     },
     {
       "name": "repo_phrasebook",
-      "kinds": ["phrasebook"],
+      "kinds": [
+        "phrasebook"
+      ],
       "licence": "Written for this repository",
       "local": "data/refs/local/repo_phrasebook.phrasebook.jsonl",
       "note": "The 16 phrases from data/stack/phrasebook.jsonl. A placeholder that shows where a typed-in phrase book or idiom book goes."
+    },
+    {
+      "name": "conceptnet_top5k",
+      "kinds": [
+        "thesaurus"
+      ],
+      "licence": "CC BY-SA 4.0 (ConceptNet 5.7)",
+      "local": "data/refs/local/conceptnet_top5k.thesaurus.jsonl",
+      "note": "Related words from the ConceptNet edges already in data/stack (RelatedTo and IsA, both directions, both ends in the top 5,000 words). Rebuilt by scripts/build_conceptnet_ref.py."
     }
   ]
 }
