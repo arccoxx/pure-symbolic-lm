@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kolmogorov-models"
+version = "0.1.0"
+description = "Computable models from Andrey Kolmogorov's work"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+kan = ["torch"]
+
+[tool.setuptools]
+packages = ["kolmogorov_models"]

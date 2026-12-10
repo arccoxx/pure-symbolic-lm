@@ -1,0 +1,51 @@
+{
+ "length": 32,
+ "train": 5,
+ "big": 8,
+ "steps": 3000,
+ "tests": 1000,
+ "programs_small": 1314,
+ "programs_big": 187013,
+ "outputs_small": 45,
+ "outputs_big": 720,
+ "seconds_build_small": 0.025581836700439453,
+ "seconds_build_big": 5.6488378047943115,
+ "rows": {
+  "coin flip (no model)": [
+   32.0,
+   32.0
+  ],
+  "KT estimator": [
+   6.874030631305073,
+   27.345613909264703
+  ],
+  "context-tree weighting, depth 8": [
+   4.102144625190083,
+   17.357763891714768
+  ],
+  "exact mixture, programs <= 5": [
+   0.9461733337611312,
+   Infinity
+  ],
+  "exact mixture, programs <= 8": [
+   0.9470126258169441,
+   17.57530993072815
+  ],
+  "mlp trained on programs <= 5": [
+   0.9577473488152027,
+   36.38826528167725
+  ],
+  "gru trained on programs <= 5": [
+   0.9550250008106231,
+   47.75324241733551
+  ],
+  "transformer trained on programs <= 5": [
+   1.0337335575520992,
+   51.265956632614134
+  ],
+  "gru trained on programs <= 8": [
+   0.9554438127577305,
+   26.89598648929596
+  ]
+ }
+}

@@ -38,6 +38,12 @@ jobs:
           python -m pip install torch || echo "torch wheel unavailable on this runner; tiny transformer will be marked skipped"
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      # side/ holds stand-alone libraries kept apart from pslm. Each has its own tests.
+      - name: Side libraries
+        run: |
+          for d in side/*-models; do
+            echo "== $d"; (cd "$d" && python -m unittest discover -s tests) || exit 1
+          done
       - name: Benchmark this platform
         run: python -m pslm.bench --append --device-tag ${{ matrix.platform }} --repeats 2
       - name: Prefix and size-log checks
