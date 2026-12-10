@@ -54,6 +54,7 @@ The weight, the thesaurus, and the agreement threshold were chosen on a developm
 | magpie | idioms | 1,756 idiom types | CC BY 4.0 |
 | repo_phrasebook | phrasebook | 16 phrases | written for this repository |
 | conceptnet_top5k | thesaurus (related words) | 4,847 words | CC BY-SA 4.0 |
+| wiktionary_en | dictionary, thesaurus, examples, idioms | 607,686 words, 118,596 words, 92,708 examples, 14,464 idioms | CC BY-SA 4.0 and GFDL |
 
 The remote sources are about 80 MB normalised and are not in git. `python3 scripts/fetch_refs.py` downloads each, checks its sha256, and writes `data/refs/cache/norm/`. From MAGPIE only the list of idiom types is read; its sentences come from the British National Corpus and are never stored.
 
@@ -87,3 +88,9 @@ Check the licence before adding a scanned book. A modern idiom dictionary is und
 ## Update: a third related-words source
 
 `conceptnet_top5k` was added later the same day, so three sources can now vote on related words. It made no measurable difference to word order; see the last section of `docs/ORDER_V3.md`.
+
+## Update: Wiktionary
+
+`wiktionary_en` is the wiktextract dump from kaikki.org: 3.4 GB raw, read line by line, about 96 MB normalised. Each dictionary row also carries the word's parts of speech. `refs.definitions("bank")` now returns 21 Webster senses, 18 WordNet definitions and 42 Wiktionary definitions, and four sources vote on related words. Its effect on word order is in the last section of `docs/ORDER_V3.md`: a clear gain on Wikipedia-style phrases, none overall.
+
+kaikki.org replaces the dump whenever Wiktionary is re-extracted. The sha256 check will then fail, and the pin in the registry must be updated.

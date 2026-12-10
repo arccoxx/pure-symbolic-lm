@@ -135,3 +135,33 @@ Standing after five rounds:
 | + count-based neighbours | 0.476 |
 | + induced word classes | 0.505 |
 | ceiling for a three-word model | 0.947 |
+
+## Round six: English Wiktionary
+
+Commit `be106f0`, log `benchmarks/order_v6_results.jsonl`, runner `python3 -m pslm.bench.order_v6`. The model and every setting are those of round five. Nothing was retuned. Only the training text changes.
+
+| training text | phrases | exact | 95% interval | Wikipedia phrases | Webster phrases | 3 words | 8 words |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| round-five text | 670,224 | 0.505 | 0.479 to 0.530 | 0.385 | 0.530 | 0.686 | 0.258 |
+| + Wiktionary definitions, examples, idioms | 1,678,027 | 0.517 | 0.491 to 0.543 | 0.460 | 0.529 | 0.651 | 0.298 |
+
+- Overall the change is not established: 736 of 1,423 against 718, gaining 127 phrases and losing 109 (p = 0.27). Two and a half times the text moved the total by about one point.
+- It helps where the earlier text was thin. On the 252 Wikipedia-style phrases it goes from 38.5% to 46.0%. On the Webster-style phrases it does nothing.
+- It helps long phrases and hurts 3-word ones, the same pattern as the three-word mixture.
+- The leak rule dropped 10,075 Wiktionary clauses. Wiktionary imported many Webster 1913 definitions, so this mattered.
+- The settings were chosen for the smaller text. Retuning the prior strength on the development split might find more; that was not done here.
+
+More text of the same kind is running out of return. The measurements point at structure, not volume.
+
+Standing after six rounds:
+
+| step | exact |
+| --- | ---: |
+| one follow-table, 5,633 phrases | 0.260 |
+| + two dictionaries, examples, idioms | 0.409 |
+| + thesaurus | 0.429 |
+| + three-word Bayesian mixture | 0.464 |
+| + count-based neighbours | 0.476 |
+| + induced word classes | 0.505 |
+| + Wiktionary (not a clear gain) | 0.517 |
+| ceiling for a three-word model | 0.947 |
