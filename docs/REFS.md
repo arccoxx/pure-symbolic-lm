@@ -53,6 +53,7 @@ The weight, the thesaurus, and the agreement threshold were chosen on a developm
 | moby | thesaurus | 30,259 words | public domain |
 | magpie | idioms | 1,756 idiom types | CC BY 4.0 |
 | repo_phrasebook | phrasebook | 16 phrases | written for this repository |
+| conceptnet_top5k | thesaurus (related words) | 4,847 words | CC BY-SA 4.0 |
 
 The remote sources are about 80 MB normalised and are not in git. `python3 scripts/fetch_refs.py` downloads each, checks its sha256, and writes `data/refs/cache/norm/`. From MAGPIE only the list of idiom types is read; its sentences come from the British National Corpus and are never stored.
 
@@ -82,3 +83,7 @@ Check the licence before adding a scanned book. A modern idiom dictionary is und
 - One task. The gain is measured on word order only. Spelling-to-sound does not use these sources.
 - The test phrases are dictionary-style text, and most of the added text is dictionary text. A test built from ordinary sentences would be a harder and fairer measure.
 - The thesaurus setting was chosen on 633 development phrases. Differences of half a point on that split are within noise.
+
+## Update: a third related-words source
+
+`conceptnet_top5k` was added later the same day, so three sources can now vote on related words. It made no measurable difference to word order; see the last section of `docs/ORDER_V3.md`.

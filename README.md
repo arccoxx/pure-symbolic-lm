@@ -54,7 +54,7 @@ Each line is one rule: the letters it consumed, the sounds it produced, its id, 
 
 ## Word order: ceiling and Bayesian mixture
 
-A three-word model with Bayesian back-off (`pslm/order/trigram.py`) lifts word-order recovery to 46.4%. An oracle that has seen the answers shows a two-word table cannot pass 67.7% on this test, and a three-word model can reach 94.7%, so the remaining gap is generalisation, not capacity. See [docs/ORDER_V3.md](docs/ORDER_V3.md).
+A three-word model with Bayesian back-off (`pslm/order/trigram.py`) lifts word-order recovery to 46.4%, and count-based word neighbours take it to 47.6%. An oracle that has seen the answers shows a two-word table cannot pass 67.7% on this test, and a three-word model can reach 94.7%, so the remaining gap is generalisation, not capacity. See [docs/ORDER_V3.md](docs/ORDER_V3.md).
 
 ## Layout
 

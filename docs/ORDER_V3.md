@@ -69,3 +69,35 @@ None of these is a neural network.
 - 90% on unseen phrases may still be out of reach: some bags of words have more than one good order, and exact match counts only the original. The oracle does not measure that.
 - One task. Word order only.
 - The prior strength was chosen on 633 phrases; neighbouring values differ by less than the noise.
+
+## Round four: ConceptNet, three thesauri voting, and count-based embeddings
+
+Commit `5b5c062`, log `benchmarks/order_v4_results.jsonl`, runner `python3 -m pslm.bench.order_v4`. Same text and same three-word mixture as above. Only the source of related words changes. The option was chosen on the development split.
+
+| related words from | dev | held-out exact | gained / lost against Moby | p |
+| --- | ---: | ---: | --- | ---: |
+| Moby thesaurus | 0.493 | 0.464 | | |
+| WordNet synonyms | 0.487 | 0.464 | 29 / 29 | 1 |
+| ConceptNet (top 5,000 words) | 0.479 | 0.460 | 29 / 35 | 0.53 |
+| all three, union | 0.487 | 0.468 | 21 / 15 | 0.41 |
+| two of the three agree | 0.490 | 0.462 | 19 / 22 | 0.76 |
+| neighbours from the training text | 0.496 | 0.476 | 44 / 26 | 0.041 |
+| Moby + neighbours (chosen) | 0.501 | 0.476 | 28 / 11 | 0.009 |
+
+- The three thesauri are interchangeable here. Moby, WordNet and ConceptNet all land within noise of each other, and neither their union nor two-of-three agreement is different.
+- ConceptNet did not add anything. This is the pruned set in `data/stack`: 4,847 words and the RelatedTo and IsA relations. The full ConceptNet is larger; it was not tested.
+- Count-based embeddings help a little. "Neighbours" uses no thesaurus: each word is the vector of what precedes and follows it in the training text, weighted by PPMI, and its related words are the 20 nearest by cosine. With Moby it gets 677 of 1,423, against 660 (gains 28, loses 11, p = 0.009).
+- The gain is 1.2 points. Related words, from any source, are not what is holding this model back.
+
+ConceptNet Numberbatch, the pretrained embeddings, could not be downloaded on the build machine, so it is untested. Two things to know before adding it: it was built partly from word2vec and GloVe, which are trained networks, so it is not a no-network component; and the count-based neighbours above are the same idea built from this repository's own text.
+
+Updated standing:
+
+| step | exact |
+| --- | ---: |
+| one follow-table, 5,633 phrases | 0.260 |
+| + two dictionaries, examples, idioms | 0.409 |
+| + thesaurus | 0.429 |
+| + three-word Bayesian mixture | 0.464 |
+| + count-based neighbours | 0.476 |
+| ceiling for a three-word model | 0.947 |
