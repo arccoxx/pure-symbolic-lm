@@ -1,0 +1,31 @@
+# One install for all four side libraries plus the ai_origins umbrella:
+#     pip install -e side
+# Each library can still be installed alone from its own folder.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-origins"
+version = "0.1.0"
+description = "Runnable models from Solomonoff, Kolmogorov, Shannon and the 1956 Dartmouth group, in one library"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+neural = ["torch"]
+
+[project.scripts]
+ai-origins = "ai_origins.__main__:main"
+
+[tool.setuptools]
+packages = ["ai_origins", "solomonoff_models", "kolmogorov_models", "shannon_models", "dartmouth_models"]
+
+[tool.setuptools.package-dir]
+ai_origins = "ai_origins"
+solomonoff_models = "solomonoff-models/solomonoff_models"
+kolmogorov_models = "kolmogorov-models/kolmogorov_models"
+shannon_models = "shannon-models/shannon_models"
+dartmouth_models = "dartmouth-models/dartmouth_models"

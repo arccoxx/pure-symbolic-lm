@@ -181,4 +181,4 @@ Upstream is https://github.com/arccoxx/transcriptor. `vendor/transcriptor/UPSTRE
 
 ## Side work: `side/`
 
-Kept apart from everything above; `pslm` does not depend on it. Four stand-alone libraries (models from the work of Solomonoff, Kolmogorov, Shannon and the 1956 Dartmouth group), each with its own report, examples and tests, plus two experiments: a Solomonoff-style mixture over this repository's next-word predictors, and a comparison of sine waves, spike trains and ReLU as the only nonlinearity. Start at [side/README.md](side/README.md).
+Kept apart from everything above; `pslm` does not depend on it. Four stand-alone libraries (models from the work of Solomonoff, Kolmogorov, Shannon and the 1956 Dartmouth group), each with its own report, examples and tests, plus two experiments: a Solomonoff-style mixture over this repository's next-word predictors, and a comparison of sine waves, spike trains and ReLU as the only nonlinearity. All four install together with `pip install -e side` and are reachable through one import, `import ai_origins`. Start at [side/README.md](side/README.md).

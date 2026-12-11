@@ -156,6 +156,53 @@ class Ashby(unittest.TestCase):
         self.assertGreater(sum(Homeostat(seed=s).run(60000)["rewirings"] for s in range(10)), 10)
 
 
+class More(unittest.TestCase):
+    def test_classic_theorems(self):
+        from dartmouth_models import prove
+        for theorem in ("p | ~p", "(p -> q) -> (~q -> ~p)", "((p -> q) -> p) -> p", "~(p & q) <-> (~p | ~q)",
+                        "(p -> (q -> r)) -> ((p -> q) -> (p -> r))", "(p <-> q) <-> (q <-> p)"):
+            self.assertTrue(prove(theorem).proved, theorem)
+        self.assertTrue(prove("r", assumptions=["p -> q", "q -> r", "p"]).proved)
+
+    def test_non_theorems_come_with_a_countermodel(self):
+        from dartmouth_models import evaluate, parse_formula, prove
+        for formula in ("p -> q", "(p -> q) -> (q -> p)", "p & ~p", "(p | q) -> (p & q)"):
+            result = prove(formula)
+            self.assertFalse(result.proved)
+            self.assertFalse(evaluate(parse_formula(formula), result.countermodel))
+
+    def test_agrees_with_truth_tables_on_random_formulas(self):
+        import itertools
+        from dartmouth_models import evaluate, prove
+        from dartmouth_models.more import atoms
+        rng = random.Random(7)
+
+        def build(depth):
+            if depth == 0 or rng.random() < 0.25:
+                return ("atom", rng.choice("pqrs"))
+            kind = rng.choice(["not", "and", "or", "imp", "iff"])
+            return ("not", build(depth - 1)) if kind == "not" else (kind, build(depth - 1), build(depth - 1))
+
+        proved = 0
+        for _ in range(400):
+            formula = build(4)
+            names = sorted(atoms(formula))
+            tautology = all(evaluate(formula, dict(zip(names, values)))
+                            for values in itertools.product((False, True), repeat=len(names)))
+            result = prove(formula)
+            self.assertEqual(result.proved, tautology)
+            if not tautology:
+                self.assertFalse(evaluate(formula, result.countermodel))
+            proved += tautology
+        self.assertGreater(proved, 10)
+
+    def test_syntax_errors(self):
+        from dartmouth_models import prove
+        for bad in ("p ->", "(p & q", "p q", "& p"):
+            with self.assertRaises(SyntaxError):
+                prove(bad)
+
+
 class Holland(unittest.TestCase):
     def test_solves_one_max_and_a_deceptive_target(self):
         best, fit = genetic_search(sum, length=40, generations=150)

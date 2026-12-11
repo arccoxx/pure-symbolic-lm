@@ -8,7 +8,7 @@ The proposal (McCarthy, Minsky, Rochester, Shannon, 1955) listed its topics: aut
 
 | answer | who | here | what it shows when run |
 |---|---|---|---|
-| Search with symbols | Newell, Simon, McCarthy, Shannon | `GPS`, `lisp`, `shannon_models.minimax` | Means-ends analysis solves the monkey-and-bananas problem in four steps by working backward from what is missing. |
+| Search with symbols | Newell, Simon, McCarthy, More, Shannon | `GPS`, `lisp`, `prove`, `shannon_models.minimax` | Means-ends analysis solves the monkey-and-bananas problem in four steps by working backward from what is missing. The prover agrees with truth tables on 400 random formulas and prints its proofs. |
 | Learn from experience | Samuel, Minsky | `SelfPlayLearner`, `MazeReinforcer` | After 30,000 games against itself the tic-tac-toe learner lost 0 of 2,000 games against a random player (962 wins, 38 draws moving first; 770 wins, 230 draws moving second). Untrained it lost 97 of 1,000. |
 | Many simple parts in parallel | Selfridge, Rochester, McCulloch | `Pandemonium`, `HebbianMemory`, `threshold_unit`, `Perceptron` | Pandemonium reads 5×5 letters with two pixels flipped at over 90%. One layer of threshold units learns AND and OR and can never learn XOR. Three units wired by hand compute XOR. |
 | Predict by compression | Solomonoff | `solomonoff-models` (next folder) | See that report. |
@@ -41,6 +41,9 @@ ops = [Operator("walk to box", needs={"at door"}, adds={"at box"}, removes={"at 
        Operator("grab bananas", needs={"on box"}, adds={"has bananas"})]
 GPS(ops).solve(start={"at door"}, goals={"has bananas"})
 
+prove("(p -> q) -> (~q -> ~p)").proof             # a readable proof
+prove("p -> q").countermodel                      # {'p': True, 'q': False}
+
 player = SelfPlayLearner().train(30000)
 player.play_against_random(1000, as_player="X")      # {'win': ..., 'draw': ..., 'loss': ...}
 
@@ -61,6 +64,7 @@ Tests: `python -m unittest discover -s tests`.
 |---|---|---|
 | John McCarthy | Lisp evaluator (quote, cond, lambda, label, define; atom, eq, car, cdr, cons) | `mccarthy.py` |
 | Allen Newell, Herbert Simon | Means-ends analysis | `newell_simon.py` |
+| Trenchard More | Complete propositional prover that prints its proof or a countermodel (not a reconstruction of his program) | `more.py` |
 | Arthur Samuel | Self-play with rote memory and backed-up values | `samuel.py` |
 | Oliver Selfridge | Pandemonium | `selfridge.py` |
 | Warren McCulloch | Threshold-logic unit | `neurons.py` |
@@ -73,4 +77,4 @@ Tests: `python -m unittest discover -s tests`.
 
 ## What is not here
 
-The Logic Theorist itself, Samuel's checkers and his learned evaluation polynomial, Trenchard More's work on natural deduction, Alex Bernstein's chess program, Julian Bigelow's contributions. The perceptron learning rule is Rosenblatt's, who was not at Dartmouth; it is here for the limit Minsky and Papert proved. `HebbianMemory` is the standard later formulation of Hebb's rule, simpler than the 1956 IBM simulation. I did not find a Dartmouth repository in the GitHub account, so nothing here builds on one.
+The Logic Theorist itself, Samuel's checkers and his learned evaluation polynomial, Trenchard More's own natural-deduction system, Alex Bernstein's chess program, Julian Bigelow's contributions. The perceptron learning rule is Rosenblatt's, who was not at Dartmouth; it is here for the limit Minsky and Papert proved. `HebbianMemory` is the standard later formulation of Hebb's rule, simpler than the 1956 IBM simulation. The earlier Dartmouth note in this account is `research/dartmouth-1955-1956.md` in the Eurorack-Onwards repository. It lists seven figures and marks the Shannon entropy demo, Rochester Hebbian net, More prover and McCarthy Lisp as not written; all four are written here.

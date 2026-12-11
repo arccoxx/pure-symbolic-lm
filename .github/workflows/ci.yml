@@ -44,6 +44,7 @@ jobs:
           for d in side/*-models; do
             echo "== $d"; (cd "$d" && python -m unittest discover -s tests) || exit 1
           done
+          echo "== side (ai_origins umbrella)"; (cd side && python -m unittest discover -s tests)
       - name: Benchmark this platform
         run: python -m pslm.bench --append --device-tag ${{ matrix.platform }} --repeats 2
       - name: Prefix and size-log checks
