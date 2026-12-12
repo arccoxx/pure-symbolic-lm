@@ -35,7 +35,13 @@ jobs:
           sudo apt-get install -y zstd xz-utils
           python -m pip install --upgrade pip
           python -m pip install -e ".[bench]"
-          python -m pip install torch || echo "torch wheel unavailable on this runner; tiny transformer will be marked skipped"
+          if ! python -m pip install torch --index-url https://download.pytorch.org/whl/cpu; then
+            echo "CPU torch index failed on this runner; trying PyPI"
+            if ! python -m pip install torch; then
+              python -c 'import json,platform; from pathlib import Path; row={"error":"pip install torch failed for the CPU index and for PyPI","reason":"no torch wheel on "+platform.platform(),"workaround":"pip install torch --index-url https://download.pytorch.org/whl/cpu"}; Path("benchmarks").mkdir(exist_ok=True); Path("benchmarks/blockers.jsonl").open("a",encoding="utf-8").write(json.dumps(row,sort_keys=True)+"\n"); print(json.dumps(row,sort_keys=True))'
+            fi
+          fi
+          python -c "import torch; print(torch.__version__)" || echo "torch did not import; tiny_transformer records a blocker and does not skip silently"
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       # side/ holds stand-alone libraries kept apart from pslm. Each has its own tests.
