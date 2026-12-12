@@ -22,7 +22,7 @@ Models:
                    (so longer inputs get more steps, with the same rule)
   fused CA         the same, plus a track of bits that moves by a fixed Wolfram rule (60 or 110) which
                    the learned rule can read; and a control where the bit track is held still
-  conv net         a separate learned rule for each of 32 steps (cannot run longer than it was built)
+  conv net         a separate learned rule for each of 32 steps (always 32 steps, however long the input)
   GRU              a standard recurrent network read in both directions, as the usual sequence model
 
 Train on lengths 8 to 16, 1,500 steps, three seeds each. Test on 2,000 fresh inputs per length.
