@@ -1,0 +1,81 @@
+{
+ "ngram_dev": {
+  "4/1": 2.6815,
+  "4/2": 2.5979,
+  "4/4": 2.5423,
+  "4/8": 2.5201,
+  "4/16": 2.5339,
+  "5/1": 2.8187,
+  "5/2": 2.6521,
+  "5/4": 2.537,
+  "5/8": 2.4766,
+  "5/16": 2.4694,
+  "6/1": 3.0169,
+  "6/2": 2.76,
+  "6/4": 2.5816,
+  "6/8": 2.4814,
+  "6/16": 2.4516,
+  "8/1": 3.329,
+  "8/2": 2.9317,
+  "8/4": 2.6604,
+  "8/8": 2.5053,
+  "8/16": 2.4463
+ },
+ "test": {
+  "n-gram, 8 characters of history, caution 16": {
+   "bits_per_char": 2.4784,
+   "accuracy": 0.4829
+  },
+  "neural CA alone": {
+   "bits_per_char": [
+    2.7811,
+    2.7897
+   ],
+   "mean": 2.7854,
+   "spread": 0.0086,
+   "accuracy": 0.4162,
+   "weights": 36572
+  },
+  "fused, bits held still (rule 204)": {
+   "bits_per_char": [
+    2.7748,
+    2.7776
+   ],
+   "mean": 2.7762,
+   "spread": 0.0029,
+   "accuracy": 0.4168,
+   "weights": 38492
+  },
+  "fused with rule 60": {
+   "bits_per_char": [
+    2.7783,
+    2.7844
+   ],
+   "mean": 2.7813,
+   "spread": 0.0061,
+   "accuracy": 0.416,
+   "weights": 38492
+  },
+  "fused with rule 110": {
+   "bits_per_char": [
+    2.7793,
+    2.7895
+   ],
+   "mean": 2.7844,
+   "spread": 0.0102,
+   "accuracy": 0.4176,
+   "weights": 38492
+  },
+  "neural CA alone, two-sided": {
+   "bits_per_char": [
+    2.6959,
+    2.7118
+   ],
+   "mean": 2.7039,
+   "spread": 0.0159,
+   "accuracy": 0.4296,
+   "weights": 69532
+  }
+ },
+ "minutes": 28.5
+}
