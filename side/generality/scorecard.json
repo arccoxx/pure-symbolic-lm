@@ -1,0 +1,92 @@
+{
+ "chance": {
+  "sound": 0.0,
+  "order": 0.05130007027406887,
+  "meaning": 0.0003316749585406302
+ },
+ "families": {
+  "hand-written rules only": {
+   "raw": {
+    "sound": 0.2986,
+    "order": null,
+    "meaning": null
+   },
+   "how": {
+    "sound": "1976 letter-to-sound rules",
+    "order": "no rule set for this was written",
+    "meaning": "no rule set for this was written"
+   },
+   "skill": {
+    "sound": 0.2986,
+    "order": 0.0,
+    "meaning": 0.0
+   },
+   "mean_skill": 0.09953333333333332,
+   "weakest_skill": 0.0,
+   "weakest_task": "order"
+  },
+  "counts, first version": {
+   "raw": {
+    "sound": 0.6798,
+    "order": 0.2600140548137737,
+    "meaning": 0.15852047556142668
+   },
+   "how": {
+    "sound": "aligned back-off table",
+    "order": "two-word follow table",
+    "meaning": "word overlap, one dictionary"
+   },
+   "skill": {
+    "sound": 0.6798,
+    "order": 0.22000000000000003,
+    "meaning": 0.1582412852746189
+   },
+   "mean_skill": 0.35268042842487296,
+   "weakest_skill": 0.1582412852746189,
+   "weakest_task": "meaning"
+  },
+  "counts, best recorded": {
+   "raw": {
+    "sound": 0.79,
+    "order": 0.517217146872804,
+    "meaning": 0.25847644209599296
+   },
+   "how": {
+    "sound": "joint letter-sound table",
+    "order": "three-word table, word classes, four references",
+    "meaning": "word overlap, two dictionaries, tuned on dev"
+   },
+   "skill": {
+    "sound": 0.79,
+    "order": 0.49111111111111116,
+    "meaning": 0.2582304156998735
+   },
+   "mean_skill": 0.5131138422703282,
+   "weakest_skill": 0.2582304156998735,
+   "weakest_task": "meaning"
+  },
+  "small neural network": {
+   "raw": {
+    "sound": 0.0168,
+    "order": null,
+    "meaning": null
+   },
+   "how": {
+    "sound": "the repository's MLP baseline",
+    "order": "never built",
+    "meaning": "never built"
+   },
+   "skill": {
+    "sound": 0.0168,
+    "order": 0.0,
+    "meaning": 0.0
+   },
+   "mean_skill": 0.0056,
+   "weakest_skill": 0.0,
+   "weakest_task": "order"
+  }
+ },
+ "ceiling": {
+  "order: three-word table that has seen the answers": 0.9472944483485594
+ }
+}
