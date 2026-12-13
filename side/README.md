@@ -11,6 +11,7 @@ Work kept apart from `pslm`. Nothing here changes anything under `pslm/`, and `p
 | [ai_origins](ai_origins/__init__.py) | The four libraries behind one import, with a searchable catalogue of all 52 models | 4 |
 | [apply_to_pslm](apply_to_pslm/README.md) | A Solomonoff-style mixture over pslm's existing next-word predictors | |
 | [automata-language](automata-language/README.md) | All 256 Wolfram rules, a neural cellular automaton and the two fused, tested on text and on four reasoning tasks at longer lengths than trained | 8 |
+| [evolvable-logic](evolvable-logic/README.md) | An evolutionary loop against random search at building a 2-bit adder from NAND gates, every candidate checked exhaustively | 5 |
 | [wave-features](wave-features/README.md) | Sine waves, spike trains, square waves and ReLU compared as the only nonlinearity | |
 
 Every model has the same kind of interface: `Model(...).fit(data)`, then `predict`, `predict_proba`, `score` or `generate`. All four packages run on the standard library; PyTorch is needed only for the two network classes.
