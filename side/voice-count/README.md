@@ -32,3 +32,7 @@ In the picture, low pitches (below 165 Hz) are shades of blue and high pitches a
 More measurements on synthetic singers: two voices a third, fourth, fifth, sixth, tenth or twelfth apart were counted correctly in 12 of 12 trials each; exactly an octave apart, 5 of 12 (the rest read as one). Three-voice major chords: 24 of 30, the rest undercounted. In dense chords the picture can also show a short false track.
 
 The live counting logic is tested on simulated audio blocks. The microphone capture and the live window were written without sound hardware and have not been run on a real device.
+
+## In a browser, nothing to install
+
+`voice-counter.html` is the same counter as one web page. Save it, open it in Chrome, and either choose a recording or press "Listen with the microphone". It has three ways of counting (at most two voices, any number up to six, or test a chosen number) and a table of how likely each number of voices is, worked out from the synthetic trials. On the same WAV file it gives exactly the same slice-by-slice counts as `count_voices.py`. The microphone path was tested in Chromium with a simulated microphone, not with a real one.

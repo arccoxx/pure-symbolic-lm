@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice counter</title>
+<meta name="claude:search" content="A tool that counts how many different sung pitches sound at the same time in an audio recording. Drop in a WAV file and it shows the count, how likely each number of voices is, and a spectrogram with each held pitch drawn in its own shade, blue for low and pink for high. Also called a polyphony counter or multi-pitch detector.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: one column, controls on top, verdict, then the picture full width */
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b2230; --soft:#5a6475; --line:#d6dbe3; --accent:#2f5fa8;
+  --spec-lo:#ffffff; --spec-hi:#20242c;
+  --display:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12151b; --panel:#1b2029; --ink:#e7ebf2; --soft:#9aa5b8; --line:#2f3644; --accent:#8fb4ee;
+  --spec-lo:#151920; --spec-hi:#e9edf3; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#12151b; --panel:#1b2029; --ink:#e7ebf2; --soft:#9aa5b8; --line:#2f3644; --accent:#8fb4ee;
+  --spec-lo:#151920; --spec-hi:#e9edf3; color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--display)}
+main{max-width:1080px;margin:0 auto;padding:28px 18px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.7rem;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.05rem;font-weight:600;margin:0 0 10px}
+p{margin:0;max-width:66ch}
+.soft{color:var(--soft)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.intro{display:flex;flex-direction:column;gap:8px}
+</style>
+<header class="intro">
+  <h1>Voice counter</h1>
+  <p class="soft">Counts how many different sung pitches sound at the same time in a recording. The file is read in your browser and is not sent anywhere.</p>
+</header>
+
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.drop{flex:1 1 280px;border:2px dashed var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.drop.over{border-color:var(--accent)}
+.modes{flex:1 1 280px;border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.modes legend{font-weight:600;padding:0;margin-bottom:6px}
+.modes label{display:flex;gap:8px;align-items:baseline}
+#testNumber{width:4.2em;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.live{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.9rem}
+#mic{padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);font-weight:500;cursor:pointer}
+#mic[aria-pressed="true"]{background:var(--panel);color:var(--accent)}
+#status{font-family:var(--mono);font-size:.88rem;color:var(--soft);min-height:1.4em}
+</style>
+<section class="panel controls" aria-label="Choose a recording and a way of counting">
+  <div class="drop" id="drop">
+    <label for="file"><strong>Recording</strong> (WAV works best; drop a file here or choose one)</label>
+    <input type="file" id="file" accept="audio/*,.wav">
+    <div class="live"><button type="button" id="mic">Listen with the microphone</button>
+      <span class="soft" id="micNote">Shows the last 8 seconds, updated every second.</span></div>
+    <div id="status" role="status">Showing a built-in example: two synthetic singers.</div>
+  </div>
+  <fieldset class="modes">
+    <legend>How to count</legend>
+    <label><input type="radio" name="mode" id="modeTwo" value="two"> Look for at most two voices</label>
+    <label><input type="radio" name="mode" id="modeAny" value="any" checked> Any number, up to six</label>
+    <label><input type="radio" name="mode" id="modeTest" value="test"> Test a number:
+      <input type="number" id="testNumber" min="1" max="6" value="3" aria-label="Number of voices to test"></label>
+  </fieldset>
+</section>
+
+<style>
+.verdict{display:flex;flex-wrap:wrap;gap:24px}
+.big{flex:1 1 240px;display:flex;flex-direction:column;gap:6px}
+.big .n{font-size:3.2rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.col{flex:1 1 260px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:4px 8px 4px 0;text-align:left;vertical-align:middle;font-weight:400}
+th{color:var(--soft);font-size:.85rem}
+.bar{height:10px;border-radius:5px;background:var(--accent);min-width:2px}
+.barcell{width:45%}
+.note{font-size:.88rem;color:var(--soft);margin-top:8px}
+</style>
+<section class="panel verdict" aria-live="polite">
+  <div class="big">
+    <h2>Most pitches at once</h2>
+    <div class="n" id="most">–</div>
+    <p class="soft" id="mostNote">held for at least 0.3 seconds</p>
+    <p class="note" id="testLine"></p>
+  </div>
+  <div class="col">
+    <h2>Share of the pitched time</h2>
+    <table id="shareTable"><tbody></tbody></table>
+  </div>
+  <div class="col">
+    <h2>How many voices that suggests</h2>
+    <table id="likelyTable"><tbody></tbody></table>
+    <p class="note" id="likelyNote"></p>
+  </div>
+</section>
+
+<style>
+.picture{display:flex;flex-direction:column;gap:10px}
+.canvaswrap{overflow-x:auto}
+canvas{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line);border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;font-family:var(--mono)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:22px;height:6px;border-radius:3px;display:inline-block}
+</style>
+<section class="panel picture">
+  <h2>Spectrogram, with each held pitch in its own shade</h2>
+  <div class="canvaswrap"><canvas id="spec" width="1040" height="460" role="img" aria-label="Spectrogram, frequency in hertz against time in seconds, with detected pitches drawn as coloured lines"></canvas></div>
+  <div class="legend" id="legend"></div>
+  <p class="note">Up the side: frequency in Hz. Thick line: a pitch. Thin lines: its overtones. Blue shades are pitches below 165 Hz, pink shades are above. That is pitch range, not sex: a tenor and an alto overlap. A singer who moves to a new note starts a new line, so the number of lines is not the number of people.</p>
+</section>
+
+<style>
+.limits ul{margin:0;padding-left:1.2em;max-width:70ch}
+.limits li{margin:3px 0}
+</style>
+<section class="panel limits">
+  <h2>What this can and cannot tell you</h2>
+  <ul>
+    <li>It counts pitches, not people. Two people on the same note read as one, and usually so do two voices exactly an octave apart.</li>
+    <li>When it is wrong it almost always counts too few. A voice at a quarter of another's loudness is missed.</li>
+    <li>It is built for held, sung notes. On talking, room noise, a fan or a kettle the numbers mean little.</li>
+    <li>Anything with a pitch is counted, including instruments.</li>
+    <li>It has been checked on synthetic singers only. A count from a real recording is an estimate.</li>
+  </ul>
+</section>
+</main>
+
+<script>
+"use strict";
+// ---- settings: the same numbers as count_voices.py --------------------------------------------
+const F_MIN = 70, F_MAX = 1000, TOP = 4000, MAX_OVERTONES = 12, STEP_CENTS = 10;
+const HOP_SECONDS = 0.05, WINDOW_SECONDS = 0.186, RELATIVE_FLOOR = 0.30, SILENCE_DB = -45;
+const FLATNESS_LIMIT = 0.2, COMPLETENESS = 0.75, WOBBLE = 0.012, SUSTAIN_SECONDS = 0.3;
+const SPLIT_HZ = 165, LINK_CENTS = 90, GAP_SECONDS = 1.0, MIN_TRACK_SECONDS = 0.5, PICTURE_TOP = 3000;
+const BLUES = ["#1565c0", "#4fc3f7", "#3949ab", "#26a69a", "#7986cb", "#00acc1"];
+const PINKS = ["#d81b60", "#ff8ab8", "#ad1457", "#ff5c8a", "#c2185b", "#f8a5c2"];
+const MAX_SECONDS = 240;
+// Measured on synthetic singers (random pitches, vibrato, unequal loudness): for each true number of
+// voices, how often each count was reported. CONFUSION[true][reported].
+const CONFUSION = {1: {1: 134}, 2: {2: 95, 1: 4}, 3: {3: 81, 2: 23, 1: 1}, 4: {4: 35, 3: 34, 2: 4}, 5: {5: 2, 4: 28, 3: 14, 2: 2}};
+
+function likelyCounts(reported) {
+  // Bayes with every true number from 1 to 5 equally likely beforehand.
+  const out = {}; let total = 0;
+  for (const n of Object.keys(CONFUSION)) {
+    const row = CONFUSION[n]; const sum = Object.values(row).reduce((a, b) => a + b, 0);
+    out[n] = (row[reported] || 0) / sum; total += out[n];
+  }
+  if (total === 0) return null;
+  for (const n of Object.keys(out)) out[n] /= total;
+  return out;
+}
+
+// ---- FFT ----------------------------------------------------------------------------------------
+function fftMagnitudes(re, im) {            // in-place radix-2; returns nothing, re/im hold the transform
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+
+// ---- the counter ----------------------------------------------------------------------------------
+function analyse(samples, rate, maxVoices) {
+  const nFft = 1 << Math.round(Math.log2(WINDOW_SECONDS * rate));
+  const hop = Math.max(1, Math.floor(HOP_SECONDS * rate));
+  if (samples.length < nFft) { const p = new Float64Array(nFft); p.set(samples); samples = p; }
+  const binHz = rate / nFft;
+  const topBin = Math.floor(Math.min(TOP, rate / 2 - 20 * binHz) / binHz);
+  const lowBin = Math.max(1, Math.floor(F_MIN / binHz) - 2);
+  const len = topBin + 1;
+  const reach = hz => Math.max(1, Math.ceil(WOBBLE * hz / binHz)) + 1;
+  const win = new Float64Array(nFft);
+  for (let i = 0; i < nFft; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (nFft - 1));
+
+  const steps = Math.floor(1200 * Math.log2(F_MAX / F_MIN));
+  const candidates = [];
+  for (let c = 0; c <= steps; c += STEP_CENTS) candidates.push(F_MIN * Math.pow(2, c / 1200));
+  const ladders = candidates.map(f => {
+    const rows = [];
+    for (let h = 1; h <= MAX_OVERTONES; h++) {
+      const hz = f * h;
+      if (hz > topBin * binHz) break;
+      rows.push([Math.min(topBin, Math.max(1, Math.round(hz / binHz))), reach(hz)]);
+    }
+    return rows;
+  });
+
+  const starts = [];
+  for (let s = 0; s + nFft <= samples.length; s += hop) starts.push(s);
+  const spectra = [], level = [], flat = [];
+  const re = new Float64Array(nFft), im = new Float64Array(nFft);
+  for (const s of starts) {
+    for (let i = 0; i < nFft; i++) { re[i] = samples[s + i] * win[i]; im[i] = 0; }
+    fftMagnitudes(re, im);
+    const mag = new Float64Array(len);
+    let sum = 0, logSum = 0;
+    for (let b = 0; b < len; b++) {
+      mag[b] = Math.hypot(re[b], im[b]);
+      if (b >= lowBin) { const p = mag[b] * mag[b]; sum += p; logSum += Math.log(p + 1e-30); }
+    }
+    const count = len - lowBin;
+    spectra.push(mag); level.push(10 * Math.log10(sum + 1e-30));
+    flat.push(Math.exp(logSum / count) / (sum / count + 1e-30));
+  }
+  const loudest = Math.max(...level);
+
+  function slots(mag, f0, n) {
+    const out = [];
+    for (let h = 1; h <= n; h++) {
+      const centre = h * f0;
+      if (centre > topBin * binHz) break;
+      const b = Math.round(centre / binHz), w = reach(centre);
+      const lo = Math.max(b - w, 1), hi = Math.min(b + w + 1, len);
+      let j = lo;
+      for (let i = lo; i < hi; i++) if (mag[i] > mag[j]) j = i;
+      out.push([j * binHz / h, mag[j]]);
+    }
+    return out;
+  }
+  function refine(mag, f0) {
+    const found = slots(mag, f0, 10); let weight = 0, sum = 0;
+    for (const [f, m] of found) { weight += m; sum += f * m; }
+    return weight <= 0 ? f0 : sum / weight;
+  }
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+
+  const pitches = [];
+  for (let i = 0; i < starts.length; i++) {
+    const found = [];
+    if (level[i] > loudest + SILENCE_DB && level[i] > -100 && flat[i] < FLATNESS_LIMIT) {
+      const mag = Float64Array.from(spectra[i]);
+      const sorted = Array.from(mag.subarray(lowBin)).sort((a, b) => a - b);
+      const pos = 0.25 * (sorted.length - 1), base = Math.floor(pos);
+      const floor = sorted[base] + (pos - base) * ((sorted[Math.min(base + 1, sorted.length - 1)]) - sorted[base]);
+      let first = null;
+      for (let v = 0; v < maxVoices; v++) {
+        let best = -1, bestK = 0;
+        for (let k = 0; k < candidates.length; k++) {
+          const rows = ladders[k]; let total = 0;
+          for (const [b, w] of rows) {
+            let peak = 0; const hi = Math.min(b + w, len - 1);
+            for (let j = Math.max(b - w, 0); j <= hi; j++) if (mag[j] > peak) peak = mag[j];
+            total += peak;
+          }
+          const s = total / Math.max(rows.length, 1);
+          if (s > best) { best = s; bestK = k; }
+        }
+        let f0 = candidates[bestK];
+        let stepped = true;
+        while (stepped) {
+          stepped = false;
+          for (const divisor of [2, 3]) {
+            if (f0 / divisor < F_MIN) continue;
+            const lower = slots(mag, f0 / divisor, 12);
+            const own = [], shared = [];
+            lower.forEach(([, m], idx) => ((idx + 1) % divisor ? own : shared).push(m));
+            if (shared.length && own.length && mean(own) >= 0.5 * mean(shared)) { f0 /= divisor; stepped = true; break; }
+          }
+        }
+        f0 = refine(mag, refine(mag, f0));
+        const all = slots(mag, f0, MAX_OVERTONES);
+        const strength = all.reduce((x, [, m]) => x + m, 0) / Math.max(1, all.length);
+        const rungs = slots(mag, f0, 8);
+        const complete = rungs.filter(([, m]) => m > 4 * floor).length / Math.max(1, rungs.length);
+        if (first === null) first = strength;
+        else if (strength < RELATIVE_FLOOR * first) break;
+        if (complete < COMPLETENESS || rungs.length < 4) break;
+        if (found.some(g => Math.abs(1200 * Math.log2(f0 / g)) < 60)) break;
+        found.push(f0);
+        const top = Math.floor(topBin * binHz / f0);
+        for (let h = 1; h <= top; h++) {
+          const b = Math.round(h * f0 / binHz), w = reach(h * f0);
+          for (let j = Math.max(b - w, 0); j <= Math.min(b + w, len - 1); j++) mag[j] = 0;
+        }
+      }
+    }
+    pitches.push(found.sort((a, b) => a - b));
+  }
+
+  const raw = pitches.map(p => p.length);
+  const counts = raw.map((_, i) => {
+    const w = raw.slice(Math.max(0, i - 2), i + 3).sort((a, b) => a - b);
+    const m = w.length % 2 ? w[(w.length - 1) / 2] : (w[w.length / 2 - 1] + w[w.length / 2]) / 2;
+    return Math.trunc(m);
+  });
+  const need = Math.max(1, Math.round(SUSTAIN_SECONDS / HOP_SECONDS));
+  let sustained = 0;
+  for (let c = Math.max(0, ...counts); c > 0; c--) {
+    let run = 0, best = 0;
+    for (const x of counts) { run = x >= c ? run + 1 : 0; best = Math.max(best, run); }
+    if (best >= need) { sustained = c; break; }
+  }
+  const voiced = counts.filter(c => c > 0);
+  const share = {};
+  for (const c of voiced) share[c] = (share[c] || 0) + 1 / voiced.length;
+  return {times: starts.map(s => s / rate), pitches, counts, seconds: samples.length / rate,
+          voicedSeconds: voiced.length * HOP_SECONDS, share, sustained, spectra, binHz, rate};
+}
+
+// ---- joining slices into held pitches -------------------------------------------------------------
+function noteName(hz) {
+  const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const midi = Math.round(69 + 12 * Math.log2(hz / 440));
+  return names[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+}
+function linkTracks(result) {
+  let open = []; const done = [];
+  result.times.forEach((t, i) => {
+    const free = result.pitches[i].slice();
+    for (const track of open.slice().sort((a, b) => b.times.length - a.times.length)) {
+      if (!free.length) break;
+      const last = track.pitches[track.pitches.length - 1];
+      let best = free[0];
+      for (const p of free) if (Math.abs(Math.log2(p / last)) < Math.abs(Math.log2(best / last))) best = p;
+      if (Math.abs(1200 * Math.log2(best / last)) <= LINK_CENTS) {
+        track.times.push(t); track.pitches.push(best); free.splice(free.indexOf(best), 1);
+      }
+    }
+    for (const p of free) open.push({times: [t], pitches: [p]});
+    const still = [];
+    for (const track of open) (t - track.times[track.times.length - 1] <= GAP_SECONDS ? still : done).push(track);
+    open = still;
+  });
+  const tracks = done.concat(open).filter(tr => tr.times[tr.times.length - 1] - tr.times[0] + HOP_SECONDS >= MIN_TRACK_SECONDS);
+  tracks.sort((a, b) => a.times[0] - b.times[0] || a.pitches[0] - b.pitches[0]);
+  let low = 0, high = 0;
+  for (const tr of tracks) {
+    const s = tr.pitches.slice().sort((a, b) => a - b);
+    tr.median = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+    if (tr.median < SPLIT_HZ) { tr.kind = "low"; tr.colour = BLUES[low % BLUES.length]; tr.number = ++low; }
+    else { tr.kind = "high"; tr.colour = PINKS[high % PINKS.length]; tr.number = ++high; }
+    tr.label = `${tr.kind} pitch ${tr.number}: ${noteName(tr.median)}, ${Math.round(tr.median)} Hz`;
+  }
+  return tracks;
+}
+
+// ---- reading audio --------------------------------------------------------------------------------
+function parseWav(buffer) {
+  const v = new DataView(buffer);
+  const tag = o => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  if (buffer.byteLength < 44 || tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+  let o = 12, fmt = null, data = null;
+  while (o + 8 <= buffer.byteLength) {
+    const id = tag(o), size = v.getUint32(o + 4, true);
+    if (id === "fmt ") fmt = {format: v.getUint16(o + 8, true), channels: v.getUint16(o + 10, true),
+                              rate: v.getUint32(o + 12, true), bits: v.getUint16(o + 22, true)};
+    if (id === "data") { data = {offset: o + 8, size: Math.min(size, buffer.byteLength - o - 8)}; break; }
+    o += 8 + size + (size % 2);
+  }
+  if (!fmt || !data) return null;
+  const isFloat = fmt.format === 3 || (fmt.format === 65534 && fmt.bits === 32 && false);
+  if (![1, 3, 65534].includes(fmt.format)) return null;
+  const bytes = fmt.bits / 8, frames = Math.floor(data.size / (bytes * fmt.channels));
+  const out = new Float64Array(frames);
+  for (let i = 0; i < frames; i++) {
+    let sum = 0;
+    for (let c = 0; c < fmt.channels; c++) {
+      const p = data.offset + (i * fmt.channels + c) * bytes;
+      if (isFloat) sum += v.getFloat32(p, true);
+      else if (bytes === 1) sum += (v.getUint8(p) - 128) / 128;
+      else if (bytes === 2) sum += v.getInt16(p, true) / 32768;
+      else if (bytes === 3) { let x = v.getUint8(p) | (v.getUint8(p + 1) << 8) | (v.getUint8(p + 2) << 16); if (x >= 1 << 23) x -= 1 << 24; sum += x / (1 << 23); }
+      else sum += v.getInt32(p, true) / 2147483648;
+    }
+    out[i] = sum / fmt.channels;
+  }
+  return {samples: out, rate: fmt.rate};
+}
+async function decodeOther(buffer) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) throw new Error("This browser cannot decode that format here. Convert the recording to WAV and try again.");
+  const ctx = new Ctx();
+  try {
+    const audio = await ctx.decodeAudioData(buffer);
+    const out = new Float64Array(audio.length);
+    for (let c = 0; c < audio.numberOfChannels; c++) { const d = audio.getChannelData(c); for (let i = 0; i < d.length; i++) out[i] += d[i] / audio.numberOfChannels; }
+    return {samples: out, rate: audio.sampleRate};
+  } catch (e) { throw new Error("Could not read that file as audio. Convert it to WAV and try again."); }
+  finally { if (ctx.close) ctx.close(); }
+}
+
+// ---- a built-in example: two synthetic singers ----------------------------------------------------
+function exampleAudio() {
+  const rate = 22050, seconds = 6, n = rate * seconds, out = new Float64Array(n);
+  const voices = [{f: 123.5, from: 0, to: 6, vib: 5.3, ph: 0.4, a: 1.0}, {f: 311.1, from: 2, to: 6, vib: 5.9, ph: 1.9, a: 0.8}];
+  for (const v of voices) {
+    let phase = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / rate;
+      phase += 2 * Math.PI * v.f * (1 + 0.008 * Math.sin(2 * Math.PI * v.vib * t + v.ph)) / rate;
+      if (t < v.from || t >= v.to) continue;
+      let s = 0;
+      for (let h = 1; h * v.f < 5000; h++) {
+        const f = h * v.f;
+        const formants = Math.exp(-0.5 * ((f - 620) / 250) ** 2) + Math.exp(-0.5 * ((f - 1350) / 300) ** 2) + Math.exp(-0.5 * ((f - 2600) / 400) ** 2);
+        s += (0.25 / h + formants) * Math.sin(h * phase + h * v.ph);
+      }
+      out[i] += v.a * s * 0.12;
+    }
+  }
+  let seed = 7;
+  for (let i = 0; i < n; i++) { seed = (seed * 1664525 + 1013904223) >>> 0; out[i] += (seed / 4294967296 - 0.5) * 0.004; }
+  return {samples: out, rate};
+}
+
+// ---- showing the result ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+let current = null, currentName = "the built-in example";
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function drawPicture(result, tracks) {
+  const canvas = $("spec"), g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  const left = 52, bottom = 30, top = 8, right = 8, pw = W - left - right, ph = H - top - bottom;
+  g.fillStyle = css("--panel"); g.fillRect(0, 0, W, H);
+  const lo = css("--spec-lo"), hi = css("--spec-hi");
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const [r0, g0, b0] = rgb(lo), [r1, g1, b1] = rgb(hi);
+  const bins = Math.floor(PICTURE_TOP / result.binHz), frames = result.spectra.length;
+  let peak = 1e-12;
+  for (const m of result.spectra) for (let b = 0; b < bins; b++) if (m[b] > peak) peak = m[b];
+  const img = g.createImageData(pw, ph);
+  for (let x = 0; x < pw; x++) {
+    const m = result.spectra[Math.min(frames - 1, Math.floor(x / pw * frames))];
+    for (let y = 0; y < ph; y++) {
+      const b = Math.min(bins - 1, Math.floor((1 - y / ph) * bins));
+      const db = 20 * Math.log10(m[b] / peak + 1e-9);
+      const k = Math.min(1, Math.max(0, (db + 70) / 70)) ** 1.4, o = (y * pw + x) * 4;
+      img.data[o] = r0 + (r1 - r0) * k; img.data[o + 1] = g0 + (g1 - g0) * k; img.data[o + 2] = b0 + (b1 - b0) * k; img.data[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, left, top);
+  const X = t => left + (t + WINDOW_SECONDS / 2) / result.seconds * pw, Y = hz => top + (1 - hz / PICTURE_TOP) * ph;
+  g.save(); g.beginPath(); g.rect(left, top, pw, ph); g.clip(); g.lineCap = "round"; g.lineJoin = "round";
+  for (const tr of tracks) {
+    const overtones = Math.floor(PICTURE_TOP / tr.median);
+    for (let h = overtones; h >= 1; h--) {
+      g.strokeStyle = tr.colour; g.lineWidth = h === 1 ? 4 : 1.3; g.globalAlpha = h === 1 ? 1 : 0.8; g.beginPath();
+      tr.times.forEach((t, i) => {
+        const gap = i > 0 && t - tr.times[i - 1] > HOP_SECONDS * 1.5;
+        if (i === 0 || gap) g.moveTo(X(t), Y(tr.pitches[i] * h)); else g.lineTo(X(t), Y(tr.pitches[i] * h));
+      });
+      g.stroke();
+    }
+  }
+  g.restore(); g.globalAlpha = 1;
+  g.fillStyle = css("--soft"); g.strokeStyle = css("--line"); g.lineWidth = 1; g.font = "12px " + css("--mono");
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (let hz = 0; hz <= PICTURE_TOP; hz += 500) g.fillText(String(hz), left - 6, Math.min(H - bottom - 6, Math.max(10, Y(hz))));
+  g.textAlign = "center"; g.textBaseline = "top";
+  const step = result.seconds > 60 ? 20 : result.seconds > 20 ? 5 : result.seconds > 8 ? 2 : 1;
+  for (let t = 0; t <= result.seconds; t += step) g.fillText(t + " s", left + t / result.seconds * pw, H - bottom + 8);
+  g.strokeRect(left + 0.5, top + 0.5, pw - 1, ph - 1);
+  const legend = $("legend"); legend.textContent = "";
+  for (const tr of tracks) {
+    const item = document.createElement("span"), sw = document.createElement("i");
+    sw.className = "swatch"; sw.style.background = tr.colour; item.append(sw, document.createTextNode(tr.label)); legend.append(item);
+  }
+  if (!tracks.length) legend.textContent = "No held pitch found.";
+}
+
+function rows(table, list) {
+  const body = table.tBodies[0]; body.textContent = "";
+  for (const [label, value] of list) {
+    const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td"), c = document.createElement("td"), bar = document.createElement("div");
+    a.textContent = label; b.textContent = Math.round(value * 100) + "%"; c.className = "barcell"; bar.className = "bar"; bar.style.width = Math.max(1, value * 100) + "%";
+    c.append(bar); tr.append(a, b, c); body.append(tr);
+  }
+}
+
+function compute() {
+  if (!current) return;
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const maxVoices = mode === "two" ? 2 : 6;
+  const result = analyse(current.samples, current.rate, maxVoices);
+  const tracks = linkTracks(result);
+  $("most").textContent = result.sustained;
+  $("mostNote").textContent = mode === "two" ? "held for at least 0.3 seconds; limited to two, so it cannot show three" : "held for at least 0.3 seconds";
+  const counts = Object.keys(result.share).map(Number).sort((a, b) => a - b);
+  rows($("shareTable"), counts.length ? counts.map(c => [`${c} pitch${c === 1 ? "" : "es"} at once`, result.share[c]]) : []);
+  if (!counts.length) $("shareTable").tBodies[0].innerHTML = "<tr><td>No pitched sound found.</td></tr>";
+  const likely = mode === "two" ? null : likelyCounts(result.sustained);
+  if (likely) {
+    rows($("likelyTable"), Object.keys(likely).map(n => [`${n} voice${n === "1" ? "" : "s"}`, likely[n]]));
+    $("likelyNote").textContent = "Worked out from how this counter behaved on synthetic singers, treating 1 to 5 voices as equally likely beforehand. On a real recording these figures are a rough guide, and a true count above 5 is not considered.";
+  } else {
+    $("likelyTable").tBodies[0].textContent = "";
+    $("likelyNote").textContent = mode === "two" ? "Not shown with the two-voice limit: the count cannot go above two, so it says nothing about three or more." : "Nothing to estimate: no held pitch was found.";
+  }
+  if (mode === "test") {
+    const n = Math.min(6, Math.max(1, parseInt($("testNumber").value, 10) || 1));
+    let exact = 0, atLeast = 0, voiced = 0;
+    for (const c of result.counts) if (c > 0) { voiced++; if (c === n) exact++; if (c >= n) atLeast++; }
+    const p = likely && likely[n] !== undefined ? ` The table puts ${n} voice${n === 1 ? "" : "s"} at ${Math.round(likely[n] * 100)}%.` : "";
+    $("testLine").textContent = voiced ? `Testing ${n}: exactly ${n} pitch${n === 1 ? "" : "es"} sounded for ${Math.round(100 * exact / voiced)}% of the pitched time, and ${n} or more for ${Math.round(100 * atLeast / voiced)}%.${p}` : `Testing ${n}: no pitched sound to test.`;
+  } else $("testLine").textContent = "";
+  drawPicture(result, tracks);
+  window.__last = {sustained: result.sustained, share: result.share, tracks: tracks.map(t => [t.kind, Math.round(t.median)]), seconds: result.seconds, counts: result.counts};
+}
+
+async function load(file) {
+  stopLive();
+  $("status").textContent = `Reading ${file.name} …`;
+  try {
+    const buffer = await file.arrayBuffer();
+    let audio = parseWav(buffer) || await decodeOther(buffer);
+    let note = "";
+    if (audio.samples.length > MAX_SECONDS * audio.rate) { audio = {samples: audio.samples.subarray(0, MAX_SECONDS * audio.rate), rate: audio.rate}; note = ` Only the first ${MAX_SECONDS / 60} minutes are analysed.`; }
+    current = audio; currentName = file.name;
+    $("status").textContent = `Analysing ${file.name} …`;
+    await new Promise(r => setTimeout(r, 30));
+    compute();
+    $("status").textContent = `${file.name}: ${audio.samples.length / audio.rate < 10 ? (audio.samples.length / audio.rate).toFixed(1) : Math.round(audio.samples.length / audio.rate)} seconds.${note}`;
+  } catch (e) { $("status").textContent = e.message || "Could not read that file."; }
+}
+
+// ---- live microphone ------------------------------------------------------------------------------
+// Works when this page is opened as a file on your own computer (or any normal web page).
+// Inside an embedded preview the browser refuses the microphone, and the button says so.
+const LIVE_SECONDS = 8;
+let live = null;
+function stopLive(message) {
+  if (!live) return;
+  clearInterval(live.timer);
+  try { live.node.disconnect(); live.source.disconnect(); } catch (e) {}
+  live.stream.getTracks().forEach(t => t.stop());
+  if (live.ctx.close) live.ctx.close();
+  live = null;
+  $("mic").textContent = "Listen with the microphone"; $("mic").setAttribute("aria-pressed", "false");
+  $("status").textContent = message || "Microphone stopped. The picture shows the last 8 seconds it heard.";
+}
+async function startLive() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("status").textContent = "This browser will not give this page a microphone. Save the page to your computer and open the saved file in Chrome.";
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+  } catch (e) {
+    $("status").textContent = "The microphone was refused. If you are viewing this inside another page, save it to your computer and open the saved file in Chrome, then allow the microphone when asked.";
+    return;
+  }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  if (ctx.state === "suspended") await ctx.resume();
+  const step = ctx.sampleRate >= 44100 ? 2 : 1;                 // halve the rate: voices need nothing above 11 kHz
+  const rate = ctx.sampleRate / step, size = Math.round(rate * LIVE_SECONDS);
+  const ring = new Float64Array(size); let filled = 0, carry = null;
+  const source = ctx.createMediaStreamSource(stream);
+  const node = ctx.createScriptProcessor(4096, 1, 1);
+  node.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0);
+    let block;
+    if (step === 1) block = d;
+    else { block = new Float32Array(d.length >> 1); for (let i = 0; i < block.length; i++) block[i] = (d[2 * i] + d[2 * i + 1]) / 2; }
+    if (block.length >= size) { ring.set(block.subarray(block.length - size)); filled = size; return; }
+    ring.copyWithin(0, block.length); ring.set(block, size - block.length);
+    filled = Math.min(size, filled + block.length);
+  };
+  const silent = ctx.createGain(); silent.gain.value = 0;        // the processor only runs when connected onward
+  source.connect(node); node.connect(silent); silent.connect(ctx.destination);
+  const timer = setInterval(() => {
+    if (filled < rate) return;                                   // wait for the first second
+    current = {samples: Float64Array.from(ring.subarray(size - filled)), rate};
+    compute();
+    $("status").textContent = `Listening: showing the last ${Math.round(filled / rate)} seconds. Sing and hold notes.`;
+    window.__live = (window.__live || 0) + 1;
+  }, 1000);
+  live = {stream, ctx, source, node, timer};
+  $("mic").textContent = "Stop listening"; $("mic").setAttribute("aria-pressed", "true");
+  $("status").textContent = "Listening …";
+}
+$("mic").addEventListener("click", () => (live ? stopLive() : startLive()));
+
+$("file").addEventListener("change", e => { if (e.target.files[0]) load(e.target.files[0]); });
+const drop = $("drop");
+["dragenter", "dragover"].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", compute));
+$("testNumber").addEventListener("input", () => { $("modeTest").checked = true; compute(); });
+new MutationObserver(() => current && compute()).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => current && compute());
+
+current = exampleAudio();
+compute();
+</script>
+</body>
+</html>
