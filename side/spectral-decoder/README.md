@@ -52,3 +52,44 @@ Decoded pitch is a median 0.2 to 1.7 cents from the truth.
   speech was missed (0/3); the page's own pitch tracker caught 7/8.
 - A decoder like this always returns some answer. Nothing here has been run
   on a real recording.
+
+## In the browser, without PyTorch
+
+`../voice-count/voice-counter.html` now has a "How voices are found" choice:
+the original counter, a synthesis decoder (smooth overtone curve written as a
+short cosine series; nothing learned), and the trained decoder (this network's
+weights, run in plain JavaScript; the gradient search is replaced by a lookup
+over a grid of 729 colour codes).
+
+Scored on the same frozen test set (`python3 dump_sets.py sets` then
+`node score_page_decoders.js ../voice-count/voice-counter.html`; count is the
+page's "most at once", pitches are from the middle slice):
+
+| mixture | original counter | synthesis decoder | trained decoder (JS) | trained decoder (PyTorch) |
+|---|---|---|---|---|
+| 1 voice, count right | 30/30 | 29/30 | 30/30 | 30/30 |
+| 2 voices | 18/30 | 28/30 | 30/30 | 29/30 |
+| 3 voices | 1/30 | 21/30 | 27/30 | 30/30 |
+| octave pair | 0/30 | 22/30 | 20/30 | 20/30 |
+
+The add-a-voice threshold was tuned on the dev set for each: 0.8 for the
+trained decoder, 0.9 for the synthesis decoder, which is the edge of the grid
+tried (0.3 to 0.9), so a larger value might do better still. Speed here:
+2.7 ms and 5.1 ms per slice against 1.5 ms for the counter.
+
+### Outside the world it was built in, both decoders fail
+
+On the page's own synthetic singers, which have vibrato and a different
+overtone shape:
+
+- built-in example (one singer, joined by a second at 2 s): the counter is
+  right; the synthesis decoder reports two voices for 90% of the time, the
+  extra one a false voice an octave above the solo singer; the trained
+  decoder reports one voice throughout and misses the second singer.
+- a single natural-style voice: the synthesis decoder adds a false octave
+  voice in 8% of slices; the trained decoder and the counter do not.
+- a four-singer recording: synthesis over-counts with octave phantoms, the
+  trained decoder under-counts.
+
+So a second voice an octave up, reported by the synthesis decoder, is a known
+artefact and not evidence of a second voice.
