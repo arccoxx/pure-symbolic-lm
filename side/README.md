@@ -71,3 +71,5 @@ The common pattern in everything that worked: find a summary that can be combine
 - **The Dartmouth material in this account** is a research note in the Eurorack-Onwards repository, not code. `dartmouth-models` implements the pieces that note lists as unwritten.
 - **"Every model" is not achieved** for anyone. Each package README lists what is missing.
 - **Network experiments are small**: one seed, small networks, a few thousand steps.
+
+- `spectral-decoder/`: a trained decoder from voice codes to spectra, with pitch, sound and grid-scheme outputs; synthetic voices only (see its README).

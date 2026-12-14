@@ -1,0 +1,96 @@
+{
+ "held_out_single_voice_error": 0.008003022521734238,
+ "ratio_grid_dev": {
+  "0.3": 37,
+  "0.4": 46,
+  "0.5": 53,
+  "0.6": 55,
+  "0.7": 57,
+  "0.8": 56,
+  "0.9": 55
+ },
+ "ratio": 0.7,
+ "ratio_on_grid_edge": false,
+ "pitch_and_count": {
+  "1": {
+   "n": 30,
+   "count_right": 30,
+   "pitches_found": 30,
+   "pitches_total": 30,
+   "baseline_count_right": 30
+  },
+  "2": {
+   "n": 30,
+   "count_right": 29,
+   "pitches_found": 60,
+   "pitches_total": 60,
+   "baseline_count_right": 18
+  },
+  "3": {
+   "n": 30,
+   "count_right": 30,
+   "pitches_found": 88,
+   "pitches_total": 90,
+   "baseline_count_right": 1
+  },
+  "octave": {
+   "n": 30,
+   "count_right": 20,
+   "pitches_found": 51,
+   "pitches_total": 60,
+   "baseline_count_right": 0
+  }
+ },
+ "sound": {
+  "pairs_scored": 29,
+  "decoded_voice_error_db_median": 0.689668982778687,
+  "undivided_mixture_error_db_median": 8.357204902544158
+ },
+ "scheme": {
+  "speech/natural": {
+   "grid_found": 0,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 0.5831462084522627
+  },
+  "speech/retune_0ms": {
+   "grid_found": 3,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 0.30742917452744223
+  },
+  "speech/retune_30ms": {
+   "grid_found": 0,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 1.3328619593908115
+  },
+  "free/natural": {
+   "grid_found": 0,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 1.6685042390457738
+  },
+  "free/retune_0ms": {
+   "grid_found": 3,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 0.17185595027797262
+  },
+  "free/retune_30ms": {
+   "grid_found": 2,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 0.20152926332809784
+  },
+  "straight/natural": {
+   "grid_found": 0,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 1.6067511148758058
+  },
+  "straight/retune_0ms": {
+   "grid_found": 2,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 0.18812391100993864
+  },
+  "straight/retune_30ms": {
+   "grid_found": 3,
+   "tested": 3,
+   "pitch_error_cents_median_abs": 0.2447758906581612
+  }
+ }
+}
