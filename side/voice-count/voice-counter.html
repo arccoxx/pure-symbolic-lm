@@ -106,7 +106,13 @@ th{color:var(--soft);font-size:.85rem}
 <style>
 .picture{display:flex;flex-direction:column;gap:10px}
 .canvaswrap{overflow-x:auto}
-canvas{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line);border-radius:6px}
+canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.views{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+@media (max-width:760px){.views{grid-template-columns:minmax(0,1fr)}}
+.view{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.view figcaption{font-size:.85rem;color:var(--soft);min-height:2.6em}
+#spec{min-width:420px;cursor:crosshair}
+#spectrum{min-width:300px}
 .axis{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.92rem}
 .axis legend{float:left;font-weight:600;padding:0;margin-right:16px}
 .chordline{font-family:var(--mono);font-size:.95rem;max-width:none}
@@ -115,15 +121,25 @@ canvas{display:block;width:100%;min-width:560px;height:auto;border:1px solid var
 .swatch{width:22px;height:6px;border-radius:3px;display:inline-block}
 </style>
 <section class="panel picture">
-  <h2>Spectrogram, with each held pitch in its own shade</h2>
+  <h2>Two views of the same sound</h2>
   <fieldset class="axis">
     <legend>Frequency axis</legend>
     <label><input type="radio" name="axis" id="axisNotes" value="notes" checked> Note spacing (every octave the same height)</label>
     <label><input type="radio" name="axis" id="axisEven" value="even"> Even spacing in Hz (the plain spectrogram)</label>
   </fieldset>
   <p class="chordline" id="chordNow"></p>
-  <div class="canvaswrap"><canvas id="spec" width="1040" height="520" role="img" aria-label="Spectrogram, frequency against time in seconds, with detected pitches drawn as coloured lines and note names along the top"></canvas></div>
+  <div class="views">
+    <figure class="view">
+      <figcaption>Spectrogram: time across, pitch up, darker is louder. Click it to choose the moment shown on the right.</figcaption>
+      <div class="canvaswrap"><canvas id="spec" width="720" height="520" role="img" aria-label="Spectrogram, frequency against time in seconds, with detected pitches drawn as coloured lines and note names along the top"></canvas></div>
+    </figure>
+    <figure class="view">
+      <figcaption id="spectrumCaption">Spectrum: one moment, pitch across, loudness up.</figcaption>
+      <div class="canvaswrap"><canvas id="spectrum" width="480" height="520" role="img" aria-label="Spectrum analyser: loudness against frequency for one moment, with detected pitches marked"></canvas></div>
+    </figure>
+  </div>
   <div class="legend" id="legend"></div>
+  <p class="note">On the right, each voice found gets its own coloured outline: the dots are that voice's overtones and the line joins them. Two outlines means it found two pitches, three means three. Where two voices share an overtone, both outlines pass through the same peak, because the sound cannot be divided between them from the picture alone.</p>
   <p class="note">The strip along the top names the notes sounding in each stretch, and the chord when they form a common one. It is worked out from the detected pitches, so it is only as good as they are. Close chords are the weak spot: in a test with three synthetic singers, an A major chord read as A C# E F for part of the time, because of one false line.</p>
   <p class="note">Up the side: frequency in Hz, or note names with note spacing. Thick line: a pitch. Thin lines: its overtones. Blue shades are pitches below 165 Hz, pink shades are above. That is pitch range, not sex: a tenor and an alto overlap. A singer who moves to a new note starts a new line, so the number of lines is not the number of people.</p>
 </section>
@@ -483,10 +499,100 @@ function chordRuns(result, tracks) {
   return runs.filter(r => r.label && r.end - r.start >= SUSTAIN_SECONDS);
 }
 
+const axisNotes = () => document.querySelector('input[name="axis"]:checked').value === "notes";
+const AXIS_SPAN = Math.log2(PICTURE_TOP / NOTE_LOW);
+const axisFrac = hz => axisNotes() ? Math.log2(Math.max(hz, 1e-6) / NOTE_LOW) / AXIS_SPAN : hz / PICTURE_TOP;
+const axisHz = f => axisNotes() ? NOTE_LOW * Math.pow(2, f * AXIS_SPAN) : f * PICTURE_TOP;
+const SPEC_LEFT = 52, SPEC_RIGHT = 8;
+let shown = null, picked = null, liveSpectrum = null;       // last result and tracks; chosen moment; live analyser
+
+function drawSpectrum(dbAt, marks, caption) {
+  // dbAt(hzLow, hzHigh) -> loudness in dB from -70 (floor) to 0 (top) for that band; marks: [{hz, colour, label}]
+  const canvas = $("spectrum"), g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  const left = 40, right = 10, top = 30, bottom = 30, pw = W - left - right, ph = H - top - bottom;
+  g.fillStyle = css("--panel"); g.fillRect(0, 0, W, H);
+  g.strokeStyle = css("--line"); g.fillStyle = css("--soft"); g.lineWidth = 1; g.font = "12px " + css("--mono");
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (let db = 0; db >= -60; db -= 20) {
+    const y = top + (-db / 70) * ph;
+    g.globalAlpha = 0.5; g.beginPath(); g.moveTo(left, Math.round(y) + 0.5); g.lineTo(left + pw, Math.round(y) + 0.5); g.stroke(); g.globalAlpha = 1;
+    g.fillText(db + "", left - 5, y);
+  }
+  g.textAlign = "center"; g.textBaseline = "top";
+  if (axisNotes()) {
+    for (let octave = 2; octave <= 7; octave++) { const hz = NOTE_LOW * Math.pow(2, octave - 2); if (hz <= PICTURE_TOP) g.fillText("C" + octave, left + axisFrac(hz) * pw, H - bottom + 8); }
+  } else for (let hz = 0; hz <= PICTURE_TOP; hz += 1000) g.fillText(hz + "", left + axisFrac(hz) * pw, H - bottom + 8);
+  const ys = [];
+  for (let x = 0; x <= pw; x++) {
+    const lo = axisHz(Math.max(0, (x - 0.5) / pw)), hi = axisHz(Math.min(1, (x + 0.5) / pw));
+    ys.push(top + Math.min(1, Math.max(0, -dbAt(lo, hi) / 70)) * ph);
+  }
+  g.beginPath(); g.moveTo(left, top + ph);
+  ys.forEach((y, x) => g.lineTo(left + x, y));
+  g.lineTo(left + pw, top + ph); g.closePath();
+  g.globalAlpha = 0.16; g.fillStyle = css("--soft"); g.fill(); g.globalAlpha = 1;      // the whole sound, in grey
+  g.beginPath(); ys.forEach((y, x) => (x ? g.lineTo(left + x, y) : g.moveTo(left + x, y)));
+  g.strokeStyle = css("--soft"); g.lineWidth = 1; g.globalAlpha = 0.7; g.stroke(); g.globalAlpha = 1;
+  // one coloured spectrum per voice: the height of the sound at each of that voice's overtones
+  g.save(); g.beginPath(); g.rect(left, top, pw, ph); g.clip();
+  marks.forEach(m => {
+    const tops = [];
+    for (let h = 1; h * m.hz <= PICTURE_TOP; h++) {
+      const hz = h * m.hz, db = dbAt(hz * (1 - WOBBLE), hz * (1 + WOBBLE));
+      tops.push([left + axisFrac(hz) * pw, top + Math.min(1, Math.max(0, -db / 70)) * ph]);
+    }
+    g.strokeStyle = m.colour; g.fillStyle = m.colour;
+    g.globalAlpha = 0.55; g.lineWidth = 1.5;
+    for (const [x, y] of tops) { g.beginPath(); g.moveTo(x, top + ph); g.lineTo(x, y); g.stroke(); }      // a stem per overtone
+    g.globalAlpha = 1; g.lineWidth = 2.4; g.lineJoin = "round"; g.beginPath();
+    tops.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();                          // that voice's outline
+    for (const [x, y] of tops) { g.beginPath(); g.arc(x, y, 3, 0, 2 * Math.PI); g.fill(); }
+  });
+  g.restore();
+  g.textAlign = "left"; g.textBaseline = "top"; g.font = "600 12px " + css("--mono");
+  let lx = left + 4;
+  marks.forEach(m => { g.fillStyle = m.colour; g.fillText(m.label, lx, 8); lx += g.measureText(m.label).width + 12; });
+  g.fillStyle = css("--soft"); g.font = "12px " + css("--mono");
+  g.fillText(marks.length ? `${marks.length} voice spectr${marks.length === 1 ? "um" : "a"}` : "no pitch found", Math.max(lx + 6, left + pw - 130), 8);
+  g.strokeStyle = css("--line"); g.lineWidth = 1; g.strokeRect(left + 0.5, top + 0.5, pw - 1, ph - 1);
+  $("spectrumCaption").textContent = caption;
+  window.__spectrum = {marks: marks.map(m => m.label), caption};
+}
+
+function colourFor(tracks, t, hz) {
+  let best = null;
+  for (const tr of tracks) if (tr.times[0] <= t + 1e-9 && t <= tr.times[tr.times.length - 1] + 1e-9) {
+    const d = Math.abs(Math.log2(tr.median / hz));
+    if (d < 0.06 && (!best || d < best.d)) best = {d, colour: tr.colour};
+  }
+  return best ? best.colour : css("--soft");
+}
+
+function drawSpectrumFromResult() {
+  if (!shown || liveSpectrum) return;
+  const {result, tracks} = shown;
+  let i = picked;
+  if (i === null || i >= result.times.length) {                 // default: the last moment with a pitch in it
+    i = result.times.length - 1;
+    for (let k = result.times.length - 1; k >= 0; k--) if (result.pitches[k].length) { i = k; break; }
+  }
+  const mag = result.spectra[i];
+  let peak = 1e-12;
+  for (const m of result.spectra) for (let b = 0; b < m.length; b++) if (m[b] > peak) peak = m[b];
+  const dbAt = (lo, hi) => {
+    let v = 0; const a = Math.max(0, Math.floor(lo / result.binHz)), z = Math.min(mag.length - 1, Math.ceil(hi / result.binHz));
+    for (let b = a; b <= z; b++) if (mag[b] > v) v = mag[b];
+    return 20 * Math.log10(v / peak + 1e-9);
+  };
+  const t = result.times[i];
+  const marks = result.pitches[i].map(hz => ({hz, colour: colourFor(tracks, t, hz), label: noteName(hz)}));
+  drawSpectrum(dbAt, marks, `Spectrum at ${(t + WINDOW_SECONDS / 2).toFixed(1)} s: pitch across, loudness up (dB). Grey is the whole sound. Each coloured outline joins one voice's overtones.`);
+}
+
 function drawPicture(result, tracks) {
   const canvas = $("spec"), g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
-  const notes = document.querySelector('input[name="axis"]:checked').value === "notes";
-  const left = 52, bottom = 30, strip = 24, top = 8 + strip, right = 8, pw = W - left - right, ph = H - top - bottom;
+  const notes = axisNotes();
+  const left = SPEC_LEFT, bottom = 30, strip = 24, top = 8 + strip, right = SPEC_RIGHT, pw = W - left - right, ph = H - top - bottom;
   const span = Math.log2(PICTURE_TOP / NOTE_LOW);
   const frac = hz => notes ? Math.log2(Math.max(hz, 1e-6) / NOTE_LOW) / span : hz / PICTURE_TOP;      // 0 bottom, 1 top
   const hzAt = f => notes ? NOTE_LOW * Math.pow(2, f * span) : f * PICTURE_TOP;
@@ -558,6 +664,10 @@ function drawPicture(result, tracks) {
   }
   if (!tracks.length) legend.textContent = "No held pitch found.";
   const lastRun = runs[runs.length - 1];
+  if (picked !== null && !liveSpectrum && picked < result.times.length) {        // show the chosen moment
+    const x = left + (result.times[picked] + WINDOW_SECONDS / 2) / result.seconds * pw;
+    g.strokeStyle = css("--ink"); g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + ph); g.stroke(); g.setLineDash([]);
+  }
   $("chordNow").textContent = lastRun ? `Latest notes: ${lastRun.label}` : "Latest notes: none held long enough to name.";
   window.__chords = runs.map(r => r.label);
 }
@@ -597,7 +707,10 @@ function compute() {
     const p = likely && likely[n] !== undefined ? ` The table puts ${n} voice${n === 1 ? "" : "s"} at ${Math.round(likely[n] * 100)}%.` : "";
     $("testLine").textContent = voiced ? `Testing ${n}: exactly ${n} pitch${n === 1 ? "" : "es"} sounded for ${Math.round(100 * exact / voiced)}% of the pitched time, and ${n} or more for ${Math.round(100 * atLeast / voiced)}%.${p}` : `Testing ${n}: no pitched sound to test.`;
   } else $("testLine").textContent = "";
+  shown = {result, tracks};
+  if (picked !== null && picked >= result.times.length) picked = null;
   drawPicture(result, tracks);
+  drawSpectrumFromResult();
   window.__last = {sustained: result.sustained, share: result.share, tracks: tracks.map(t => [t.kind, Math.round(t.median)]), seconds: result.seconds, counts: result.counts};
 }
 
@@ -625,12 +738,14 @@ let live = null;
 function stopLive(message) {
   if (!live) return;
   clearInterval(live.timer);
+  if (liveSpectrum) { cancelAnimationFrame(liveSpectrum.raf); liveSpectrum = null; }
   try { live.node.disconnect(); live.source.disconnect(); } catch (e) {}
   live.stream.getTracks().forEach(t => t.stop());
   if (live.ctx.close) live.ctx.close();
   live = null;
   $("mic").textContent = "Listen with the microphone"; $("mic").setAttribute("aria-pressed", "false");
   $("status").textContent = message || "Microphone stopped. The picture shows the last 8 seconds it heard.";
+  drawSpectrumFromResult();
 }
 async function startLive() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -661,6 +776,32 @@ async function startLive() {
     ring.copyWithin(0, block.length); ring.set(block, size - block.length);
     filled = Math.min(size, filled + block.length);
   };
+  const analyser = ctx.createAnalyser();                         // for the fast-moving spectrum view
+  analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.6; source.connect(analyser);
+  const dbs = new Float32Array(analyser.frequencyBinCount), aBin = ctx.sampleRate / analyser.fftSize;
+  picked = null;
+  liveSpectrum = {frames: 0};
+  const tick = () => {
+    if (!liveSpectrum) return;
+    analyser.getFloatFrequencyData(dbs);
+    let peak = -200;
+    for (let b = 0; b * aBin <= PICTURE_TOP && b < dbs.length; b++) if (dbs[b] > peak) peak = dbs[b];
+    const ref = Math.max(peak, -60);                             // quiet rooms are not blown up to full height
+    const dbAt = (lo, hi) => {
+      let v = -200; const a = Math.max(0, Math.floor(lo / aBin)), z = Math.min(dbs.length - 1, Math.ceil(hi / aBin));
+      for (let b = a; b <= z; b++) if (dbs[b] > v) v = dbs[b];
+      return v - ref;
+    };
+    let marks = [];
+    if (shown) {
+      const r = shown.result, last = r.times.length - 1;
+      marks = r.pitches[last].map(hz => ({hz, colour: colourFor(shown.tracks, r.times[last], hz), label: noteName(hz)}));
+    }
+    drawSpectrum(dbAt, marks, "Spectrum, live: pitch across, loudness up (dB). Grey is the whole sound. Each coloured outline joins one voice's overtones, using the pitches found in the last second.");
+    liveSpectrum.frames++; window.__spectrumFrames = liveSpectrum.frames;
+    liveSpectrum.raf = requestAnimationFrame(tick);
+  };
+  liveSpectrum.raf = requestAnimationFrame(tick);
   const silent = ctx.createGain(); silent.gain.value = 0;        // the processor only runs when connected onward
   source.connect(node); node.connect(silent); silent.connect(ctx.destination);
   const timer = setInterval(() => {
@@ -683,6 +824,16 @@ const drop = $("drop");
 drop.addEventListener("drop", e => { if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
 document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", compute));
 document.querySelectorAll('input[name="axis"]').forEach(r => r.addEventListener("change", compute));
+$("spec").addEventListener("click", e => {
+  if (!shown || liveSpectrum) return;
+  const canvas = $("spec"), box = canvas.getBoundingClientRect();
+  const x = (e.clientX - box.left) / box.width * canvas.width, pw = canvas.width - SPEC_LEFT - SPEC_RIGHT;
+  const t = Math.min(1, Math.max(0, (x - SPEC_LEFT) / pw)) * shown.result.seconds - WINDOW_SECONDS / 2;
+  let best = 0;
+  shown.result.times.forEach((v, i) => { if (Math.abs(v - t) < Math.abs(shown.result.times[best] - t)) best = i; });
+  picked = best;
+  drawPicture(shown.result, shown.tracks); drawSpectrumFromResult();
+});
 $("testNumber").addEventListener("input", () => { $("modeTest").checked = true; compute(); });
 new MutationObserver(() => current && compute()).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => current && compute());
