@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch-correction check</title>
+<style>
+  :root { --bg:#f7f6f2; --ink:#1d1d1b; --soft:#6b6a65; --line:#d9d6cc; --card:#ffffff;
+          --on:#c2410c; --off:#2563a8; --band:rgba(194,65,12,.13); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161615; --ink:#ecebe6; --soft:#a3a199; --line:#3a3936; --card:#1f1f1d;
+            --on:#fb923c; --off:#7db4ea; --band:rgba(251,146,60,.16); }
+  }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  p.lead { color:var(--soft); margin:0 0 18px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0; }
+  button, label.file { font:inherit; padding:9px 14px; border:1px solid var(--line); border-radius:8px;
+         background:var(--card); color:var(--ink); cursor:pointer; }
+  button.main { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  input[type=file] { display:none; }
+  #status { color:var(--soft); min-height:1.5em; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:14px; }
+  #verdict { font-size:22px; font-weight:650; margin:0 0 4px; }
+  #meaning { margin:0 0 12px; }
+  table { border-collapse:collapse; width:100%; }
+  td { padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  canvas { width:100%; height:auto; display:block; }
+  .legend { color:var(--soft); font-size:14px; margin-top:8px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin:0 4px 0 12px; }
+  ul { margin:8px 0 0 20px; padding:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pitch-correction check</h1>
+  <p class="lead">Measures whether the pitch in a recording is locked onto exact notes, which is the mark
+  that hard pitch correction leaves. Prediction made before measuring: an ordinary voice reads
+  &ldquo;not locked&rdquo;.</p>
+
+  <div class="row">
+    <button class="main" id="rec">Record 10 seconds from the microphone</button>
+    <label class="file">Open a recording<input type="file" id="file" accept="audio/*"></label>
+    <button id="exNat">Example: natural voice</button>
+    <button id="exCor">Example: corrected voice</button>
+  </div>
+  <div id="status">Sing or hum a few different held notes for the clearest reading. Talking works too.</div>
+
+  <div class="card" id="out" hidden>
+    <p id="verdict"></p>
+    <p id="meaning"></p>
+    <table id="numbers"></table>
+  </div>
+
+  <div class="card">
+    <canvas id="plot" width="1800" height="900"></canvas>
+    <div class="legend">Top: the pitch over time, with a line at every note. Bottom: how far the pitch is
+      from the nearest note, in cents (100 cents = one semitone); the shaded band is within 6 cents.
+      <span class="dot" style="background:var(--on)"></span>on a note
+      <span class="dot" style="background:var(--off)"></span>between notes</div>
+  </div>
+
+  <div class="card">
+    <strong>What this can and cannot show</strong>
+    <ul>
+      <li>It tests the recording the microphone made. Notes are taken as standard tuning (A = 440 Hz).</li>
+      <li>&ldquo;Locked&rdquo; means the pitch sits on exact notes and holds flat. Hard pitch correction does that,
+          and so does any electronic instrument or whistle-like tone. It does not say who or what did it.</li>
+      <li>&ldquo;Not locked&rdquo; rules out hard, fast correction. Gentle correction that keeps the natural
+          wobble cannot be told apart from good singing by this test.</li>
+      <li>The thresholds come from published figures for voices and from synthetic test sounds.</li>
+    </ul>
+  </div>
+</main>
+
+<script id="core">
+// ---- settings -------------------------------------------------------------
+var NEAR_CENTS = 6;        // "on a note" means within this many cents
+var HOLD_FRAMES = 15;      // a held note is at least this many 10 ms frames
+var LOCK_NEAR_SHARE = 0.6; // share of pitched time on a note needed for "locked"
+var LOCK_WOBBLE = 3.0;     // cents: held notes flatter than this count as "locked"
+var MIN_SECONDS = 2.0;     // pitched sound needed for any verdict
+
+function rng(seed) {                      // small seeded random generator
+  var a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---- pitch tracker (difference-function method, one voice) -----------------
+function trackPitch(input, rate) {
+  var x = input;
+  while (rate >= 44100) {                 // halve the rate: plenty for a voice
+    var h = new Float32Array(x.length >> 1);
+    for (var i = 0; i < h.length; i++) h[i] = 0.5 * (x[2 * i] + x[2 * i + 1]);
+    x = h; rate = rate / 2;
+  }
+  var fMin = 70, fMax = 600;
+  var tauMin = Math.floor(rate / fMax), tauMax = Math.ceil(rate / fMin);
+  var W = Math.round(0.04 * rate), hop = Math.round(0.01 * rate);
+  var d = new Float64Array(tauMax + 2), cm = new Float64Array(tauMax + 2);
+  var times = [], hz = [], level = [];
+  for (var s = 0; s + W + tauMax + 1 < x.length; s += hop) {
+    var e = 0;
+    for (var j = 0; j < W; j++) e += x[s + j] * x[s + j];
+    var f = 0;
+    if (e > 0) {
+      var run = 0;
+      cm[0] = 1;
+      for (var tau = 1; tau <= tauMax + 1; tau++) {
+        var sum = 0;
+        for (var k = 0; k < W; k++) { var df = x[s + k] - x[s + k + tau]; sum += df * df; }
+        d[tau] = sum; run += sum;
+        cm[tau] = run > 0 ? sum * tau / run : 1;
+      }
+      var pick = -1;
+      for (var t2 = tauMin; t2 <= tauMax; t2++) {
+        if (cm[t2] < 0.15) {
+          while (t2 + 1 <= tauMax && cm[t2 + 1] < cm[t2]) t2++;
+          pick = t2; break;
+        }
+      }
+      if (pick < 0) {
+        var best = tauMin;
+        for (var t3 = tauMin; t3 <= tauMax; t3++) if (cm[t3] < cm[best]) best = t3;
+        if (cm[best] < 0.25) pick = best;
+      }
+      if (pick > tauMin && pick < tauMax) {
+        var a = d[pick - 1], b = d[pick], c = d[pick + 1], den = a - 2 * b + c;
+        var shift = den > 0 ? 0.5 * (a - c) / den : 0;
+        if (shift > 1) shift = 1; if (shift < -1) shift = -1;
+        f = rate / (pick + shift);
+      }
+    }
+    times.push((s + W / 2) / rate); hz.push(f); level.push(Math.sqrt(e / W));
+  }
+  var top = 0;
+  for (var q = 0; q < level.length; q++) if (level[q] > top) top = level[q];
+  for (var q2 = 0; q2 < hz.length; q2++) if (level[q2] < 0.03 * top) hz[q2] = 0;  // quiet = no pitch
+  return { times: times, hz: hz };
+}
+
+function median(list) {
+  if (!list.length) return null;
+  var s = list.slice().sort(function (p, q) { return p - q; });
+  var m = s.length >> 1;
+  return s.length % 2 ? s[m] : 0.5 * (s[m - 1] + s[m]);
+}
+
+// ---- the measurement -------------------------------------------------------
+function analysePitch(track) {
+  var n = track.hz.length, cents = new Array(n), dev = new Array(n), note = new Array(n);
+  var pitched = 0, near = 0;
+  for (var i = 0; i < n; i++) {
+    if (track.hz[i] > 0) {
+      cents[i] = 1200 * Math.log(track.hz[i] / 440) / Math.LN2;
+      note[i] = Math.round(cents[i] / 100);
+      dev[i] = cents[i] - 100 * note[i];
+      pitched++;
+      if (Math.abs(dev[i]) <= NEAR_CENTS) near++;
+    } else { cents[i] = null; dev[i] = null; note[i] = null; }
+  }
+  var holds = [], start = -1;
+  for (var k = 0; k <= n; k++) {
+    var same = k < n && note[k] !== null && start >= 0 && note[k] === note[start];
+    if (!same) {
+      if (start >= 0 && k - start >= HOLD_FRAMES) {
+        var sum = 0, sq = 0, m = 0;
+        for (var j = start + 3; j < k - 3; j++) { sum += cents[j]; sq += cents[j] * cents[j]; m++; }
+        var mean = sum / m;
+        holds.push({ from: start, to: k, note: note[start],
+                     wobble: Math.sqrt(Math.max(0, sq / m - mean * mean)) });
+      }
+      start = (k < n && note[k] !== null) ? k : -1;
+    }
+  }
+  var wobble = median(holds.map(function (h) { return h.wobble; }));
+  var seconds = pitched * 0.01;
+  var nearShare = pitched ? near / pitched : 0;
+  var verdict;
+  if (seconds < MIN_SECONDS) verdict = 'too-little';
+  else if (holds.length >= 1 && nearShare >= LOCK_NEAR_SHARE && wobble <= LOCK_WOBBLE) verdict = 'locked';
+  else verdict = 'not-locked';
+  return { verdict: verdict, seconds: seconds, nearShare: nearShare, wobble: wobble,
+           holds: holds, cents: cents, dev: dev, note: note, times: track.times };
+}
+
+// ---- synthetic voices for the examples and the self-test --------------------
+// kind: 'speech' | 'vibrato' | 'straight'.  retune: null = natural,
+// otherwise the correction's response time in milliseconds (0 = instant).
+function synthVoice(kind, retune, seed, seconds, rate) {
+  var r = rng(seed), CR = 1000, N = Math.round(seconds * CR);
+  function gauss() { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.2831853 * r()); }
+  var c = new Float64Array(N), on = new Uint8Array(N), i, t;
+  if (kind === 'speech') {
+    i = 0;
+    while (i < N) {
+      var dur = Math.round((0.15 + 0.2 * r()) * CR), from = -2250 + (r() - 0.5) * 800, slope = (r() - 0.5) * 600;
+      for (t = 0; t < dur && i < N; t++, i++) { c[i] = from + slope * t / dur; on[i] = 1; }
+      var gap = Math.round((0.05 + 0.08 * r()) * CR);
+      for (t = 0; t < gap && i < N; t++, i++) { c[i] = from + slope; on[i] = 0; }
+    }
+  } else {
+    var semi = -22, target = new Float64Array(N), since = new Float64Array(N);
+    i = 0;
+    while (i < N) {
+      semi += (r() < 0.5 ? -1 : 1) * (1 + Math.floor(r() * 4));
+      if (semi < -28) semi = -26; if (semi > -16) semi = -18;
+      var off = 12 * gauss(), len = Math.round((0.6 + 0.6 * r()) * CR);
+      for (t = 0; t < len && i < N; t++, i++) { target[i] = 100 * semi + off; since[i] = t / CR; }
+    }
+    var y = target[0], kGlide = 1 - Math.exp(-1 / (0.03 * CR));
+    var drift = new Float64Array(N), z = 0, kDrift = 1 - Math.exp(-6.2831853 * 2 / CR), ss = 0;
+    for (i = 0; i < N; i++) { z += kDrift * (gauss() - z); drift[i] = z; ss += z * z; }
+    var scale = 6 / Math.sqrt(ss / N);
+    for (i = 0; i < N; i++) {
+      y += kGlide * (target[i] - y);
+      var vib = kind === 'vibrato'
+        ? 35 * Math.min(1, Math.max(0, (since[i] - 0.2) / 0.2)) * Math.sin(6.2831853 * 5.5 * i / CR) : 0;
+      c[i] = y + vib + drift[i] * scale + 2 * gauss();
+      on[i] = 1;
+    }
+  }
+  if (retune !== null) {                         // pitch correction: pull onto the nearest note
+    var kR = retune > 0 ? 1 - Math.exp(-1 / (retune * 0.001 * CR)) : 1, out = c[0];
+    for (i = 0; i < N; i++) { out += kR * (100 * Math.round(c[i] / 100) - out); c[i] = out; }
+  }
+  var M = Math.round(seconds * rate), x = new Float32Array(M), phase = 0, env = 0, power = 0;
+  var kEnv = 1 - Math.exp(-1 / (0.01 * rate));
+  for (var s = 0; s < M; s++) {
+    var p = s * CR / rate, i0 = Math.min(N - 1, Math.floor(p)), i1 = Math.min(N - 1, i0 + 1), fr = p - i0;
+    var cc = c[i0] + (c[i1] - c[i0]) * fr, f = 440 * Math.pow(2, cc / 1200);
+    phase += 6.2831853 * f / rate; if (phase > 6.2831853) phase -= 6.2831853;
+    env += kEnv * (on[i0] - env);
+    var v = 0, top = Math.min(20, Math.floor(0.45 * rate / f));
+    for (var h = 1; h <= top; h++) {
+      var fh = h * f, shape = 1 / h * (1 + 2 * Math.exp(-Math.pow((fh - 600) / 250, 2)) + 1.5 * Math.exp(-Math.pow((fh - 1400) / 350, 2)));
+      v += shape * Math.sin(h * phase);
+    }
+    x[s] = env * v; power += x[s] * x[s];
+  }
+  var rms = Math.sqrt(power / M) || 1, noise = rms * 0.0316;   // noise 30 dB below the voice
+  for (s = 0; s < M; s++) x[s] = (x[s] + noise * gauss()) / (rms * 6);
+  return x;
+}
+</script>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function noteName(n) { var midi = 69 + n; return NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1); }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function draw(res) {
+    var cv = $('plot'), g = cv.getContext('2d'), Wd = cv.width, Ht = cv.height;
+    g.clearRect(0, 0, Wd, Ht);
+    var L = 110, R = 20, top1 = 20, bot1 = 520, top2 = 580, bot2 = 860;
+    var ink = css('--ink'), soft = css('--soft'), line = css('--line'), on = css('--on'), off = css('--off');
+    g.font = '24px system-ui, sans-serif'; g.textBaseline = 'middle';
+    var tMax = res && res.times.length ? res.times[res.times.length - 1] : 10;
+    var lo = 1e9, hi = -1e9, i;
+    if (res) for (i = 0; i < res.cents.length; i++) if (res.cents[i] !== null) {
+      lo = Math.min(lo, res.cents[i]); hi = Math.max(hi, res.cents[i]); }
+    if (lo > hi) { lo = -2400; hi = -1200; }
+    lo = 100 * Math.floor(lo / 100) - 100; hi = 100 * Math.ceil(hi / 100) + 100;
+    function X(t) { return L + (Wd - L - R) * t / tMax; }
+    function Y1(c) { return bot1 - (bot1 - top1) * (c - lo) / (hi - lo); }
+    function Y2(d) { return bot2 - (bot2 - top2) * (d + 50) / 100; }
+    var step = (hi - lo) / 100 > 24 ? 2 : 1;
+    g.strokeStyle = line; g.fillStyle = soft; g.lineWidth = 1; g.textAlign = 'right';
+    for (var n = lo / 100; n <= hi / 100; n += step) {
+      g.beginPath(); g.moveTo(L, Y1(100 * n)); g.lineTo(Wd - R, Y1(100 * n)); g.stroke();
+      g.fillText(noteName(n), L - 12, Y1(100 * n));
+    }
+    g.fillStyle = css('--band'); g.fillRect(L, Y2(NEAR_CENTS), Wd - L - R, Y2(-NEAR_CENTS) - Y2(NEAR_CENTS));
+    g.fillStyle = soft;
+    [-50, 0, 50].forEach(function (d) {
+      g.beginPath(); g.moveTo(L, Y2(d)); g.lineTo(Wd - R, Y2(d)); g.stroke();
+      g.fillText((d > 0 ? '+' : '') + d, L - 12, Y2(d));
+    });
+    g.textAlign = 'center';
+    for (var s = 0; s <= tMax; s += tMax > 12 ? 2 : 1) g.fillText(s + ' s', X(s), bot2 + 24);
+    if (!res) return;
+    for (i = 0; i < res.cents.length; i++) if (res.cents[i] !== null) {
+      g.fillStyle = Math.abs(res.dev[i]) <= NEAR_CENTS ? on : off;
+      g.fillRect(X(res.times[i]) - 2, Y1(res.cents[i]) - 2, 4, 4);
+      g.fillRect(X(res.times[i]) - 2, Y2(res.dev[i]) - 2, 4, 4);
+    }
+    g.fillStyle = ink;
+  }
+
+  function show(res, label) {
+    window.__result = res;
+    $('out').hidden = false;
+    var v = $('verdict'), m = $('meaning');
+    if (res.verdict === 'locked') {
+      v.textContent = 'Locked to exact notes';
+      m.textContent = 'The pitch sits on exact notes and holds flat. That is the pattern hard pitch correction leaves; an electronic tone gives it too.';
+    } else if (res.verdict === 'not-locked') {
+      v.textContent = 'Not locked to notes';
+      m.textContent = 'The pitch drifts and wobbles between and around the notes, as an uncorrected voice does.';
+    } else {
+      v.textContent = 'Not enough pitched sound';
+      m.textContent = 'Fewer than ' + MIN_SECONDS + ' seconds had a clear pitch. Try again closer to the microphone, with held notes.';
+    }
+    var rows = [
+      ['Source', label],
+      ['Pitched sound measured', res.seconds.toFixed(1) + ' s'],
+      ['Share of that time within ' + NEAR_CENTS + ' cents of a note (chance alone gives about 12%; locked needs 60%)',
+        Math.round(100 * res.nearShare) + '%'],
+      ['Held notes found (same note for 0.15 s or longer)', String(res.holds.length)],
+      ['Typical wobble inside a held note (locked needs ' + LOCK_WOBBLE + ' cents or less; ordinary voices are roughly 5 to 20)',
+        res.wobble === null ? 'none held' : res.wobble.toFixed(1) + ' cents']
+    ];
+    $('numbers').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+    draw(res);
+  }
+
+  function run(samples, rate, label) {
+    $('status').textContent = 'Measuring…';
+    setTimeout(function () {
+      show(analysePitch(trackPitch(samples, rate)), label);
+      $('status').textContent = 'Done.';
+    }, 30);
+  }
+
+  $('exNat').onclick = function () { run(synthVoice('vibrato', null, 7, 8, 24000), 24000, 'Built-in example: natural'); };
+  $('exCor').onclick = function () { run(synthVoice('vibrato', 0, 7, 8, 24000), 24000, 'Built-in example: corrected'); };
+
+  $('file').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    $('status').textContent = 'Reading ' + f.name + '…';
+    var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+    f.arrayBuffer().then(function (buf) { return ctx.decodeAudioData(buf); }).then(function (audio) {
+      var len = Math.min(audio.length, Math.round(30 * audio.sampleRate)), mono = new Float32Array(len);
+      for (var ch = 0; ch < audio.numberOfChannels; ch++) {
+        var data = audio.getChannelData(ch);
+        for (var i = 0; i < len; i++) mono[i] += data[i] / audio.numberOfChannels;
+      }
+      ctx.close();
+      run(mono, audio.sampleRate, f.name + (audio.length > len ? ' (first 30 s)' : ''));
+    }).catch(function () { $('status').textContent = 'That file could not be read as audio.'; });
+  };
+
+  $('rec').onclick = function () {
+    var btn = this, SECONDS = 10;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('status').textContent = 'This browser will not give the page a microphone.'; return;
+    }
+    btn.disabled = true;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      .then(function (stream) {
+        var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+        var src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+        var want = Math.round(SECONDS * ctx.sampleRate), buf = new Float32Array(want), got = 0, done = false;
+        node.onaudioprocess = function (ev) {
+          if (done) return;
+          var inp = ev.inputBuffer.getChannelData(0), take = Math.min(inp.length, want - got);
+          buf.set(inp.subarray(0, take), got); got += take;
+          $('status').textContent = 'Recording… ' + Math.max(0, Math.ceil((want - got) / ctx.sampleRate)) + ' s left';
+          if (got >= want) {
+            done = true;
+            node.disconnect(); src.disconnect();
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            var rate = ctx.sampleRate; ctx.close(); btn.disabled = false;
+            run(buf, rate, 'Microphone, ' + SECONDS + ' s');
+          }
+        };
+        src.connect(node); node.connect(ctx.destination);
+      })
+      .catch(function () { btn.disabled = false; $('status').textContent = 'The microphone was not allowed or not found.'; });
+  };
+
+  draw(null);
+})();
+</script>
+</body>
+</html>

@@ -38,3 +38,28 @@ The live counting logic is tested on simulated audio blocks. The microphone capt
 `voice-counter.html` is the same counter as one web page. Save it, open it in Chrome, and either choose a recording or press "Listen with the microphone". It has three ways of counting (at most two voices, any number up to six, or test a chosen number) and a table of how likely each number of voices is, worked out from the synthetic trials. On the same WAV file it gives exactly the same slice-by-slice counts as `count_voices.py`. The microphone path was tested in Chromium with a simulated microphone, not with a real one.
 
 The page can also draw the frequency axis with note spacing (every octave the same height, labelled C2 to C7) or even spacing in Hz, and it names the notes sounding in each stretch along the top, with a chord name when they form a common chord. The names come from the detected pitches. On a synthetic test of three singers, A minor, a fifth and a single note were named correctly; A major was named correctly for part of its time and read as "A C# E F" for the rest, because of one false line.
+
+## Pitch-correction check (`pitch-correction-check.html`)
+
+A separate page that asks one question of a recording: is the pitch locked onto
+exact notes, the mark hard pitch correction leaves? Open it in Chrome, record
+10 seconds from the microphone or open an audio file.
+
+It tracks one voice's pitch every 10 ms and reports two numbers: the share of
+pitched time within 6 cents of a note (standard tuning, A = 440 Hz), and the
+typical wobble inside held notes. "Locked" needs 60% or more on a note and a
+wobble of 3 cents or less.
+
+Self-test (`node pitch_correction_selftest.js pitch-correction-check.html`),
+synthetic voices only, 8 s each, 30 dB noise:
+
+| synthetic voice | natural | instant correction | 30 ms correction |
+|---|---|---|---|
+| speech-like glides | 0/8 locked | 8/8 locked | 0/8 locked |
+| sung, vibrato | 0/8 | 8/8 | 2/8 |
+| sung, straight | 0/8 | 8/8 | 8/8 |
+
+So it says "locked" for every instantly corrected example and "not locked" for
+every natural one, and it misses gentler correction on speech and vibrato.
+Steady test tones are tracked to within 0.1 cent. Not yet tried on real
+recordings, corrected or not; "locked" also fits any electronic tone.
