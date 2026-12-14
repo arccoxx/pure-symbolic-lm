@@ -107,15 +107,25 @@ th{color:var(--soft);font-size:.85rem}
 .picture{display:flex;flex-direction:column;gap:10px}
 .canvaswrap{overflow-x:auto}
 canvas{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line);border-radius:6px}
+.axis{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.92rem}
+.axis legend{float:left;font-weight:600;padding:0;margin-right:16px}
+.chordline{font-family:var(--mono);font-size:.95rem;max-width:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;font-family:var(--mono)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .swatch{width:22px;height:6px;border-radius:3px;display:inline-block}
 </style>
 <section class="panel picture">
   <h2>Spectrogram, with each held pitch in its own shade</h2>
-  <div class="canvaswrap"><canvas id="spec" width="1040" height="460" role="img" aria-label="Spectrogram, frequency in hertz against time in seconds, with detected pitches drawn as coloured lines"></canvas></div>
+  <fieldset class="axis">
+    <legend>Frequency axis</legend>
+    <label><input type="radio" name="axis" id="axisNotes" value="notes" checked> Note spacing (every octave the same height)</label>
+    <label><input type="radio" name="axis" id="axisEven" value="even"> Even spacing in Hz (the plain spectrogram)</label>
+  </fieldset>
+  <p class="chordline" id="chordNow"></p>
+  <div class="canvaswrap"><canvas id="spec" width="1040" height="520" role="img" aria-label="Spectrogram, frequency against time in seconds, with detected pitches drawn as coloured lines and note names along the top"></canvas></div>
   <div class="legend" id="legend"></div>
-  <p class="note">Up the side: frequency in Hz. Thick line: a pitch. Thin lines: its overtones. Blue shades are pitches below 165 Hz, pink shades are above. That is pitch range, not sex: a tenor and an alto overlap. A singer who moves to a new note starts a new line, so the number of lines is not the number of people.</p>
+  <p class="note">The strip along the top names the notes sounding in each stretch, and the chord when they form a common one. It is worked out from the detected pitches, so it is only as good as they are. Close chords are the weak spot: in a test with three synthetic singers, an A major chord read as A C# E F for part of the time, because of one false line.</p>
+  <p class="note">Up the side: frequency in Hz, or note names with note spacing. Thick line: a pitch. Thin lines: its overtones. Blue shades are pitches below 165 Hz, pink shades are above. That is pitch range, not sex: a tenor and an alto overlap. A singer who moves to a new note starts a new line, so the number of lines is not the number of people.</p>
 </section>
 
 <style>
@@ -140,7 +150,7 @@ canvas{display:block;width:100%;min-width:560px;height:auto;border:1px solid var
 const F_MIN = 70, F_MAX = 1000, TOP = 4000, MAX_OVERTONES = 12, STEP_CENTS = 10;
 const HOP_SECONDS = 0.05, WINDOW_SECONDS = 0.186, RELATIVE_FLOOR = 0.30, SILENCE_DB = -45;
 const FLATNESS_LIMIT = 0.2, COMPLETENESS = 0.75, WOBBLE = 0.012, SUSTAIN_SECONDS = 0.3;
-const SPLIT_HZ = 165, LINK_CENTS = 90, GAP_SECONDS = 1.0, MIN_TRACK_SECONDS = 0.5, PICTURE_TOP = 3000;
+const SPLIT_HZ = 165, LINK_CENTS = 60, GAP_SECONDS = 1.0, MIN_TRACK_SECONDS = 0.5, PICTURE_TOP = 3000;
 const BLUES = ["#1565c0", "#4fc3f7", "#3949ab", "#26a69a", "#7986cb", "#00acc1"];
 const PINKS = ["#d81b60", "#ff8ab8", "#ad1457", "#ff5c8a", "#c2185b", "#f8a5c2"];
 const MAX_SECONDS = 240;
@@ -432,9 +442,54 @@ const $ = id => document.getElementById(id);
 let current = null, currentName = "the built-in example";
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+const NOTE_LOW = 65.406;                                         // C2, the bottom of the note-spaced axis
+const PC = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const INTERVALS = ["unison", "minor second", "major second", "minor third", "major third", "fourth", "tritone",
+                   "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh"];
+const CHORDS = [["major", [0, 4, 7]], ["minor", [0, 3, 7]], ["diminished", [0, 3, 6]], ["augmented", [0, 4, 8]],
+                ["sus4", [0, 5, 7]], ["sus2", [0, 2, 7]], ["major 7", [0, 4, 7, 11]], ["7", [0, 4, 7, 10]],
+                ["minor 7", [0, 3, 7, 10]]];
+function chordName(pitches) {
+  // From a list of pitches in Hz (lowest first): the note names, and a chord name when the set is a common chord.
+  if (!pitches.length) return "";
+  const classes = pitches.map(p => ((Math.round(69 + 12 * Math.log2(p / 440)) % 12) + 12) % 12);
+  const set = [...new Set(classes)];
+  if (set.length === 1) return PC[set[0]];
+  if (set.length === 2) {
+    const other = classes.find(c => c !== classes[0]);
+    return `${PC[classes[0]]} + ${PC[other]} (${INTERVALS[(other - classes[0] + 12) % 12]})`;
+  }
+  for (const root of [classes[0], ...set]) {
+    const rel = set.map(c => (c - root + 12) % 12).sort((a, b) => a - b).join(",");
+    for (const [name, shape] of CHORDS) if (shape.join(",") === rel) return `${PC[root]} ${name}`;
+  }
+  return set.map(c => PC[c]).join(" ") + " (no common chord)";
+}
+function chordRuns(result, tracks) {
+  // Stretches of at least 0.3 s where the same held pitches sound. Uses the linked tracks, which bridge
+  // the slices where a pitch was briefly missed, so the names do not flicker.
+  const runs = []; let cur = null;
+  for (const t of result.times) {
+    const alive = tracks.filter(tr => tr.times[0] <= t + 1e-9 && t <= tr.times[tr.times.length - 1] + 1e-9)
+                        .map(tr => {                            // the track's pitch at the nearest moment it was heard
+                          let j = 0;
+                          for (let i = 1; i < tr.times.length; i++) if (Math.abs(tr.times[i] - t) < Math.abs(tr.times[j] - t)) j = i;
+                          return tr.pitches[j];
+                        }).sort((x, y) => x - y);
+    const label = chordName(alive);
+    if (cur && cur.label === label) cur.end = t + HOP_SECONDS;
+    else { cur = {label, start: t, end: t + HOP_SECONDS}; runs.push(cur); }
+  }
+  return runs.filter(r => r.label && r.end - r.start >= SUSTAIN_SECONDS);
+}
+
 function drawPicture(result, tracks) {
   const canvas = $("spec"), g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
-  const left = 52, bottom = 30, top = 8, right = 8, pw = W - left - right, ph = H - top - bottom;
+  const notes = document.querySelector('input[name="axis"]:checked').value === "notes";
+  const left = 52, bottom = 30, strip = 24, top = 8 + strip, right = 8, pw = W - left - right, ph = H - top - bottom;
+  const span = Math.log2(PICTURE_TOP / NOTE_LOW);
+  const frac = hz => notes ? Math.log2(Math.max(hz, 1e-6) / NOTE_LOW) / span : hz / PICTURE_TOP;      // 0 bottom, 1 top
+  const hzAt = f => notes ? NOTE_LOW * Math.pow(2, f * span) : f * PICTURE_TOP;
   g.fillStyle = css("--panel"); g.fillRect(0, 0, W, H);
   const lo = css("--spec-lo"), hi = css("--spec-hi");
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -446,14 +501,14 @@ function drawPicture(result, tracks) {
   for (let x = 0; x < pw; x++) {
     const m = result.spectra[Math.min(frames - 1, Math.floor(x / pw * frames))];
     for (let y = 0; y < ph; y++) {
-      const b = Math.min(bins - 1, Math.floor((1 - y / ph) * bins));
+      const b = Math.min(bins - 1, Math.max(0, Math.round(hzAt(1 - (y + 0.5) / ph) / result.binHz)));
       const db = 20 * Math.log10(m[b] / peak + 1e-9);
       const k = Math.min(1, Math.max(0, (db + 70) / 70)) ** 1.4, o = (y * pw + x) * 4;
       img.data[o] = r0 + (r1 - r0) * k; img.data[o + 1] = g0 + (g1 - g0) * k; img.data[o + 2] = b0 + (b1 - b0) * k; img.data[o + 3] = 255;
     }
   }
   g.putImageData(img, left, top);
-  const X = t => left + (t + WINDOW_SECONDS / 2) / result.seconds * pw, Y = hz => top + (1 - hz / PICTURE_TOP) * ph;
+  const X = t => left + (t + WINDOW_SECONDS / 2) / result.seconds * pw, Y = hz => top + (1 - frac(hz)) * ph;
   g.save(); g.beginPath(); g.rect(left, top, pw, ph); g.clip(); g.lineCap = "round"; g.lineJoin = "round";
   for (const tr of tracks) {
     const overtones = Math.floor(PICTURE_TOP / tr.median);
@@ -469,7 +524,29 @@ function drawPicture(result, tracks) {
   g.restore(); g.globalAlpha = 1;
   g.fillStyle = css("--soft"); g.strokeStyle = css("--line"); g.lineWidth = 1; g.font = "12px " + css("--mono");
   g.textAlign = "right"; g.textBaseline = "middle";
-  for (let hz = 0; hz <= PICTURE_TOP; hz += 500) g.fillText(String(hz), left - 6, Math.min(H - bottom - 6, Math.max(10, Y(hz))));
+  if (notes) {
+    for (let octave = 2; octave <= 7; octave++) {
+      const hz = NOTE_LOW * Math.pow(2, octave - 2);
+      if (hz > PICTURE_TOP) break;
+      g.fillText("C" + octave, left - 6, Math.min(H - bottom - 6, Y(hz)));
+      g.globalAlpha = 0.35; g.beginPath(); g.moveTo(left, Math.round(Y(hz)) + 0.5); g.lineTo(left + pw, Math.round(Y(hz)) + 0.5); g.stroke(); g.globalAlpha = 1;
+    }
+    g.setLineDash([4, 4]); g.beginPath(); g.moveTo(left, Y(SPLIT_HZ)); g.lineTo(left + pw, Y(SPLIT_HZ)); g.stroke(); g.setLineDash([]);
+    g.textAlign = "left"; g.fillText("165 Hz: blue below, pink above", left + 6, Y(SPLIT_HZ) - 8); g.textAlign = "right";
+  } else {
+    for (let hz = 0; hz <= PICTURE_TOP; hz += 500) g.fillText(String(hz), left - 6, Math.min(H - bottom - 6, Math.max(top + 6, Y(hz))));
+  }
+  // the chord strip
+  const runs = chordRuns(result, tracks);
+  g.textAlign = "left"; g.textBaseline = "middle";
+  let lastEnd = -1e9;
+  for (const r of runs) {
+    const x0 = left + (r.start + WINDOW_SECONDS / 2) / result.seconds * pw, x1 = left + (r.end + WINDOW_SECONDS / 2) / result.seconds * pw;
+    g.globalAlpha = 0.5; g.fillStyle = css("--accent"); g.fillRect(x0, 8 + strip - 4, Math.max(2, Math.min(x1, left + pw) - x0 - 2), 3); g.globalAlpha = 1;
+    g.fillStyle = css("--ink");
+    if (x0 >= lastEnd && x0 < left + pw - 30) { g.fillText(r.label, x0, 8 + strip / 2 - 3); lastEnd = x0 + g.measureText(r.label).width + 10; }
+  }
+  g.fillStyle = css("--soft");
   g.textAlign = "center"; g.textBaseline = "top";
   const step = result.seconds > 60 ? 20 : result.seconds > 20 ? 5 : result.seconds > 8 ? 2 : 1;
   for (let t = 0; t <= result.seconds; t += step) g.fillText(t + " s", left + t / result.seconds * pw, H - bottom + 8);
@@ -480,6 +557,9 @@ function drawPicture(result, tracks) {
     sw.className = "swatch"; sw.style.background = tr.colour; item.append(sw, document.createTextNode(tr.label)); legend.append(item);
   }
   if (!tracks.length) legend.textContent = "No held pitch found.";
+  const lastRun = runs[runs.length - 1];
+  $("chordNow").textContent = lastRun ? `Latest notes: ${lastRun.label}` : "Latest notes: none held long enough to name.";
+  window.__chords = runs.map(r => r.label);
 }
 
 function rows(table, list) {
@@ -602,6 +682,7 @@ const drop = $("drop");
 ["dragleave", "drop"].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => { if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
 document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", compute));
+document.querySelectorAll('input[name="axis"]').forEach(r => r.addEventListener("change", compute));
 $("testNumber").addEventListener("input", () => { $("modeTest").checked = true; compute(); });
 new MutationObserver(() => current && compute()).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => current && compute());

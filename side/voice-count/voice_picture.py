@@ -22,7 +22,7 @@ SPLIT_HZ = 165.0
 BLUES = ["#1565c0", "#4fc3f7", "#0d2f6e", "#26a69a", "#7986cb", "#00acc1"]
 PINKS = ["#d81b60", "#ff8ab8", "#8e0f4f", "#ff5c8a", "#c2185b", "#f8a5c2"]
 TOP_HZ = 3000.0
-LINK_CENTS = 90.0                # a pitch within this of a track's last pitch continues that track
+LINK_CENTS = 60.0                # a pitch within this of a track's last pitch continues that track
 GAP_SECONDS = 1.0                # a track may vanish this long and still be the same voice
 MIN_TRACK_SECONDS = 0.5          # shorter tracks are blips and are not drawn or counted
 

@@ -36,3 +36,5 @@ The live counting logic is tested on simulated audio blocks. The microphone capt
 ## In a browser, nothing to install
 
 `voice-counter.html` is the same counter as one web page. Save it, open it in Chrome, and either choose a recording or press "Listen with the microphone". It has three ways of counting (at most two voices, any number up to six, or test a chosen number) and a table of how likely each number of voices is, worked out from the synthetic trials. On the same WAV file it gives exactly the same slice-by-slice counts as `count_voices.py`. The microphone path was tested in Chromium with a simulated microphone, not with a real one.
+
+The page can also draw the frequency axis with note spacing (every octave the same height, labelled C2 to C7) or even spacing in Hz, and it names the notes sounding in each stretch along the top, with a chord name when they form a common chord. The names come from the detected pitches. On a synthetic test of three singers, A minor, a fifth and a single note were named correctly; A major was named correctly for part of its time and read as "A C# E F" for the rest, because of one false line.
