@@ -38,8 +38,11 @@ class MeasureSizeTests(unittest.TestCase):
         self.assertEqual(sets[5000], {"you", "don't", "the"})
         self.assertEqual(cutoffs[5000]["word"], "the")
 
-    @unittest.skipUnless(_have_codecs(), "zstd and xz are required")
     def test_jsonl_accumulator_byte_count(self):
+        self.assertTrue(
+            _have_codecs(),
+            "zstd and xz are required. Install zstd and xz-utils. A missing codec is a failed check, not a skip.",
+        )
         acc = ms.Acc()
         acc.add_obj({"b": 1, "a": "x"})
         stats = acc.finish()

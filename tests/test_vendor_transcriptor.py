@@ -522,8 +522,7 @@ class IsolationTests(unittest.TestCase):
 
     def test_optional_import_leaves_the_symbolic_core_bit_identical(self):
         core_dir = ROOT / "pslm" / "core"
-        if not core_dir.is_dir():
-            self.skipTest("core isolation applies only inside pure-symbolic-lm")
+        self.assertTrue(core_dir.is_dir(), "pslm/core is part of this repository; the isolation check does not skip")
         for path in core_dir.rglob("*.py"):
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("transcriptor", text)
