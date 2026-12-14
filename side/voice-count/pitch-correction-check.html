@@ -39,7 +39,7 @@
 <main>
   <h1>Pitch-correction check</h1>
   <p class="lead">Measures whether the pitch in a recording is locked onto exact notes, which is the mark
-  that hard pitch correction leaves. Prediction made before measuring: an ordinary voice reads
+  that hard pitch correction leaves, and whether it sits on any fixed grid at all. Prediction made before measuring: an ordinary voice reads
   &ldquo;not locked&rdquo;.</p>
 
   <div class="row">
@@ -65,6 +65,15 @@
   </div>
 
   <div class="card">
+    <strong>Grid spectrum: every fixed grid spacing tested at once</strong>
+    <p id="gridText" style="margin:6px 0 10px">No recording measured yet.</p>
+    <canvas id="gridPlot" width="1800" height="520"></canvas>
+    <div class="legend">Across: grid spacing in cents (100 = the ordinary note grid). Up: how strongly the pitch
+      sits on a grid of that spacing, 0 to 1. Dashed line: the height chance alone reaches once in 100 recordings
+      with the same contour.</div>
+  </div>
+
+  <div class="card">
     <strong>What this can and cannot show</strong>
     <ul>
       <li>It tests the recording the microphone made. Notes are taken as standard tuning (A = 440 Hz).</li>
@@ -72,6 +81,11 @@
           and so does any electronic instrument or whistle-like tone. It does not say who or what did it.</li>
       <li>&ldquo;Not locked&rdquo; rules out hard, fast correction. Gentle correction that keeps the natural
           wobble cannot be told apart from good singing by this test.</li>
+      <li>The grid spectrum finds any fixed grid, at any spacing. A singer who sings in tune is on the
+          100-cent grid with no correction at all, so on singing a 100-cent grid proves nothing. On plain
+          speech, which aims at no notes, a grid would be evidence of correction.</li>
+      <li>The pull strength is how hard a soft quantizer would have to pull grid-free pitch to give the
+          measured grid. A moving grid cannot be detected: every signal fits some moving grid.</li>
       <li>The thresholds come from published figures for voices and from synthetic test sounds.</li>
     </ul>
   </div>
@@ -190,12 +204,95 @@ function analysePitch(track) {
   if (seconds < MIN_SECONDS) verdict = 'too-little';
   else if (holds.length >= 1 && nearShare >= LOCK_NEAR_SHARE && wobble <= LOCK_WOBBLE) verdict = 'locked';
   else verdict = 'not-locked';
-  return { verdict: verdict, seconds: seconds, nearShare: nearShare, wobble: wobble,
+  var grid = gridSpectrum(cents, 12345);
+  return { grid: grid, verdict: verdict, seconds: seconds, nearShare: nearShare, wobble: wobble,
            holds: holds, cents: cents, dev: dev, note: note, times: track.times };
 }
 
+// ---- grid spectrum: tests every fixed grid spacing at once -------------------
+// For a spacing D, average e^(2 pi i x / D) over the pitch values x (in cents).
+// A length near 1 means the values sit on a grid of step D. Chance level comes
+// from surrogates: each stable stretch of pitch is slid by a random amount,
+// which keeps the contour's shape and destroys any grid.
+var GRID_MIN = 40, GRID_MAX = 400, GRID_STEPS = 400, GRID_SURROGATES = 300, GRID_P = 0.01;
+
+function besselJ1(a) {
+  var term = a / 2, sum = term;
+  for (var k = 1; k < 14; k++) { term *= -(a * a / 4) / (k * (k + 1)); sum += term; }
+  return sum;
+}
+// Pull strength of the soft quantizer S(x) = x - a (D / 2 pi) sin(2 pi x / D)
+// that would turn grid-free pitch into this much concentration: J1(a) = R.
+function pullFromR(R) {
+  if (R >= 0.5818) return 1.84;
+  var lo = 0, hi = 1.84;
+  for (var i = 0; i < 40; i++) { var mid = 0.5 * (lo + hi); if (besselJ1(mid) < R) lo = mid; else hi = mid; }
+  return 0.5 * (lo + hi);
+}
+
+function gridSpectrum(cents, seed) {
+  var vals = [], units = [], cur = null, i;
+  for (i = 0; i < cents.length; i++) {
+    if (cents[i] === null) { cur = null; continue; }
+    if (!cur || Math.abs(cents[i] - cur.mean) > 40) { cur = { v: [], sum: 0, mean: cents[i] }; units.push(cur); }
+    cur.v.push(cents[i]); cur.sum += cents[i]; cur.mean = cur.sum / cur.v.length; vals.push(cents[i]);
+  }
+  var n = vals.length, sorted = vals.slice().sort(function (p, q) { return p - q; });
+  var range = n ? sorted[Math.floor(0.95 * (n - 1))] - sorted[Math.floor(0.05 * (n - 1))] : 0;
+  var out = { status: 'ok', range: range, units: units.length };
+  if (n < 200 || units.length < 6) { out.status = 'too-little'; return out; }
+  if (range < 300) { out.status = 'too-narrow'; return out; }
+  var dMax = Math.min(GRID_MAX, range / 3), K = GRID_STEPS, U = units.length;
+  var omega = new Float64Array(K), deltas = new Float64Array(K), k, u, j;
+  for (k = 0; k < K; k++) {
+    var inv = 1 / dMax + k * (1 / GRID_MIN - 1 / dMax) / (K - 1);
+    omega[k] = 6.283185307179586 * inv; deltas[k] = 1 / inv;
+  }
+  var Zr = new Float64Array(U * K), Zi = new Float64Array(U * K), R = new Float64Array(K);
+  for (u = 0; u < U; u++) for (k = 0; k < K; k++) {
+    var re = 0, im = 0, v = units[u].v;
+    for (j = 0; j < v.length; j++) { re += Math.cos(omega[k] * v[j]); im += Math.sin(omega[k] * v[j]); }
+    Zr[u * K + k] = re; Zi[u * K + k] = im;
+  }
+  var top = 0;
+  for (k = 0; k < K; k++) {
+    var a = 0, b = 0;
+    for (u = 0; u < U; u++) { a += Zr[u * K + k]; b += Zi[u * K + k]; }
+    R[k] = Math.sqrt(a * a + b * b) / n; if (R[k] > top) top = R[k];
+  }
+  var r = rng(seed || 12345), maxes = [], shift = new Float64Array(U);
+  for (var sIdx = 0; sIdx < GRID_SURROGATES; sIdx++) {
+    for (u = 0; u < U; u++) shift[u] = 4000 * r();
+    var m = 0;
+    for (k = 0; k < K; k++) {
+      var sa = 0, sb = 0;
+      for (u = 0; u < U; u++) {
+        var c = Math.cos(omega[k] * shift[u]), sn = Math.sin(omega[k] * shift[u]);
+        sa += Zr[u * K + k] * c - Zi[u * K + k] * sn; sb += Zr[u * K + k] * sn + Zi[u * K + k] * c;
+      }
+      var mag = Math.sqrt(sa * sa + sb * sb) / n; if (mag > m) m = mag;
+    }
+    maxes.push(m);
+  }
+  maxes.sort(function (p, q) { return p - q; });
+  var beaten = 0; for (i = 0; i < maxes.length; i++) if (maxes[i] >= top) beaten++;
+  var bestK = 0;
+  for (k = 0; k < K; k++) if (R[k] >= 0.9 * top) { bestK = k; break; }   // largest spacing near the top
+  for (k = bestK; k < K - 1 && R[k + 1] > R[k]; k++) bestK = k + 1;       // climb to its local peak
+  var c100 = 0, s100 = 0;
+  for (i = 0; i < n; i++) { c100 += Math.cos(0.06283185307179586 * vals[i]); s100 += Math.sin(0.06283185307179586 * vals[i]); }
+  out.deltas = deltas; out.R = R; out.peak = top;
+  out.bestDelta = deltas[bestK]; out.bestR = R[bestK];
+  out.p = (1 + beaten) / (1 + maxes.length);
+  out.chance = maxes[Math.floor(0.99 * (maxes.length - 1))];
+  out.found = out.p <= GRID_P;
+  out.r100 = Math.sqrt(c100 * c100 + s100 * s100) / n;
+  out.pull = pullFromR(out.bestR);
+  return out;
+}
+
 // ---- synthetic voices for the examples and the self-test --------------------
-// kind: 'speech' | 'vibrato' | 'straight'.  retune: null = natural,
+// kind: 'speech' | 'vibrato' | 'straight' | 'free' (held notes off any grid).  retune: null = natural,
 // otherwise the correction's response time in milliseconds (0 = instant).
 function synthVoice(kind, retune, seed, seconds, rate) {
   var r = rng(seed), CR = 1000, N = Math.round(seconds * CR);
@@ -215,7 +312,7 @@ function synthVoice(kind, retune, seed, seconds, rate) {
     while (i < N) {
       semi += (r() < 0.5 ? -1 : 1) * (1 + Math.floor(r() * 4));
       if (semi < -28) semi = -26; if (semi > -16) semi = -18;
-      var off = 12 * gauss(), len = Math.round((0.6 + 0.6 * r()) * CR);
+      var off = kind === 'free' ? 100 * (r() - 0.5) : 12 * gauss(), len = Math.round((0.6 + 0.6 * r()) * CR);
       for (t = 0; t < len && i < N; t++, i++) { target[i] = 100 * semi + off; since[i] = t / CR; }
     }
     var y = target[0], kGlide = 1 - Math.exp(-1 / (0.03 * CR));
@@ -299,6 +396,35 @@ function synthVoice(kind, retune, seed, seconds, rate) {
     g.fillStyle = ink;
   }
 
+  function drawGrid(gr) {
+    var cv = $('gridPlot'), g = cv.getContext('2d'), Wd = cv.width, Ht = cv.height;
+    g.clearRect(0, 0, Wd, Ht);
+    var L = 110, R = 20, T = 20, B = Ht - 60, soft = css('--soft'), line = css('--line');
+    g.font = '24px system-ui, sans-serif'; g.textBaseline = 'middle'; g.lineWidth = 1;
+    var dHi = gr && gr.status === 'ok' ? gr.deltas[0] : GRID_MAX;
+    function X(d) { return L + (Wd - L - R) * Math.log(d / GRID_MIN) / Math.log(dHi / GRID_MIN); }
+    function Y(v) { return B - (B - T) * v; }
+    g.strokeStyle = line; g.fillStyle = soft; g.textAlign = 'right';
+    [0, 0.5, 1].forEach(function (v) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(Wd - R, Y(v)); g.stroke(); g.fillText(String(v), L - 12, Y(v)); });
+    g.textAlign = 'center';
+    [40, 50, 61.8, 100, 150, 200, 300, 400].forEach(function (d) { if (d <= dHi) { g.beginPath(); g.moveTo(X(d), B); g.lineTo(X(d), B + 8); g.stroke(); g.fillText(String(d), X(d), B + 30); } });
+    if (!gr || gr.status !== 'ok') return;
+    g.setLineDash([10, 8]); g.strokeStyle = soft; g.beginPath(); g.moveTo(L, Y(gr.chance)); g.lineTo(Wd - R, Y(gr.chance)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = gr.found ? css('--on') : css('--off'); g.lineWidth = 3; g.beginPath();
+    for (var k = 0; k < gr.deltas.length; k++) { if (k) g.lineTo(X(gr.deltas[k]), Y(gr.R[k])); else g.moveTo(X(gr.deltas[k]), Y(gr.R[k])); }
+    g.stroke();
+    if (gr.found) { g.fillStyle = css('--on'); g.beginPath(); g.arc(X(gr.bestDelta), Y(gr.bestR), 9, 0, 6.2832); g.fill(); }
+  }
+
+  function gridWords(gr) {
+    if (gr.status === 'too-little') return 'Too little pitched sound for the grid test.';
+    if (gr.status === 'too-narrow') return 'The pitch stayed within ' + Math.round(gr.range) + ' cents, too narrow to test for a grid (it needs 300, about three semitones).';
+    if (!gr.found) return 'No grid found. The tallest peak (' + gr.peak.toFixed(2) + ') is no higher than chance gives for this contour (p = ' + gr.p.toFixed(2) + ').';
+    var pull = gr.pull >= 1 ? 'at or beyond a full soft snap' : Math.round(100 * gr.pull) + '% of a full soft snap';
+    return 'Grid found at a spacing of ' + gr.bestDelta.toFixed(1) + ' cents (strength ' + gr.bestR.toFixed(2) + ', p = ' + gr.p.toFixed(3) +
+      '). Equivalent pull: ' + pull + '. On singing, a grid near 100 cents is what singing in tune looks like, corrected or not.';
+  }
+
   function show(res, label) {
     window.__result = res;
     $('out').hidden = false;
@@ -324,6 +450,8 @@ function synthVoice(kind, retune, seed, seconds, rate) {
     ];
     $('numbers').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
     draw(res);
+    $('gridText').textContent = gridWords(res.grid);
+    drawGrid(res.grid);
   }
 
   function run(samples, rate, label) {
@@ -381,7 +509,7 @@ function synthVoice(kind, retune, seed, seconds, rate) {
       .catch(function () { btn.disabled = false; $('status').textContent = 'The microphone was not allowed or not found.'; });
   };
 
-  draw(null);
+  draw(null); drawGrid(null);
 })();
 </script>
 </body>

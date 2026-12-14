@@ -63,3 +63,28 @@ So it says "locked" for every instantly corrected example and "not locked" for
 every natural one, and it misses gentler correction on speech and vibrato.
 Steady test tones are tracked to within 0.1 cent. Not yet tried on real
 recordings, corrected or not; "locked" also fits any electronic tone.
+
+### Grid spectrum (same page)
+
+Tests every fixed grid spacing from 40 to 400 cents at once: for a spacing D it
+averages e^(2 pi i x / D) over the pitch values x. Chance level comes from 300
+surrogates in which each stable stretch of pitch is slid by a random amount.
+A grid is reported at p <= 0.01. The "pull" is the strength a of the soft
+quantizer S(x) = x - a (D / 2 pi) sin(2 pi x / D) that would produce the
+measured peak from grid-free pitch (J1(a) = peak height).
+
+Self-test (`node grid_spectrum_selftest.js pitch-correction-check.html`),
+synthetic voices, 8 runs each:
+
+| synthetic voice | natural | instant correction | 30 ms correction |
+|---|---|---|---|
+| speech-like glides | 0/8 grid | 8/8 | 7/8 |
+| held notes off any grid | 0/8 | 8/8 | 5/8 |
+| sung in tune, vibrato | 0/8 | 8/8 | 6/8 |
+| sung in tune, straight | 1/8 | 8/8 | 8/8 |
+
+A non-integer grid (61.8 cents) was found at 62.0. A half-strength pull was
+missed. Limits: in-tune singing is itself on the 100-cent grid, so a grid on
+singing is not evidence of correction; a moving grid cannot be detected at
+all; when several grids are nested only the strongest is reported. Not yet
+tried on real recordings.
