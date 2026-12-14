@@ -2,6 +2,7 @@
 
     python3 count_voices.py recording.wav
     python3 count_voices.py recording.wav --csv pitches.csv
+    python3 count_voices.py recording.wav --picture voices.png     # needs matplotlib and voice_picture.py
 
 What it does. A sung or spoken voice is a ladder of overtones at whole multiples of its pitch.
 For each short slice of the recording the script finds the strongest ladder, removes it, looks
@@ -215,6 +216,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Count simultaneous pitched voices in a WAV file.")
     parser.add_argument("wav")
     parser.add_argument("--csv", help="write time and pitches of every slice to this file")
+    parser.add_argument("--picture", help="save a spectrogram with each voice coloured (blue = low, pink = high) to this PNG")
     args = parser.parse_args(argv)
     samples, rate = read_wav(args.wav)
     result = analyse(samples, rate)
@@ -232,6 +234,12 @@ def main(argv=None) -> int:
             for t, c, p in zip(result["times"], result["counts"], result["pitches"]):
                 f.write(f"{t:.2f},{c},{' '.join(f'{x:.1f}' for x in p)},{' '.join(note_name(x) for x in p)}\n")
         print(f"Slice-by-slice pitches written to {args.csv}")
+    if args.picture:
+        import voice_picture
+        tracks = voice_picture.draw(samples, rate, result, path=args.picture, title=args.wav)
+        for track in tracks:
+            print(f"  {track['label']}  ({track['times'][0]:.1f}-{track['times'][-1]:.1f} s)")
+        print(f"Picture written to {args.picture}")
     return 0
 
 

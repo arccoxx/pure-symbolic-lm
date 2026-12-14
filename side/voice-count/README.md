@@ -19,3 +19,16 @@ Measured on synthetic singers with vibrato and vowel-like spectra, random pitche
 Every error in those 272 trials was an undercount; it never reported more voices than there were.
 
 Limits, all confirmed by tests: it counts pitches, not people, so unison reads as one; two voices exactly an octave apart read as one; a voice at a quarter of another's loudness is missed; four or more are usually undercounted; instruments with pitch are counted as voices. It has not been validated on real recordings, so a count from one is an estimate. If you use it to test a hunch, write down the number you expect before you run it.
+
+## Live, and with a picture
+
+    pip install numpy sounddevice matplotlib
+    python3 count_voices_live.py              # prints the count twice a second from the microphone
+    python3 count_voices_live.py --show       # also opens a window with the coloured spectrogram of the last 8 seconds
+    python3 count_voices.py recording.wav --picture voices.png
+
+In the picture, low pitches (below 165 Hz) are shades of blue and high pitches are shades of pink, one shade per held pitch. Pitch range is not sex: a tenor and an alto overlap. A singer who changes note starts a new track with a new shade, so the number of tracks is not the number of people; read "at most N at once".
+
+More measurements on synthetic singers: two voices a third, fourth, fifth, sixth, tenth or twelfth apart were counted correctly in 12 of 12 trials each; exactly an octave apart, 5 of 12 (the rest read as one). Three-voice major chords: 24 of 30, the rest undercounted. In dense chords the picture can also show a short false track.
+
+The live counting logic is tested on simulated audio blocks. The microphone capture and the live window were written without sound hardware and have not been run on a real device.

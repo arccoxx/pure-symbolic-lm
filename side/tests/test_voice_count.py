@@ -106,3 +106,122 @@ class Counting(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(np is None, "numpy not installed")
+class Live(unittest.TestCase):
+    """The live counter's logic, fed simulated microphone blocks (no sound hardware needed)."""
+
+    def stream(self, audio, block=1024):
+        import count_voices_live as live
+        counter = live.LiveCounter(RATE)
+        readings = []
+        since = 0
+        for start in range(0, len(audio), block):
+            chunk = audio[start:start + block]
+            counter.feed(chunk)
+            since += len(chunk)
+            if counter.ready() and since >= RATE // 2:
+                readings.append(counter.reading()); since = 0
+        return live, readings
+
+    def test_counts_follow_what_is_sung(self):
+        quiet = np.zeros(RATE)
+        one = singer(196.0, seconds=3.0)
+        two = singer(130.8, seconds=3.0) + singer(311.1, seconds=3.0, seed=1)
+        live, readings = self.stream(np.concatenate([quiet, one, two, quiet, quiet]))
+        counts = [r["count"] for r in readings]
+        self.assertEqual(counts[0], 0)                               # silence first
+        self.assertIn(1, counts); self.assertIn(2, counts)
+        self.assertLess(counts.index(1), counts.index(2))            # one voice, then two
+        self.assertEqual(counts[-1], 0)                              # silence again
+        self.assertLessEqual(max(counts), 2)
+        self.assertGreaterEqual(counts.count(1), 3); self.assertGreaterEqual(counts.count(2), 3)
+
+    def test_reading_names_the_right_pitches(self):
+        live, readings = self.stream(singer(110.0, seconds=3.0) + singer(277.2, seconds=3.0, seed=1))
+        last = readings[-1]
+        self.assertEqual(last["count"], 2)
+        self.assertAlmostEqual(last["pitches"][0], 110.0, delta=4)
+        self.assertAlmostEqual(last["pitches"][1], 277.2, delta=9)
+        self.assertIn("2 pitches", live.describe(last))
+        self.assertIn("A2", live.describe(last))
+
+    def test_not_ready_and_quiet_room_read_zero(self):
+        import count_voices_live as live
+        counter = live.LiveCounter(RATE)
+        counter.feed(singer(220.0, seconds=0.3))
+        self.assertEqual(counter.reading()["count"], 0)              # less than a full window so far
+        counter = live.LiveCounter(RATE)
+        counter.feed(1e-4 * np.random.default_rng(0).standard_normal(RATE))
+        self.assertEqual(counter.reading()["count"], 0)
+
+    def test_missing_sound_package_gives_a_clear_message(self):
+        import builtins, count_voices_live as live
+        real = builtins.__import__
+
+        def blocked(name, *a, **k):
+            if name == "sounddevice":
+                raise ImportError("no sounddevice")
+            return real(name, *a, **k)
+
+        builtins.__import__ = blocked
+        try:
+            self.assertEqual(live.main([]), 1)
+        finally:
+            builtins.__import__ = real
+
+
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+except ImportError:
+    matplotlib = None
+
+
+@unittest.skipIf(np is None or matplotlib is None, "numpy and matplotlib not installed")
+class Picture(unittest.TestCase):
+    def mixture(self):
+        import count_voices
+        parts = [singer(110.0, seconds=2.0), singer(110.0, seconds=2.0) + singer(277.2, seconds=2.0, seed=1),
+                 np.zeros(RATE // 2), singer(233.1, seconds=2.0, seed=1) + singer(349.2, seconds=2.0, seed=3)]
+        audio = np.concatenate(parts)
+        audio = audio + 0.003 * np.random.default_rng(0).standard_normal(len(audio))
+        return audio, count_voices.analyse(audio, RATE)
+
+    def test_tracks_are_the_voices_that_were_sung(self):
+        import voice_picture
+        audio, result = self.mixture()
+        tracks = voice_picture.link_tracks(result)
+        self.assertEqual(sorted(round(t["median"] / 10) for t in tracks), [11, 23, 28, 35])
+        self.assertEqual([t["kind"] for t in sorted(tracks, key=lambda t: t["median"])], ["low", "high", "high", "high"])
+        self.assertEqual(voice_picture.most_at_once(tracks), 2)
+        colours = [t["colour"] for t in tracks]
+        self.assertEqual(len(set(colours)), len(colours))                     # every track its own shade
+        for t in tracks:
+            self.assertIn(t["colour"], voice_picture.BLUES if t["kind"] == "low" else voice_picture.PINKS)
+        low = next(t for t in tracks if t["kind"] == "low")
+        self.assertLess(low["times"][0], 0.2); self.assertGreater(low["times"][-1], 3.3)    # one track across both sections
+
+    def test_picture_file_has_blue_and_pink_in_it(self):
+        import tempfile, voice_picture
+        import matplotlib.image as image
+        audio, result = self.mixture()
+        with tempfile.TemporaryDirectory() as folder:
+            path = str(Path(folder) / "voices.png")
+            voice_picture.draw(audio, RATE, result, path=path)
+            pixels = image.imread(path)[:, :, :3]
+        red, green, blue = pixels[..., 0], pixels[..., 1], pixels[..., 2]
+        self.assertGreater(int(((blue > 0.6) & (red < 0.35) & (green < 0.6)).sum()), 200)       # blue lines
+        self.assertGreater(int(((red > 0.75) & (green < 0.45) & (blue > 0.25) & (blue < 0.75)).sum()), 200)   # pink lines
+
+    def test_live_window_redraw_runs_on_buffered_audio(self):
+        import matplotlib.pyplot as plt
+        import count_voices_live as live
+        audio, _ = self.mixture()
+        history = live.LiveCounter(RATE, window_seconds=live.PICTURE_SECONDS)
+        history.feed(audio)
+        figure, axis = plt.subplots()
+        tracks = live.redraw(history, axis)
+        plt.close(figure)
+        self.assertGreaterEqual(len(tracks), 3)
