@@ -334,7 +334,7 @@ class CombinationTests(unittest.TestCase):
 class IsolationTests(unittest.TestCase):
     def test_core_never_imports_reservoir_or_neural_code(self):
         banned_roots = {"torch", "numpy", "np", "random"}
-        banned_prefixes = ("pslm.neural", "pslm.hal", "pslm.baselines", "pslm.settings", "pslm.reservoir", "pslm.selfsup")
+        banned_prefixes = ("pslm.neural", "pslm.hal", "pslm.baselines", "pslm.settings", "pslm.reservoir", "pslm.selfsup", "pslm.field")
         for path in (ROOT / "pslm" / "core").rglob("*.py"):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
